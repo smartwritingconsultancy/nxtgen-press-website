@@ -6,7 +6,7 @@ replaced with real details before launch."""
 import json, pathlib, html
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "dist"
-SITE_URL = "https://www.example.com"  # replace with the real domain before launch
+SITE_URL = "https://www.nxtgenpress.com"  # primary domain; the other domains redirect here (see dist/_redirects)
 PRESS = "NxtGen Skills and Research Press"
 AI = "GenAI Smart Solutions"
 
