@@ -14,9 +14,13 @@ A fast, static website (HTML, CSS and a little JavaScript). No framework and no 
 - Styles: `dist/css/style.css`. Script and contact settings: `dist/js/main.js` (the `SITE` block).
 - Commit and push to the branch Netlify watches; Netlify redeploys automatically.
 
+## Domains
+
+- Primary address: `https://www.nxtgenpress.com` (`SITE_URL` in `src/build.py`, used in canonical links, sitemap, robots.txt and schema.org). `nxtgenpress.com` redirects to www automatically on Netlify.
+- `genaismartsolutions.com` and `genaismartsolutions.in` (with and without www) are Netlify domain aliases. `dist/_redirects` sends their home page to `/genai.html` and any other path to the same path on the main site.
+
 ## Before or soon after launch
 
-- Set `SITE_URL` in `src/build.py` to the real domain, then rebuild (used in canonical links, sitemap and schema.org).
 - Replace the dashed-underlined placeholders: prices, ISBNs, office address, team, testimonials, book catalogue.
 
 ## Forms
