@@ -1,22 +1,4 @@
 # Netlify redirects. Each domain below must be added to the Netlify project as a domain alias.
 # nxtgenpress.com -> www.nxtgenpress.com is handled by Netlify itself, because www is the primary domain.
 
-# GenAI Smart Solutions domains: the home page goes to the GenAI page,
-# any other path goes to the same path on the main site.
-http://genaismartsolutions.com/          https://www.nxtgenpress.com/genai.html  301!
-https://genaismartsolutions.com/         https://www.nxtgenpress.com/genai.html  301!
-http://www.genaismartsolutions.com/      https://www.nxtgenpress.com/genai.html  301!
-https://www.genaismartsolutions.com/     https://www.nxtgenpress.com/genai.html  301!
-http://genaismartsolutions.in/           https://www.nxtgenpress.com/genai.html  301!
-https://genaismartsolutions.in/          https://www.nxtgenpress.com/genai.html  301!
-http://www.genaismartsolutions.in/       https://www.nxtgenpress.com/genai.html  301!
-https://www.genaismartsolutions.in/      https://www.nxtgenpress.com/genai.html  301!
-
-http://genaismartsolutions.com/*         https://www.nxtgenpress.com/:splat      301!
-https://genaismartsolutions.com/*        https://www.nxtgenpress.com/:splat      301!
-http://www.genaismartsolutions.com/*     https://www.nxtgenpress.com/:splat      301!
-https://www.genaismartsolutions.com/*    https://www.nxtgenpress.com/:splat      301!
-http://genaismartsolutions.in/*          https://www.nxtgenpress.com/:splat      301!
-https://genaismartsolutions.in/*         https://www.nxtgenpress.com/:splat      301!
-http://www.genaismartsolutions.in/*      https://www.nxtgenpress.com/:splat      301!
-https://www.genaismartsolutions.in/*     https://www.nxtgenpress.com/:splat      301!
+# GenAI Smart Solutions has its own Netlify site (genai-site/), so its domains are not aliases here.

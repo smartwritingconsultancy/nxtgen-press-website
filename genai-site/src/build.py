@@ -1,0 +1,635 @@
+#!/usr/bin/env python3
+"""Builds the GenAI Smart Solutions site into ../dist. Run: python3 build.py
+Contact details and the domain live in site.json. Every page shares one head, header and footer;
+edit content in the PAGES section below. Anything wrapped in ph() is a visible placeholder
+(fees, dates, client names, testimonials, addresses) to replace with real details before launch.
+Set PREVIEW=1 in the environment to build a copy whose forms do not send."""
+import html
+import json
+import os
+import pathlib
+
+HERE = pathlib.Path(__file__).resolve().parent
+OUT = HERE.parent / "dist"
+CFG = json.loads((HERE / "site.json").read_text())
+SITE_URL = CFG["site_url"].rstrip("/")
+PRESS_URL = CFG["press_url"].rstrip("/")
+BRAND = "GenAI Smart Solutions"
+PRESS = "NxtGen Skills and Research Press"
+PREVIEW = os.environ.get("PREVIEW") == "1"
+
+
+def ph(text):
+    """A visible placeholder that must be replaced before launch."""
+    return f'<em class="ph">{text}</em>'
+
+
+def esc(s):
+    return html.escape(s, quote=True)
+
+
+PHONE = f'<a href="tel:{CFG["phone"].replace("-", "")}">{CFG["phone_display"]}</a>'
+EMAIL = f'<a href="mailto:{CFG["email"]}">{CFG["email"]}</a>'
+
+LOGO = '''<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#2433b8"/><path d="M8 26c4-1.6 8-1.2 12 1.2 4-2.4 8-2.8 12-1.2" stroke="#fff" stroke-width="2.4" fill="none"/><g fill="#3fd8e6"><circle cx="20" cy="11" r="3"/><circle cx="11" cy="17" r="2.4"/><circle cx="29" cy="17" r="2.4"/></g><path d="M20 11 11 17M20 11l9 6M11 17l9 6 9-6M20 11v12" stroke="#fff" stroke-width="1.4" opacity=".8"/></svg>'''
+WA_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.9 1 3.9.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.5z"/></svg>'
+
+NAV = [
+    ("index.html", "Home"), ("programmes.html", "Programmes"),
+    ("workshops.html", "Workshops & FDPs"), ("consulting.html", "Consulting"),
+    ("about.html", "About"), ("contact.html", "Contact"),
+]
+
+
+def icon(d):
+    return f'<div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{d}</svg></div>'
+
+
+I = {
+    "spark": '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+    "agent": '<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9 16h6"/>',
+    "nodes": '<circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7.3 11 16.7 6M7.3 13l9.4 5"/>',
+    "rocket": '<path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2M15 9l-6 6M9 15l-3-1 2-4h4M9 15l1 3 4-2v-4M20 4c-4 0-8 2-10 6l4 4c4-2 6-6 6-10z"/>',
+    "code": '<path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 4l-4 16"/>',
+    "box": '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+    "cap": '<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',
+    "brief": '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
+    "users": '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.6 4 2.8 4 6"/>',
+    "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
+    "target": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+    "shield": '<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+    "flow": '<rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/><path d="M6.5 9v4a2 2 0 0 0 2 2H14"/>',
+    "chart": '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    "chat": '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+}
+
+# ---------------------------------------------------------------- programmes
+# aud keys: eng = engineering, mgmt = management and business, noneng = arts, science, commerce
+# and other non-engineering, stu = students, pro = working professionals, fac = faculty
+PROGRAMMES = [
+    dict(id="prompt", icon="spark", title="Prompt Engineering with Generative AI", level="Beginner to intermediate",
+         aud="eng mgmt noneng stu pro fac", who="Everyone: no coding needed",
+         blurb="Get reliable, useful results from ChatGPT, Claude, Gemini and Copilot for study, teaching and everyday work.",
+         modules=["How large language models work, in plain words", "Prompt patterns: role, context, examples, constraints and step-by-step reasoning",
+                  "Prompting for writing, research, analysis, presentations and code", "Working with documents, spreadsheets and images",
+                  "Building reusable prompt libraries and custom assistants", "Checking outputs: errors, bias and made-up facts",
+                  "Responsible use, data privacy and academic integrity"],
+         outcome="A tested personal prompt library for your own work or subject."),
+    dict(id="agentic", icon="agent", title="Agentic AI", level="Intermediate",
+         aud="eng stu pro fac mgmt", who="Engineering students, developers and tech teams; a no-code track for managers",
+         blurb="Build AI agents that plan, use tools and complete multi-step tasks, from no-code automations to coded agents.",
+         modules=["What makes an agent: model, tools, memory and planning", "Tool and function calling, and the Model Context Protocol (MCP)",
+                  "Agent patterns: ReAct, planning, reflection and human approval steps", "Memory and retrieval-augmented generation (RAG)",
+                  "Popular frameworks such as LangGraph and CrewAI, plus no-code builders such as n8n", "Guardrails, testing and cost control",
+                  "Capstone: an agent that automates a real task"],
+         outcome="A working agent you can demonstrate, with its design notes."),
+    dict(id="multiagent", icon="nodes", title="Multi-Agent Systems", level="Advanced",
+         aud="eng stu pro fac", who="Final-year engineering students, developers and AI teams",
+         blurb="Design systems where several specialised agents work together, and make them dependable enough for real use.",
+         modules=["When one agent is not enough", "Orchestrator and worker, supervisor, hierarchy and debate patterns",
+                  "Hand-offs, shared state and communication between agents", "Agent-to-agent protocols and tool sharing",
+                  "Evaluation, tracing and observability", "Reliability, latency and cost trade-offs",
+                  "Capstone: a multi-agent application, end to end"],
+         outcome="A multi-agent project for your portfolio or your team."),
+    dict(id="fde", icon="rocket", title="Forward Deployed Engineering", level="Advanced",
+         aud="eng pro stu", who="Working engineers and final-year engineering students",
+         blurb="Learn the role that takes AI from demo to working system inside a client's business, sitting with the users who need it.",
+         modules=["What a forward deployed engineer does, and why companies hire them", "Discovery: understanding the client's problem, data and constraints",
+                  "Rapid prototyping with large language model APIs", "Connecting AI to real systems: APIs, databases and documents",
+                  "Deploying, monitoring and improving in production", "Talking to stakeholders and writing clear updates",
+                  "Simulated client engagement from brief to hand-over"],
+         outcome="Experience of a full client-style engagement, ready for FDE and solutions roles."),
+    dict(id="aieng", icon="code", title="AI Engineering", level="Intermediate to advanced",
+         aud="eng stu pro fac", who="Engineering students, software developers and faculty",
+         blurb="The engineering skills behind modern AI applications: building, testing, deploying and running them well.",
+         modules=["Working with model APIs and open-source models", "Embeddings, vector databases and RAG pipelines",
+                  "Structured outputs, tool use and prompt management", "Evaluation: test sets, metrics and model-graded checks",
+                  "Fine-tuning basics and when not to fine-tune", "Deployment, monitoring and cost (LLMOps)",
+                  "Security: prompt injection, data leaks and safe defaults"],
+         outcome="A deployed AI application with tests and monitoring."),
+    dict(id="product", icon="box", title="AI Product Development", level="All levels",
+         aud="mgmt noneng pro stu eng", who="Managers, MBA students, founders, product teams and non-engineers",
+         blurb="Turn AI ideas into products people use: finding the right problem, building a prototype and measuring value.",
+         modules=["Finding AI use cases that are worth building", "Judging feasibility, value, risk and cost",
+                  "Designing the user experience of AI features", "No-code and low-code prototyping",
+                  "Measuring quality and business results", "Responsible AI, governance and compliance",
+                  "Capstone: pitch a product with a working prototype"],
+         outcome="A product brief and a clickable or working prototype."),
+]
+
+AUD_LABEL = [("", "All"), ("eng", "Engineering"), ("mgmt", "Management"), ("noneng", "Non-engineering"),
+             ("stu", "Students"), ("pro", "Working professionals"), ("fac", "Faculty")]
+
+
+def programme_card(p, link=True):
+    tags = "".join(f'<span class="tag">{t}</span>' for t in [p["level"]])
+    mods = "".join(f"<li>{m}</li>" for m in p["modules"])
+    return f'''<article class="card prog" id="{p["id"]}" data-aud="{p["aud"]}">
+{icon(I[p["icon"]])}<h3>{p["title"]}</h3>
+<div class="meta">{tags}</div>
+<p>{p["blurb"]}</p>
+<p class="k"><b>For:</b> {p["who"]}</p>
+<details><summary>What you will learn</summary><ul class="tick">{mods}</ul><p><b>You leave with:</b> {p["outcome"]}</p></details>
+<div class="foot"><p>Duration: {ph("to be added")} &middot; Fee: {ph("to be added")}</p><a class="btn alt" href="contact.html?topic=training&amp;programme={p["id"]}">Enquire</a></div>
+</article>'''
+
+
+def programme_teaser(p):
+    return f'''<a class="card" href="programmes.html#{p["id"]}" style="text-decoration:none;color:inherit">
+{icon(I[p["icon"]])}<h3>{p["title"]}</h3><p class="k">{p["level"]}</p><p>{p["blurb"]}</p><span class="more" style="color:var(--brand)">See modules</span></a>'''
+
+
+# ---------------------------------------------------------------- shared parts
+def org_schema():
+    return {
+        "@type": "Organization", "@id": SITE_URL + "/#org", "name": BRAND, "url": SITE_URL + "/",
+        "logo": SITE_URL + "/img/logo-genai.svg",
+        "description": "AI consulting and training in prompt engineering, agentic AI, multi-agent systems, AI engineering, forward deployed engineering and AI product development, with workshops and faculty development programmes for colleges and companies in India, the UAE and abroad.",
+        "email": CFG["email"], "telephone": CFG["phone"],
+        "areaServed": [{"@type": "Country", "name": "India"}, {"@type": "Country", "name": "United Arab Emirates"}, "Worldwide"],
+        "knowsAbout": ["Generative AI", "Prompt engineering", "Agentic AI", "Multi-agent systems", "AI engineering", "Forward deployed engineering", "AI product development"],
+        "contactPoint": {"@type": "ContactPoint", "contactType": "sales", "telephone": CFG["phone"], "email": CFG["email"], "areaServed": ["IN", "AE"], "availableLanguage": ["English"]},
+        "parentOrganization": {"@type": "Organization", "name": PRESS, "url": PRESS_URL + "/"},
+    }
+
+
+def head(title, desc, path, extra=None):
+    url = SITE_URL + "/" + ("" if path == "index.html" else path)
+    full = title if path == "index.html" else f"{title} | {BRAND}"
+    graph = [org_schema()] + (extra or [])
+    ld = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)
+    forms = ' data-forms="preview"' if PREVIEW else ""
+    return f'''<!DOCTYPE html>
+<html lang="en"{forms} data-wa="{CFG["whatsapp"]}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(full)}</title>
+<meta name="claude:search" content="Website for GenAI Smart Solutions, an AI consulting and training company. Visitors compare AI training programmes by audience, read about workshops and faculty development programmes for colleges and companies in India and the UAE, and send an enquiry. Deep blue pages with a faint cyan grid and network illustrations.">
+<meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{BRAND}">
+<meta property="og:title" content="{esc(full)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{url}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#121a66">
+<link rel="icon" href="img/logo-genai.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="application/ld+json">{ld}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+'''
+
+
+def header(path):
+    cur = ' aria-current="page"'
+    links = "".join(f'<a href="{h}"{cur if h == path else ""}>{t}</a>' for h, t in NAV)
+    return f'''<header class="top"><div class="wrap">
+<a class="logo" href="index.html">{LOGO}<span>{BRAND}<small>AI consulting &amp; training</small></span></a>
+<button class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+<nav id="nav" class="nav" aria-label="Main">{links}<a class="cta" href="contact.html?topic=workshop">Book a session</a></nav>
+</div></header>
+<main id="main">
+'''
+
+
+def footer():
+    progs = "".join(f'<li><a href="programmes.html#{p["id"]}">{p["title"]}</a></li>' for p in PROGRAMMES)
+    return f'''</main>
+<footer class="band foot-site"><div class="wrap">
+<div class="cols">
+<div>
+<a class="logo" href="index.html">{LOGO}<span>{BRAND}<small>AI consulting &amp; training</small></span></a>
+<p style="margin-top:14px">Practical AI training and consulting for colleges, companies and professionals in India, the UAE and beyond.</p>
+<p>{PHONE}<br>{EMAIL}</p>
+</div>
+<div><h2>Programmes</h2><ul>{progs}</ul></div>
+<div><h2>For organisations</h2><ul><li><a href="workshops.html#colleges">Engineering colleges</a></li><li><a href="workshops.html#fdp">Faculty development programmes</a></li><li><a href="workshops.html#corporate">Corporate training</a></li><li><a href="workshops.html#manpower">Trainer &amp; manpower support</a></li><li><a href="consulting.html">AI consulting</a></li></ul></div>
+<div>
+<h2>Newsletter</h2>
+<p>New programmes, open workshops and practical AI tips, about once a month.</p>
+<form name="newsletter" method="POST" data-netlify="true" netlify-honeypot="company" data-form data-ok="Thank you for subscribing.">
+<input type="hidden" name="form-name" value="newsletter">
+<p class="hp"><label>Leave empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
+<div class="news"><input id="nl-email" name="email" type="email" required placeholder="Your email" autocomplete="email" aria-label="Your email"><button class="btn" type="submit">Subscribe</button></div>
+<p class="msg" role="status" tabindex="-1"></p>
+</form>
+</div>
+</div>
+<div class="base"><span>&copy; <span id="year">2026</span> {BRAND}, a unit of <a href="{PRESS_URL}/">{PRESS}</a>.</span><span><a href="contact.html">Contact</a> &middot; <a href="privacy.html">Privacy</a></span></div>
+</div></footer>
+<a class="wa-float" href="contact.html#whatsapp" data-wa="Hello GenAI Smart Solutions, I have an enquiry." aria-label="Message us on WhatsApp">{WA_ICON}</a>
+<script src="js/main.js" defer></script>
+</body>
+</html>
+'''
+
+
+def page_title(eyebrow, title, lede, crumb):
+    return f'''<section class="band ptitle"><div class="wrap">
+<p class="crumbs"><a href="index.html">Home</a> / {crumb}</p>
+<p class="eyebrow">{eyebrow}</p>
+<h1>{title}</h1>
+<p class="lede">{lede}</p>
+</div></section>
+'''
+
+
+def cta(title, text, wa_text):
+    return f'''<section class="band deep"><div class="wrap row" style="justify-content:space-between">
+<div><h2 style="margin:0">{title}</h2><p class="lede" style="margin:8px 0 0">{text}</p></div>
+<div class="row"><a class="btn" href="contact.html?topic=workshop">Send an enquiry</a><a class="btn alt" href="contact.html#whatsapp" data-wa="{esc(wa_text)}">WhatsApp us</a></div>
+</div></section>
+'''
+
+
+HERO_ART = '''<svg viewBox="0 0 560 460" role="img" aria-labelledby="hero-t"><title id="hero-t">An orchestrator agent at the centre, connected to specialist agents for research, code, data and review, with a person approving the result</title>
+<defs><radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3fd8e6" stop-opacity=".35"/><stop offset="1" stop-color="#3fd8e6" stop-opacity="0"/></radialGradient></defs>
+<circle cx="280" cy="220" r="200" fill="url(#glow)"/>
+<g stroke="#7fe6f0" stroke-width="2" fill="none" opacity=".8" stroke-dasharray="6 6">
+<path d="M280 220 120 100M280 220 440 100M280 220 110 330M280 220 450 330M280 220v170"/></g>
+<g font-family="Space Grotesk,Inter,sans-serif" font-size="15" font-weight="700" text-anchor="middle">
+<g><rect x="50" y="68" width="140" height="64" rx="14" fill="#1d2a9e" stroke="#3fd8e6"/><text x="120" y="98" fill="#fff">Research</text><text x="120" y="117" fill="#9feaf2" font-size="12" font-weight="500">agent</text></g>
+<g><rect x="370" y="68" width="140" height="64" rx="14" fill="#1d2a9e" stroke="#3fd8e6"/><text x="440" y="98" fill="#fff">Code</text><text x="440" y="117" fill="#9feaf2" font-size="12" font-weight="500">agent</text></g>
+<g><rect x="40" y="298" width="140" height="64" rx="14" fill="#1d2a9e" stroke="#3fd8e6"/><text x="110" y="328" fill="#fff">Data</text><text x="110" y="347" fill="#9feaf2" font-size="12" font-weight="500">agent</text></g>
+<g><rect x="380" y="298" width="140" height="64" rx="14" fill="#1d2a9e" stroke="#3fd8e6"/><text x="450" y="328" fill="#fff">Review</text><text x="450" y="347" fill="#9feaf2" font-size="12" font-weight="500">agent</text></g>
+<circle cx="280" cy="220" r="62" fill="#3fd8e6"/><circle cx="280" cy="220" r="50" fill="#121a66"/>
+<text x="280" y="216" fill="#fff" font-size="16">Orchestrator</text><text x="280" y="236" fill="#9feaf2" font-size="12" font-weight="500">plans &amp; delegates</text>
+<g><rect x="215" y="390" width="130" height="50" rx="25" fill="#fff"/><circle cx="244" cy="415" r="11" fill="#2433b8"/><path d="m239 415 4 4 7-8" stroke="#fff" stroke-width="2.4" fill="none"/><text x="296" y="420" fill="#121a66" font-size="14">You approve</text></g>
+</g></svg>'''
+
+PAGES = {}
+
+# ---------------------------------------------------------------- home
+faq_home = [
+    ("Do participants need to know coding?", "No, not for every programme. Prompt Engineering and AI Product Development need no coding. Agentic AI has a no-code track. AI Engineering, Multi-Agent Systems and Forward Deployed Engineering are for people who can already write basic code, usually Python."),
+    ("Can you train our faculty or staff at our location?", "Yes. We run sessions on campus, at your office, online or in a hybrid format, in India, the UAE and other countries. Tell us your location and dates in the enquiry form."),
+    ("Can a programme be changed to suit our group?", "Yes. We adjust the depth, examples and duration to your audience, for example engineering students, MBA students, faculty or a corporate team."),
+    ("Do you provide trainers for events that we organise?", "Yes. We can provide resource persons, hands-on lab mentors and session coordinators for your workshops, FDPs, bootcamps and hackathons."),
+]
+faq_schema = {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq_home]}
+faq_html = "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in faq_home)
+
+PAGES["index.html"] = dict(
+    title="GenAI Smart Solutions | AI consulting and training in India and the UAE",
+    desc="AI consulting and hands-on training in prompt engineering, agentic AI, multi-agent systems, AI engineering and AI product development, with workshops and FDPs for colleges and companies in India, Dubai and abroad.",
+    extra=[faq_schema],
+    body=f'''<section class="band hero-band"><div class="wrap hero">
+<div>
+<p class="eyebrow">AI consulting &amp; training</p>
+<h1>Learn to build with AI, from first prompt to multi-agent systems</h1>
+<p class="lede">Hands-on generative AI training and consulting for students, faculty, working professionals and companies, in India, the UAE and beyond.</p>
+<ul class="chips" aria-label="Topics"><li>Prompt engineering</li><li>Agentic AI</li><li>Multi-agent systems</li><li>AI engineering</li><li>Forward deployed engineering</li><li>AI product development</li></ul>
+<div class="row"><a class="btn" href="contact.html?topic=workshop">Book a workshop or FDP</a><a class="btn alt" href="programmes.html">Explore programmes</a></div>
+</div>
+<div class="art">{HERO_ART}</div>
+</div></section>
+
+<section class="band" style="padding-block:0"><div class="wrap strip">
+<div><b>For every background</b><span>Engineering, management and non-engineering learners</span></div>
+<div><b>Students to leaders</b><span>Students, faculty, professionals and executives</span></div>
+<div><b>Any format</b><span>Workshops, FDPs, bootcamps, corporate and online</span></div>
+<div><b>India, UAE and abroad</b><span>On campus, on site, online or hybrid</span></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<p class="eyebrow">Programmes</p>
+<h2>Six programmes, from basics to production AI</h2>
+<p class="lede">Each one is hands-on, built around real tasks, and adjusted to the group in the room.</p>
+<div class="grid three">{"".join(programme_teaser(p) for p in PROGRAMMES)}</div>
+<p style="margin-top:24px"><a class="btn alt" href="programmes.html">Compare programmes by audience</a></p>
+</div></section>
+
+<section class="band tint"><div class="wrap">
+<p class="eyebrow">Who we work with</p>
+<h2>Training that fits the learner</h2>
+<div class="grid four">
+<div class="card">{icon(I["cap"])}<h3>Engineering colleges</h3><p>Student workshops, FDPs and short-term training programmes, with hands-on labs and capstone projects.</p><a class="more" href="workshops.html#colleges">For colleges</a></div>
+<div class="card">{icon(I["brief"])}<h3>Companies</h3><p>In-house training for engineering, product and business teams, plus AI briefings for leaders.</p><a class="more" href="workshops.html#corporate">For companies</a></div>
+<div class="card">{icon(I["users"])}<h3>Management and non-engineering</h3><p>MBA, commerce, arts and science learners use AI well without writing code.</p><a class="more" href="programmes.html">Find a programme</a></div>
+<div class="card">{icon(I["target"])}<h3>Working professionals</h3><p>Weekend and evening cohorts to move into AI engineering, FDE and AI product roles.</p><a class="more" href="programmes.html">Find a programme</a></div>
+</div>
+</div></section>
+
+<section class="band deep"><div class="wrap">
+<p class="eyebrow">What we do</p>
+<h2>Three ways we help</h2>
+<div class="grid">
+<div class="card">{icon(I["cap"])}<h3>Training</h3><p>Structured programmes in generative AI, agents and AI engineering for individuals and groups.</p><a class="more" href="programmes.html">Programmes</a></div>
+<div class="card">{icon(I["users"])}<h3>Workshops, FDPs and trainer support</h3><p>We plan and run events at colleges and companies, or provide resource persons and lab mentors for yours.</p><a class="more" href="workshops.html">Workshops &amp; FDPs</a></div>
+<div class="card">{icon(I["flow"])}<h3>AI consulting</h3><p>Use-case discovery, prototypes, agent workflows and AI product development for your organisation.</p><a class="more" href="consulting.html">Consulting</a></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<p class="eyebrow">How it works</p>
+<h2>From enquiry to session</h2>
+<ol class="steps">
+<li><b>Tell us your needs</b>Audience, topic, dates, location and group size.</li>
+<li><b>Get a plan</b>We send an agenda, format and quote for your group.</li>
+<li><b>We deliver</b>Hands-on sessions with labs, examples and practice tasks.</li>
+<li><b>Follow-up</b>Materials, project review and certificates as agreed.</li>
+</ol>
+</div></section>
+
+<section class="band tint"><div class="wrap">
+<p class="eyebrow">Feedback</p>
+<h2>What participants say</h2>
+<div class="grid">
+<blockquote class="card quote"><p>{ph("Testimonial from a college or FDP participant, to be added")}</p><footer>{ph("Name, role, institution")}</footer></blockquote>
+<blockquote class="card quote"><p>{ph("Testimonial from a corporate training client, to be added")}</p><footer>{ph("Name, role, company")}</footer></blockquote>
+<blockquote class="card quote"><p>{ph("Testimonial from a working professional, to be added")}</p><footer>{ph("Name, role")}</footer></blockquote>
+</div>
+<p class="note" style="margin-top:16px">Institutions and companies we have worked with: {ph("names and logos to be added with permission")}</p>
+</div></section>
+
+<section class="band"><div class="wrap faq" style="max-width:860px">
+<h2>Common questions</h2>
+{faq_html}
+</div></section>
+''' + cta("Bring AI training to your campus or company", "Tell us your audience and dates, and we will plan a session that fits.", "Hello GenAI Smart Solutions, I would like to plan an AI training session."),
+)
+
+# ---------------------------------------------------------------- programmes
+AUD_COLS = [("eng", "Engineering"), ("mgmt", "Management"), ("noneng", "Non-engineering"), ("stu", "Students"), ("pro", "Professionals"), ("fac", "Faculty")]
+rows = "".join(
+    f'<tr><th scope="row"><a href="#{p["id"]}">{p["title"]}</a></th>' + "".join(
+        f'<td class="y">Yes</td>' if k in p["aud"].split() else '<td>&ndash;</td>' for k, _ in AUD_COLS) + "</tr>"
+    for p in PROGRAMMES)
+matrix = f'''<div class="tablewrap"><table><caption class="sr">Which programme suits which audience</caption>
+<thead><tr><th scope="col">Programme</th>{"".join(f'<th scope="col">{t}</th>' for _, t in AUD_COLS)}</tr></thead><tbody>{rows}</tbody></table></div>'''
+filter_btns = "".join(f'<button type="button" data-f="{k}" aria-pressed="{"true" if not k else "false"}">{t}</button>' for k, t in AUD_LABEL)
+course_schema = [{"@type": "Course", "name": p["title"], "description": p["blurb"], "url": f'{SITE_URL}/programmes.html#{p["id"]}',
+                  "provider": {"@id": SITE_URL + "/#org"}, "educationalLevel": p["level"], "inLanguage": "en",
+                  "teaches": p["modules"]} for p in PROGRAMMES]
+formats = [
+    ("Workshop", "1 or 2 days of hands-on sessions on one topic."),
+    ("Faculty development programme", "Usually 5 days, with labs, a project and certificates."),
+    ("Bootcamp", "Several weeks, ending in a capstone project."),
+    ("Corporate training", "In-house, built around your team's tools and work."),
+    ("Live online cohort", "Evening or weekend classes for working professionals."),
+]
+PAGES["programmes.html"] = dict(
+    title="AI training programmes", extra=course_schema,
+    desc="Training in prompt engineering with generative AI, agentic AI, multi-agent systems, forward deployed engineering, AI engineering and AI product development, for students, faculty and professionals.",
+    body=page_title("Programmes", "AI training programmes", "Hands-on programmes for engineering, management and non-engineering learners, from students to senior professionals.", "Programmes") + f'''
+<section class="band"><div class="wrap">
+<h2 class="sr">Filter by audience</h2>
+<div class="filter" role="group" aria-label="Show programmes for">{filter_btns}</div>
+<p class="note" id="prog-count" role="status">Showing {len(PROGRAMMES)} programmes</p>
+<div class="grid two">{"".join(programme_card(p) for p in PROGRAMMES)}</div>
+</div></section>
+
+<section class="band tint"><div class="wrap">
+<h2>Which programme is right for you?</h2>
+<p class="lede">A quick guide. Every programme can be adjusted for your group.</p>
+{matrix}
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Ways to take a programme</h2>
+<div class="grid">{"".join(f'<div class="card"><h3>{t}</h3><p>{d}</p></div>' for t, d in formats)}</div>
+<p class="note" style="margin-top:16px">Dates for open cohorts: {ph("to be announced")}. Fees depend on format and group size: {ph("fee details to be added")}.</p>
+</div></section>
+''' + cta("Not sure where to start?", "Tell us about your group and goals, and we will suggest a programme.", "Hello GenAI Smart Solutions, please suggest an AI programme for our group."),
+)
+
+# ---------------------------------------------------------------- workshops
+PAGES["workshops.html"] = dict(
+    title="Workshops, FDPs and corporate AI training",
+    desc="Generative AI and agentic AI workshops, faculty development programmes and corporate training, plus trainer and manpower support, for engineering colleges and companies in India, Dubai and abroad.",
+    extra=[{"@type": "Service", "name": "AI workshops, FDPs and corporate training", "provider": {"@id": SITE_URL + "/#org"},
+            "areaServed": ["India", "United Arab Emirates", "Worldwide"], "serviceType": "AI training"}],
+    body=page_title("Workshops &amp; FDPs", "Workshops, FDPs and corporate training", "We plan and run hands-on AI sessions at your campus or office, or support the events you organise with trainers and mentors.", "Workshops &amp; FDPs") + f'''
+<section class="band" id="colleges"><div class="wrap grid two" style="align-items:start">
+<div>
+<p class="eyebrow">For engineering colleges</p>
+<h2>Workshops and programmes for students</h2>
+<p>Practical sessions that prepare students for AI-related projects, internships and jobs. Students build something real in every session.</p>
+<ul class="tick"><li>1 and 2 day hands-on workshops on generative AI, agents and AI engineering</li><li>Short-term training programmes and bootcamps for final-year students</li><li>Project guidance and capstone mentoring</li><li>Hackathon design, mentoring and judging</li><li>Expert talks and guest lectures</li></ul>
+<a class="btn" href="contact.html?topic=workshop">Plan a student workshop</a>
+</div>
+<div class="card" id="fdp">
+<p class="eyebrow">Faculty development programmes</p>
+<h3>AI for teaching, research and labs</h3>
+<p>FDPs that help faculty teach AI subjects, use AI tools in teaching and research, and guide student projects.</p>
+<ul class="tick"><li>Generative AI and prompt engineering for educators</li><li>Agentic AI and multi-agent systems, with lab exercises</li><li>AI engineering: RAG, evaluation and deployment</li><li>AI in research writing, with academic integrity</li><li>Designing AI lab experiments and course projects</li></ul>
+<p class="note">Typical length: 5 days, online or on campus. Certificates for participants.</p>
+<a class="btn alt" href="contact.html?topic=fdp">Plan an FDP</a>
+</div>
+</div></section>
+
+<section class="band tint" id="corporate"><div class="wrap">
+<p class="eyebrow">For companies</p>
+<h2>Corporate AI training</h2>
+<p class="lede">In-house training for teams that need to use, build or manage AI, at your office or online.</p>
+<div class="grid">
+<div class="card">{icon(I["users"])}<h3>All staff</h3><p>Generative AI and prompt engineering for daily work, with safe-use rules that fit your company policy.</p></div>
+<div class="card">{icon(I["code"])}<h3>Engineering teams</h3><p>Agentic AI, multi-agent systems, AI engineering and forward deployed engineering, using your tech stack.</p></div>
+<div class="card">{icon(I["chart"])}<h3>Managers and leaders</h3><p>AI strategy, use-case selection, AI product development and governance, in short executive sessions.</p></div>
+</div>
+</div></section>
+
+<section class="band deep" id="manpower"><div class="wrap">
+<p class="eyebrow">Trainer &amp; manpower support</p>
+<h2>Trainers and mentors for your events</h2>
+<p class="lede">Already running a workshop, FDP, bootcamp or hackathon? We can provide the people to deliver it.</p>
+<div class="grid four">
+<div class="card"><h3>Resource persons</h3><p>Subject experts to lead sessions on generative AI, agents and AI engineering.</p></div>
+<div class="card"><h3>Lab mentors</h3><p>Hands-on helpers who support participants during practical sessions.</p></div>
+<div class="card"><h3>Project mentors</h3><p>Guides for capstone projects, hackathons and student teams.</p></div>
+<div class="card"><h3>Session coordinators</h3><p>Planning, schedules, materials and participant support for the event.</p></div>
+</div>
+<p style="margin-top:22px"><a class="btn" href="contact.html?topic=manpower">Request trainers</a></p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<p class="eyebrow">Where we work</p>
+<h2>India, the UAE and abroad</h2>
+<div class="grid">
+<div class="card region"><h3>{icon(I["globe"])}India</h3><p>Engineering colleges, universities and companies across India, on campus or online.</p></div>
+<div class="card region"><h3>{icon(I["globe"])}UAE and Dubai</h3><p>Corporate training, workshops and programmes for organisations in Dubai and across the UAE.</p><p class="note">UAE contact details: {ph("to be added")}</p></div>
+<div class="card region"><h3>{icon(I["globe"])}Other countries</h3><p>Online programmes worldwide, and on-site delivery by arrangement.</p></div>
+</div>
+</div></section>
+
+<section class="band tint"><div class="wrap">
+<h2>How we plan an event</h2>
+<ol class="steps">
+<li><b>Brief</b>Audience, topic, dates, venue, lab set-up and group size.</li>
+<li><b>Proposal</b>Agenda, trainers, format and quote.</li>
+<li><b>Preparation</b>Pre-reading, software set-up guide and lab checks.</li>
+<li><b>Delivery</b>Hands-on sessions, practice tasks and Q&amp;A.</li>
+<li><b>Wrap-up</b>Materials, feedback summary and certificates.</li>
+</ol>
+</div></section>
+''' + cta("Planning a workshop or FDP?", "Share your dates and audience and we will send a proposal.", "Hello GenAI Smart Solutions, I would like to plan a workshop or FDP."),
+)
+
+# ---------------------------------------------------------------- consulting
+services = [
+    ("target", "AI strategy and readiness", "Find where AI can help, check data and skills, and build a practical roadmap."),
+    ("spark", "Use-case discovery", "Workshops with your teams to list, score and choose AI use cases worth building."),
+    ("rocket", "Prototypes and proofs of concept", "Working prototypes in weeks, built on your own data and tools."),
+    ("flow", "Agentic workflow automation", "AI agents and multi-agent systems that automate multi-step work, with human checks."),
+    ("box", "AI product development", "From idea to launch: product design, building, evaluation and improvement."),
+    ("users", "Forward deployed engineers", "Engineers who work alongside your team to deploy AI into real systems."),
+    ("chat", "Chatbots and knowledge assistants", "Assistants that answer from your documents, policies or course material."),
+    ("shield", "Responsible AI and governance", "Policies, risk checks and guidelines for safe and fair use of AI."),
+]
+PAGES["consulting.html"] = dict(
+    title="AI consulting",
+    desc="AI consulting for companies and institutions: AI strategy, use-case discovery, prototypes, agentic workflow automation, AI product development, forward deployed engineers and responsible AI.",
+    extra=[{"@type": "Service", "name": "AI consulting", "provider": {"@id": SITE_URL + "/#org"}, "serviceType": "AI consulting",
+            "areaServed": ["India", "United Arab Emirates", "Worldwide"]}],
+    body=page_title("Consulting", "AI consulting", "Practical help to choose, build and run AI solutions, for companies, colleges and institutions.", "Consulting") + f'''
+<section class="band"><div class="wrap">
+<h2>What we can do for you</h2>
+<div class="grid four">{"".join(f'<div class="card">{icon(I[i])}<h3>{t}</h3><p>{d}</p></div>' for i, t, d in services)}</div>
+</div></section>
+
+<section class="band tint"><div class="wrap">
+<h2>How an engagement works</h2>
+<ol class="steps">
+<li><b>Discovery call</b>We learn your goals, data, systems and constraints.</li>
+<li><b>Assessment</b>We suggest the best use cases with effort, value and risk.</li>
+<li><b>Prototype</b>We build a small working version and test it with real users.</li>
+<li><b>Deploy</b>We connect it to your systems and set up monitoring.</li>
+<li><b>Train and hand over</b>Your team learns to run and improve it.</li>
+</ol>
+</div></section>
+
+<section class="band"><div class="wrap grid two" style="align-items:start">
+<div>
+<h2>Who this is for</h2>
+<ul class="tick"><li>Companies starting with AI or moving past pilots</li><li>Colleges and universities building AI labs, courses or student services</li><li>Start-ups building AI products</li><li>Training and research organisations</li></ul>
+</div>
+<div class="card">
+<h3>Case studies</h3>
+<p>{ph("Case studies to be added with client permission")}</p>
+<p class="note">We do not share client details without permission.</p>
+</div>
+</div></section>
+''' + cta("Have an AI idea or problem?", "Book a free discovery call to talk it through.", "Hello GenAI Smart Solutions, I would like to discuss an AI consulting project."),
+)
+
+# ---------------------------------------------------------------- about
+PAGES["about.html"] = dict(
+    title="About us",
+    desc="GenAI Smart Solutions is the AI consulting and training unit of NxtGen Skills and Research Press, serving colleges, companies and professionals in India, the UAE and abroad.",
+    body=page_title("About", "About GenAI Smart Solutions", "We help people and organisations use AI with skill and confidence.", "About") + f'''
+<section class="band"><div class="wrap grid two" style="align-items:start">
+<div>
+<h2>Who we are</h2>
+<p>GenAI Smart Solutions provides AI consulting and training. We teach prompt engineering, agentic AI, multi-agent systems, AI engineering, forward deployed engineering and AI product development to engineering, management and non-engineering learners.</p>
+<p>We run workshops and faculty development programmes at engineering colleges, train teams in companies, and supply trainers and mentors for events, in India, the UAE (especially Dubai) and other countries.</p>
+<p>We are a unit of <a href="{PRESS_URL}/">{PRESS}</a>, an academic and professional book publisher.</p>
+</div>
+<div class="card">
+<h3>How we teach</h3>
+<ul class="tick"><li><b>Hands-on first.</b> Every session ends with something built.</li><li><b>Plain English.</b> Clear explanations without jargon.</li><li><b>Fitted to the group.</b> Examples from your subject or industry.</li><li><b>Responsible use.</b> Privacy, accuracy and integrity in every programme.</li><li><b>Up to date.</b> Content reviewed as tools and models change.</li></ul>
+</div>
+</div></section>
+
+<section class="band tint"><div class="wrap">
+<h2>Our team</h2>
+<p class="lede">Trainers and engineers with experience in AI, software and teaching.</p>
+<div class="grid">
+<div class="card"><h3>{ph("Founder name")}</h3><p class="k">{ph("Role")}</p><p>{ph("Short profile: qualifications, experience and areas of expertise")}</p></div>
+<div class="card"><h3>{ph("Trainer name")}</h3><p class="k">{ph("Role")}</p><p>{ph("Short profile")}</p></div>
+<div class="card"><h3>{ph("Trainer name")}</h3><p class="k">{ph("Role")}</p><p>{ph("Short profile")}</p></div>
+</div>
+</div></section>
+''' + cta("Work with us", "Training, workshops or consulting: tell us what you need.", "Hello GenAI Smart Solutions, I have an enquiry."),
+)
+
+# ---------------------------------------------------------------- contact
+prog_opts = "".join(f'<option value="{p["id"]}">{p["title"]}</option>' for p in PROGRAMMES)
+PAGES["contact.html"] = dict(
+    title="Contact us",
+    desc="Contact GenAI Smart Solutions about AI training, workshops, FDPs, corporate training, trainer support or AI consulting. Call, WhatsApp or email us.",
+    body=page_title("Contact", "Contact us", "Tell us what you need and we will get back to you with a plan.", "Contact") + f'''
+<section class="band"><div class="wrap grid two" style="align-items:start">
+<form name="enquiry" method="POST" data-netlify="true" netlify-honeypot="company" data-form data-ok="Thank you. We have received your enquiry and will reply soon.">
+<input type="hidden" name="form-name" value="enquiry">
+<p class="hp"><label>Leave empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
+<h2 style="margin:0">Send an enquiry</h2>
+<div class="f2">
+<label for="e-name">Your name<input id="e-name" name="name" required autocomplete="name"></label>
+<label for="e-org">Organisation <span class="opt">(optional)</span><input id="e-org" name="organisation" autocomplete="organization"></label>
+</div>
+<div class="f2">
+<label for="e-email">Email<input id="e-email" name="email" type="email" required autocomplete="email"></label>
+<label for="e-phone">Phone or WhatsApp <span class="opt">(optional)</span><input id="e-phone" name="phone" type="tel" autocomplete="tel"></label>
+</div>
+<div class="f2">
+<label for="e-topic">I am interested in<select id="e-topic" name="topic" required>
+<option value="">Choose one</option><option value="training">Training programme</option><option value="workshop">Workshop for students</option><option value="fdp">Faculty development programme</option><option value="corporate">Corporate training</option><option value="manpower">Trainers or mentors for our event</option><option value="consulting">AI consulting</option><option value="other">Something else</option></select></label>
+<label for="e-prog">Programme <span class="opt">(optional)</span><select id="e-prog" name="programme"><option value="">Not sure yet</option>{prog_opts}</select></label>
+</div>
+<div class="f2">
+<label for="e-aud">Audience <span class="opt">(optional)</span><select id="e-aud" name="audience"><option value="">Choose one</option><option>Engineering students</option><option>Management or MBA students</option><option>Non-engineering students</option><option>Faculty</option><option>Working professionals</option><option>Corporate team</option><option>Leaders and managers</option></select></label>
+<label for="e-size">Number of participants <span class="opt">(optional)</span><input id="e-size" name="participants" type="number" min="1" inputmode="numeric"></label>
+</div>
+<div class="f2">
+<label for="e-country">Country and city<input id="e-country" name="location" required placeholder="For example, Hyderabad, India or Dubai, UAE"></label>
+<label for="e-mode">Mode <span class="opt">(optional)</span><select id="e-mode" name="mode"><option value="">Choose one</option><option>On campus or on site</option><option>Online</option><option>Hybrid</option></select></label>
+</div>
+<label for="e-dates">Preferred dates <span class="opt">(optional)</span><input id="e-dates" name="dates"></label>
+<label for="e-msg">Message<textarea id="e-msg" name="message" required></textarea></label>
+<label class="check"><input type="checkbox" name="consent" required> I agree that GenAI Smart Solutions may contact me about this enquiry, as described in the <a href="privacy.html">privacy policy</a>.</label>
+<button class="btn" type="submit">Send enquiry</button>
+<p class="msg" role="status" tabindex="-1"></p>
+</form>
+<div class="ways">
+<div id="whatsapp"><h3>WhatsApp</h3><p>The quickest way to reach us.</p><a class="btn wa" href="https://wa.me/{CFG["whatsapp"]}" data-wa="Hello GenAI Smart Solutions, I have an enquiry.">Chat on WhatsApp</a></div>
+<div><h3>Phone</h3><p>{PHONE}</p></div>
+<div><h3>Email</h3><p>{EMAIL}</p></div>
+<div><h3>India office</h3><p>{ph("Address to be added")}</p></div>
+<div><h3>UAE / Dubai</h3><p>{ph("Address and UAE phone number to be added")}</p></div>
+</div>
+</div></section>
+''',
+)
+
+# ---------------------------------------------------------------- privacy
+PAGES["privacy.html"] = dict(
+    title="Privacy policy",
+    desc="How GenAI Smart Solutions collects and uses the information you send through this website.",
+    body=page_title("Privacy", "Privacy policy", "Last updated: " + ph("date to be added"), "Privacy") + f'''
+<section class="band"><div class="wrap" style="max-width:820px">
+<h2>What we collect</h2>
+<p>When you send an enquiry or subscribe to the newsletter, we collect the details you type in, such as your name, email, phone number, organisation and message.</p>
+<h2>How we use it</h2>
+<p>We use these details only to reply to you, plan the training or service you asked about, and, if you subscribed, send the newsletter. We do not sell your details.</p>
+<h2>Where it is stored</h2>
+<p>Form messages are handled by our website host (Netlify) and our email provider. We keep enquiries only as long as we need them.</p>
+<h2>Your choices</h2>
+<p>You can ask us to show, correct or delete your details, or unsubscribe from the newsletter at any time, by emailing {EMAIL}.</p>
+<h2>Cookies</h2>
+<p>This site does not use advertising or tracking cookies. If this changes, we will update this page and ask for your consent.</p>
+</div></section>
+''',
+)
+
+
+def build():
+    OUT.mkdir(exist_ok=True)
+    for path, p in PAGES.items():
+        title = p["title"]
+        doc = head(title, p["desc"], path, p.get("extra")) + header(path) + p["body"] + footer()
+        (OUT / path).write_text(doc)
+    urls = "".join(f"<url><loc>{SITE_URL}/{'' if p == 'index.html' else p}</loc></url>" for p in PAGES)
+    (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
+    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
+    print("Built", len(PAGES), "pages into", OUT)
+
+
+if __name__ == "__main__":
+    build()

@@ -512,7 +512,7 @@ PAGES["genai.html"] = dict(
 <p class="crumbs"><a href="index.html">NxtGen Press</a> / {AI}</p>
 <h1>Practical AI skills for students, educators and researchers</h1>
 <p class="lede">Hands-on workshops, training programmes and simple AI tools that help you learn, teach and research better, and use AI responsibly.</p>
-<div class="row"><a class="btn" href="#workshops">Book a workshop</a><a class="btn alt" href="#training">See training programmes</a></div>
+<div class="row"><a class="btn" href="#workshops">Book a workshop</a><a class="btn alt" href="https://www.genaismartsolutions.com/">Visit genaismartsolutions.com</a></div>
 </div>
 <div class="art">{HERO_AI}</div>
 </div></section>
