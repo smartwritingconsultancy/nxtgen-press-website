@@ -9,4 +9,4 @@ A separate static site in this repo. `dist/` is what gets served; `src/build.py`
 ## Deploy on Netlify
 1. Add new site > Import from Git > this repo, branch `main`.
 2. Base directory: `genai-site` (publish `dist`, no build command; `genai-site/netlify.toml` sets this).
-3. Add the domains genaismartsolutions.com (primary www), genaismartsolutions.in and www.genaismartsolutions.in. `dist/_redirects` sends the .in domains and the bare domain to https://www.genaismartsolutions.com.
+3. Add the domain www.genaismartsolutions.com as primary (Netlify adds genaismartsolutions.com too). If you also own genaismartsolutions.in, add it as an alias: `dist/_redirects` sends it to https://www.genaismartsolutions.com.
