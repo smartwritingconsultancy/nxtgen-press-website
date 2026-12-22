@@ -1,4 +1,4 @@
 # Netlify redirects. Each domain below must be added to the Netlify project as a domain alias.
-# nxtgenpress.com -> www.nxtgenpress.com is handled by Netlify itself, because www is the primary domain.
+# www.nxtgenpress.com -> nxtgenpress.com is handled by Netlify itself, because the bare domain is primary.
 
 # GenAI Smart Solutions has its own Netlify site (genai-site/), so its domains are not aliases here.
