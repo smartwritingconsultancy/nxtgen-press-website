@@ -269,7 +269,7 @@ PAGES["index.html"] = dict(
 <section class="band"><div class="wrap">
 <div class="row" style="justify-content:space-between;align-items:end"><div><h2>From our catalogue</h2><p class="lede">Books by our authors across disciplines.</p></div><a class="btn alt" href="books.html">Browse all books</a></div>
 <div class="books" style="margin-top:20px">{{BOOKS4}}</div>
-<p class="note" style="margin-top:14px">Sample covers shown. Real titles, authors and ISBNs will be added from your catalogue.</p>
+<p class="note" style="margin-top:14px">Entries named "Sample" are placeholders. More titles will be added soon.</p>
 </div></section>
 
 <section class="brands" aria-label="Our two brands">
@@ -313,8 +313,11 @@ PAGES["about.html"] = dict(
 </div></section>
 {CTA_BAND}''')
 
-# Sample catalogue. Every entry is a placeholder until the real catalogue is supplied.
+# Real books are dicts (leave out any detail not confirmed yet); tuples are sample placeholders.
 BOOKS = [
+    {"title": "The Silent Mind", "subtitle": "Neuralese and the Future of AI Oversight",
+     "author": "Dr. Ramesh Rudrapati", "cat": "computing", "cover": "img/book-the-silent-mind.webp",
+     "amazon": "https://www.amazon.com/dp/B0HVP3JK5S"},
     ("Sample title in Engineering", "engineering", "#1d6f78"),
     ("Sample title in Management", "management", "#7a1f3d"),
     ("Sample title in Education", "education", "#b07a00"),
@@ -330,20 +333,30 @@ CATS = {"engineering": "Engineering", "management": "Management and Commerce", "
 
 
 def book_card(b):
+    if isinstance(b, dict):
+        tba = ph("to be added")
+        return f'''<article class="book" data-cat="{b["cat"]}"><img class="cover-img" src="{b["cover"]}" width="488" height="780" alt="Cover of {b["title"]} by {b["author"]}">
+<h3>{b["title"]}</h3><p>{b["subtitle"]}</p><p>{CATS[b["cat"]]}</p><p>Author: {b["author"]}</p><p>ISBN: {b.get("isbn", tba)}</p><p>Formats: {b.get("formats", tba)}</p><p><a href="{b["amazon"]}" target="_blank" rel="noopener" aria-label="View {b["title"]} on Amazon (opens in a new tab)">View on Amazon</a></p></article>'''
     t, c, col = b
     return f'''<article class="book" data-cat="{c}"><div class="cover" style="background:{col}" aria-hidden="true"><b>{t}</b><small>NxtGen Press</small></div>
 <h3>{t}</h3><p>{CATS[c]}</p><p>Author: {ph("to be added")}</p><p>ISBN: {ph("to be added")}</p><p>Formats: Paperback, Kindle</p></article>'''
 
 
 BOOKS_HTML = "".join(book_card(b) for b in BOOKS)
+def book_schema(b):
+    item = {"@type": "Book", "name": b["title"], "alternativeHeadline": b["subtitle"], "genre": CATS[b["cat"]],
+            "publisher": {"@id": SITE_URL + "/#press"}, "inLanguage": "en",
+            "author": {"@type": "Person", "name": b["author"]},
+            "image": SITE_URL + "/" + b["cover"], "sameAs": b["amazon"]}
+    if "isbn" in b:
+        item["isbn"] = b["isbn"]
+    return item
+
+
+# Only real books go in the structured data, so search engines never see the samples.
 BOOK_SCHEMA = {"@context": "https://schema.org", "@type": "ItemList", "name": "NxtGen Press book catalogue",
-               "itemListElement": [{"@type": "ListItem", "position": i + 1,
-                                    "item": {"@type": "Book", "name": b[0], "genre": CATS[b[1]],
-                                             "publisher": {"@id": SITE_URL + "/#press"},
-                                             "bookFormat": ["https://schema.org/Paperback", "https://schema.org/EBook"],
-                                             "inLanguage": "en", "isbn": "ISBN-TO-BE-ADDED",
-                                             "author": {"@type": "Person", "name": "AUTHOR-TO-BE-ADDED"}}}
-                                   for i, b in enumerate(BOOKS)]}
+               "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": book_schema(b)}
+                                   for i, b in enumerate(b for b in BOOKS if isinstance(b, dict))]}
 
 PAGES["books.html"] = dict(
     title="Book catalogue",
@@ -356,7 +369,7 @@ PAGES["books.html"] = dict(
 <label class="hp" for="cat">Subject</label><select id="cat" aria-label="Filter by subject"><option value="">All subjects</option>{"".join(f'<option value="{k}">{v}</option>' for k, v in CATS.items())}</select>
 <p id="count" class="note" aria-live="polite" style="align-self:center;margin:0"></p>
 </div>
-<p class="note">These are sample entries. Real titles, authors, ISBNs, prices and Amazon links will be added from your catalogue.</p>
+<p class="note">Entries named "Sample" are placeholders. More titles will be added soon.</p>
 <div id="books" class="books">{BOOKS_HTML}</div>
 </div></section>
 <section class="band tint"><div class="wrap grid two">
