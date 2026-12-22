@@ -316,8 +316,10 @@ PAGES["about.html"] = dict(
 # Real books are dicts (leave out any detail not confirmed yet); tuples are sample placeholders.
 BOOKS = [
     {"title": "The Silent Mind", "subtitle": "Neuralese and the Future of AI Oversight",
-     "author": "Dr. Ramesh Rudrapati", "cat": "computing", "cover": "img/book-the-silent-mind.webp",
-     "amazon": "https://www.amazon.com/dp/B0HVP3JK5S"},
+     "author": "Dr. Ramesh Rudrapati", "cat": "computing", "cover": "img/the-silent-mind-cover.webp",
+     "amazon": "https://www.amazon.com/dp/B0HVP3JK5S",
+     "editions": [("Paperback", "ISBN", "9798150906587"), ("Hardcover", "ISBN", "9798150907829"),
+                  ("Kindle", "ASIN", "B0HVKCWVXM")]},
     ("Sample title in Engineering", "engineering", "#1d6f78"),
     ("Sample title in Management", "management", "#7a1f3d"),
     ("Sample title in Education", "education", "#b07a00"),
@@ -334,22 +336,33 @@ CATS = {"engineering": "Engineering", "management": "Management and Commerce", "
 
 def book_card(b):
     if isinstance(b, dict):
-        tba = ph("to be added")
-        return f'''<article class="book" data-cat="{b["cat"]}"><img class="cover-img" src="{b["cover"]}" width="488" height="780" alt="Cover of {b["title"]} by {b["author"]}">
-<h3>{b["title"]}</h3><p>{b["subtitle"]}</p><p>{CATS[b["cat"]]}</p><p>Author: {b["author"]}</p><p>ISBN: {b.get("isbn", tba)}</p><p>Formats: {b.get("formats", tba)}</p><p><a href="{b["amazon"]}" target="_blank" rel="noopener" aria-label="View {b["title"]} on Amazon (opens in a new tab)">View on Amazon</a></p></article>'''
+        eds = b.get("editions", [])
+        ids = "".join(f"<p>{f} {kind}: {num}</p>" for f, kind, num in eds) or f'<p>ISBN: {ph("to be added")}</p>'
+        formats = ", ".join(f for f, _, _ in eds) or ph("to be added")
+        return f'''<article class="book" data-cat="{b["cat"]}"><img class="cover-img" src="{b["cover"]}" width="800" height="1280"alt="Cover of {b["title"]} by {b["author"]}">
+<h3>{b["title"]}</h3><p>{b["subtitle"]}</p><p>{CATS[b["cat"]]}</p><p>Author: {b["author"]}</p><p>Formats: {formats}</p>{ids}<p><a href="{b["amazon"]}" target="_blank" rel="noopener" aria-label="View {b["title"]} on Amazon (opens in a new tab)">View on Amazon</a></p></article>'''
     t, c, col = b
     return f'''<article class="book" data-cat="{c}"><div class="cover" style="background:{col}" aria-hidden="true"><b>{t}</b><small>NxtGen Press</small></div>
 <h3>{t}</h3><p>{CATS[c]}</p><p>Author: {ph("to be added")}</p><p>ISBN: {ph("to be added")}</p><p>Formats: Paperback, Kindle</p></article>'''
 
 
 BOOKS_HTML = "".join(book_card(b) for b in BOOKS)
+SCHEMA_FORMATS = {"Paperback": "Paperback", "Hardcover": "Hardcover", "Kindle": "EBook"}
+
+
 def book_schema(b):
     item = {"@type": "Book", "name": b["title"], "alternativeHeadline": b["subtitle"], "genre": CATS[b["cat"]],
             "publisher": {"@id": SITE_URL + "/#press"}, "inLanguage": "en",
             "author": {"@type": "Person", "name": b["author"]},
             "image": SITE_URL + "/" + b["cover"], "sameAs": b["amazon"]}
-    if "isbn" in b:
-        item["isbn"] = b["isbn"]
+    editions = []
+    for f, kind, num in b.get("editions", []):
+        ed = {"@type": "Book", "bookFormat": "https://schema.org/" + SCHEMA_FORMATS[f]}
+        ed.update({"isbn": num} if kind == "ISBN" else
+                  {"identifier": {"@type": "PropertyValue", "propertyID": kind, "value": num}})
+        editions.append(ed)
+    if editions:
+        item["workExample"] = editions
     return item
 
 
