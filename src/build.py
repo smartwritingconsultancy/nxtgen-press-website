@@ -6,7 +6,7 @@ replaced with real details before launch."""
 import json, pathlib, html
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "dist"
-SITE_URL = "https://www.nxtgenpress.com"  # primary domain; the other domains redirect here (see dist/_redirects)
+SITE_URL = "https://nxtgenpress.com"  # primary domain in Netlify; www redirects here (see dist/_redirects)
 PRESS = "NxtGen Skills and Research Press"
 AI = "GenAI Smart Solutions"
 

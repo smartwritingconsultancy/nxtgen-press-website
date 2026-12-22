@@ -16,7 +16,7 @@ A fast, static website (HTML, CSS and a little JavaScript). No framework and no 
 
 ## Domains
 
-- Primary address: `https://www.nxtgenpress.com` (`SITE_URL` in `src/build.py`, used in canonical links, sitemap, robots.txt and schema.org). `nxtgenpress.com` redirects to www automatically on Netlify.
+- Primary address: `https://nxtgenpress.com` (`SITE_URL` in `src/build.py`, used in canonical links, sitemap, robots.txt and schema.org). `www.nxtgenpress.com` redirects to it automatically on Netlify.
 - GenAI Smart Solutions (genaismartsolutions.com) is a separate Netlify site built from `genai-site/`. Do not add its domains to this site.
 
 ## Before or soon after launch
