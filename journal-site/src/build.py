@@ -208,7 +208,7 @@ def footer(rel=""):
 </form>
 </div>
 </div>
-<div class="base"><span class="cc"><a href="{LICENCE_URL}" rel="license">{CC_BADGE}</a><span>Articles are published under the <a href="{LICENCE_URL}" rel="license">CC BY 4.0</a> licence.</span></span><span>&copy; <span id="year">2026</span> {PRESS} &middot; <a href="{rel}contact.html">Contact</a></span></div>
+<div class="base"><span class="cc"><a href="{LICENCE_URL}" rel="license">{CC_BADGE}</a><span>Articles are published under the <a href="{LICENCE_URL}" rel="license">CC BY 4.0</a> licence.</span></span><span>&copy; <span id="year">2026</span> {PRESS}. A unit of Smart Tech Solutions. &middot; <a href="{rel}contact.html">Contact</a></span></div>
 </div></footer>
 <a class="wa-float" href="{rel}contact.html#whatsapp" data-wa="Hello NIJISET editorial office, I have a question." aria-label="Message the editorial office on WhatsApp">{WA_ICON}</a>
 <script src="{rel}js/main.js" defer></script>

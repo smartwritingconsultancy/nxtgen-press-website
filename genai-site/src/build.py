@@ -16,6 +16,7 @@ SITE_URL = CFG["site_url"].rstrip("/")
 PRESS_URL = CFG["press_url"].rstrip("/")
 BRAND = "GenAI Smart Solutions"
 PRESS = "NxtGen Skills and Research Press"
+PARENT = "Smart Tech Solutions"  # registered business; both brands are units of it
 PREVIEW = os.environ.get("PREVIEW") == "1"
 
 
@@ -150,7 +151,7 @@ def org_schema():
         "areaServed": [{"@type": "Country", "name": "India"}, {"@type": "Country", "name": "United Arab Emirates"}, "Worldwide"],
         "knowsAbout": ["Generative AI", "Prompt engineering", "Agentic AI", "Multi-agent systems", "AI engineering", "Forward deployed engineering", "AI product development"],
         "contactPoint": {"@type": "ContactPoint", "contactType": "sales", "telephone": CFG["phone"], "email": CFG["email"], "areaServed": ["IN", "AE"], "availableLanguage": ["English"]},
-        "parentOrganization": {"@type": "Organization", "name": PRESS, "url": PRESS_URL + "/"},
+        "parentOrganization": {"@type": "Organization", "name": PARENT},
     }
 
 
@@ -223,7 +224,7 @@ def footer():
 </form>
 </div>
 </div>
-<div class="base"><span>&copy; <span id="year">2026</span> {BRAND}, a unit of <a href="{PRESS_URL}/">{PRESS}</a>.</span><span><a href="contact.html">Contact</a> &middot; <a href="privacy.html">Privacy</a></span></div>
+<div class="base"><span>&copy; <span id="year">2026</span> {BRAND}. A unit of {PARENT}. Sister brand: <a href="{PRESS_URL}/">{PRESS}</a>.</span><span><a href="contact.html">Contact</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="refunds.html">Refunds</a> &middot; <a href="delivery.html">Delivery</a></span></div>
 </div></footer>
 <a class="wa-float" href="contact.html#whatsapp" data-wa="Hello GenAI Smart Solutions, I have an enquiry." aria-label="Message us on WhatsApp">{WA_ICON}</a>
 <script src="js/main.js" defer></script>
@@ -546,14 +547,14 @@ PAGES["consulting.html"] = dict(
 # ---------------------------------------------------------------- about
 PAGES["about.html"] = dict(
     title="About us",
-    desc="GenAI Smart Solutions is the AI consultancy and training unit of NxtGen Skills and Research Press, serving colleges, companies and professionals in India, the UAE and abroad.",
+    desc="GenAI Smart Solutions is the AI consultancy and training unit of Smart Tech Solutions, serving colleges, companies and professionals in India, the UAE and abroad.",
     body=page_title("About", "About GenAI Smart Solutions", "We help people and organisations use AI with skill and confidence.", "About") + f'''
 <section class="band"><div class="wrap grid two" style="align-items:start">
 <div>
 <h2>Who we are</h2>
 <p>GenAI Smart Solutions provides AI consultancy support and training. We help organisations plan, build and run AI solutions. We teach prompt engineering, agentic AI, multi-agent systems, AI engineering, forward deployed engineering and AI product development to engineering, management and non-engineering learners.</p>
 <p>We run workshops and faculty development programmes at engineering colleges, train teams in companies, and supply trainers and mentors for events, in India, the UAE (especially Dubai) and other countries.</p>
-<p>We are a unit of <a href="{PRESS_URL}/">{PRESS}</a>, an academic and professional book publisher.</p>
+<p>We are a unit of {PARENT}. Our sister brand, <a href="{PRESS_URL}/">{PRESS}</a>, is an academic and professional book publisher.</p>
 </div>
 <div class="card">
 <h3>How we teach</h3>
@@ -615,7 +616,7 @@ PAGES["contact.html"] = dict(
 <div id="whatsapp"><h3>WhatsApp</h3><p>The quickest way to reach us.</p><a class="btn wa" href="https://wa.me/{CFG["whatsapp"]}" data-wa="Hello GenAI Smart Solutions, I have an enquiry.">Chat on WhatsApp</a></div>
 <div><h3>Phone</h3><p>{PHONE}</p></div>
 <div><h3>Email</h3><p>General enquiries: {EMAIL}<br>Training and workshops: {EMAIL_TRAINING}</p></div>
-<div><h3>India office</h3><p>{ph("Address to be added")}</p></div>
+<div><h3>India office</h3><p>{BRAND}<br>A unit of {PARENT}<br>{ph("Address to be added")}</p></div>
 <div><h3>UAE / Dubai</h3><p>{ph("Address and UAE phone number to be added")}</p></div>
 </div>
 </div></section>
@@ -641,6 +642,68 @@ PAGES["privacy.html"] = dict(
 </div></section>
 ''',
 )
+
+
+# ---------------------------------------------------------------- terms, refunds, delivery
+# Drafts for the owner to review. Anything undecided (amounts, days, address, officer) stays in ph().
+def policy_page(title, crumb, desc, lede, sections):
+    body = "".join(f"<h2>{h}</h2>\n{b}\n" for h, b in sections)
+    return dict(title=title, desc=desc, body=page_title("Policies", title, lede, crumb) + f"""
+<section class="band"><div class="wrap policy">
+<p class="note">Draft for review. Items with a dashed underline are still to be decided.</p>
+{body}<p>Last updated: {ph("date to be added")}</p>
+</div></section>
+""")
+
+
+POLICY_COMPLAINTS = ("Complaints and grievance officer", f"""<p>If something goes wrong, please write to us first. Our grievance officer will acknowledge your complaint within 48 hours and aim to resolve it within one month.</p>
+<p>Grievance officer: {ph("name and designation to be added")}<br>Email: {EMAIL}<br>Phone: {PHONE}<br>Address: {ph("business address to be added")}</p>""")
+
+PAGES["terms.html"] = policy_page(
+    "Terms and conditions", "Terms",
+    "Terms for using this website and buying training or consultancy from GenAI Smart Solutions, a unit of Smart Tech Solutions.",
+    "The terms for using this website, our training and our consultancy support.", [
+    ("Who we are", f"<p>This website is run by {BRAND}, a unit of {PARENT}. In these terms, &ldquo;we&rdquo; and &ldquo;us&rdquo; mean {PARENT}, and &ldquo;you&rdquo; means the person or organisation using this website or our services.</p>"),
+    ("Our services", "<p>We offer training programmes, workshops, faculty development programmes, trainer support and AI consultancy. The topics, dates, format and deliverables are written in the quotation or agreement we send you. If that agreement says something different from this page, the agreement applies.</p>"),
+    ("Fees and payment", f"<p>We confirm the full fee in writing before you pay. Taxes: {ph('GST details to be added')}. Payment stages: {ph('advance and balance to be decided')}. Travel and stay for on-site sessions: {ph('rule to be decided')}.</p><p>A booking is confirmed when we receive the payment or purchase order agreed with you.</p>"),
+    ("Attending a programme", "<ul><li>Please give correct names and email addresses, because we use them for joining links and certificates.</li><li>Joining links are for the registered person only.</li><li>Please treat trainers and other participants with respect.</li><li>Please ask before recording a session.</li></ul>"),
+    ("Certificates", f"<p>Certificates are for participants who complete the programme. Minimum attendance: {ph('to be decided')}. A certificate does not promise a job, a grade or academic credit.</p>"),
+    ("Course materials", "<p>Slides, notes and code samples are for your own learning. Please do not sell them or publish them without our permission.</p>"),
+    ("Consultancy work", "<p>Ownership of the work, confidentiality and support after delivery are set out in the agreement for each project.</p>"),
+    ("AI tools", "<p>AI tools can make mistakes, and their features and prices change. Please check AI results before you rely on them. Tools made by other companies have their own terms and may need a separate account or payment.</p>"),
+    ("Cancellations and refunds", '<p>Please read our <a href="refunds.html">cancellation and refund policy</a>.</p>'),
+    ("Law", f"<p>These terms follow the laws of India. Courts with jurisdiction: {ph('city to be added')}. Nothing here takes away your rights under consumer law.</p>"),
+    POLICY_COMPLAINTS,
+])
+
+PAGES["refunds.html"] = policy_page(
+    "Cancellation and refund policy", "Refunds",
+    "How to cancel or move a GenAI Smart Solutions programme, workshop or project, and how refunds work.",
+    "How to cancel or change a booking, and when money is returned.", [
+    ("How to cancel", f"<p>Email {EMAIL_TRAINING} with your name, the programme and your invoice number. We will reply in writing to confirm the cancellation and any refund.</p>"),
+    ("Individual programmes and courses", f"""<ul><li><b>Cancelled well before the start date:</b> {ph("number of days and refund amount to be decided")}</li>
+<li><b>Cancelled close to the start date:</b> {ph("refund amount to be decided")}</li>
+<li><b>After the programme starts, or if you do not attend:</b> {ph("refund rule to be decided")}</li>
+<li><b>Moving to a later batch or sending someone else:</b> {ph("rule to be decided")}</li></ul>"""),
+    ("Workshops for colleges and companies", f"<p>Cancelling or changing the date: {ph('notice period and charges to be decided')}. Travel already booked for the trainer: {ph('rule to be decided')}.</p>"),
+    ("Consultancy projects", f"<p>If you stop a project early: {ph('rule to be decided')}. Work that has not been started is not charged.</p>"),
+    ("If we cancel", "<p>If we cancel a programme, you can choose a new date or a full refund of the fee you paid us.</p>"),
+    ("How refunds are paid", f"<p>Approved refunds go back to the original payment method. Time taken after approval: {ph('number of working days to be decided')}. Your bank may need extra time to show the amount.</p>"),
+    POLICY_COMPLAINTS,
+])
+
+PAGES["delivery.html"] = policy_page(
+    "Shipping and delivery policy", "Delivery",
+    "How GenAI Smart Solutions delivers training, workshops, certificates and consultancy work. No physical goods are shipped.",
+    "How you receive your training, materials and project work.", [
+    ("No physical shipping", "<p>We provide services, not physical goods, so nothing is shipped and there are no shipping charges.</p>"),
+    ("Online programmes", f"<p>We send the joining link and instructions to your registered email. When you will get them: {ph('time to be decided')}.</p>"),
+    ("On-site workshops", "<p>We deliver these at your college or office on the dates agreed in writing. The room, projector and internet needed are listed in our quotation.</p>"),
+    ("Materials and certificates", f"<p>Course materials and certificates are sent by email or a download link. Certificates are sent within {ph('number of days to be decided')} of completing the programme.</p>"),
+    ("Consultancy work", "<p>Reports, code and other work are delivered online, on the dates in your project agreement.</p>"),
+    ("If something does not arrive", f"<p>Please check your spam folder, then email {EMAIL_TRAINING} or call {PHONE}. We will send it again.</p>"),
+    POLICY_COMPLAINTS,
+])
 
 
 def build():
