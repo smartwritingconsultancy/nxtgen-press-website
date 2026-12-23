@@ -17,7 +17,8 @@ def ph(text):
 
 
 PHONE = '<a href="tel:+917083549388">+91 70835 49388</a>'
-EMAIL = '<a href="mailto:smartwritingconsultancy@gmail.com">smartwritingconsultancy@gmail.com</a>'
+EMAIL = '<a href="mailto:info@nxtgenpress.com">info@nxtgenpress.com</a>'
+EMAIL_SUBMIT = '<a href="mailto:submissions@nxtgenpress.com">submissions@nxtgenpress.com</a>'  # manuscripts
 ADDRESS = ph("Office address to be added")
 
 LOGO_PRESS = '''<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#7a1f3d"/><path d="M8 12c4-1.6 8-1.2 12 1.2V30c-4-2.4-8-2.8-12-1.2z" fill="#fff"/><path d="M32 12c-4-1.6-8-1.2-12 1.2V30c4-2.4 8-2.8 12-1.2z" fill="#f5d27a"/></svg>'''
@@ -38,8 +39,8 @@ ORG_SCHEMA = {
          "url": SITE_URL + "/", "logo": SITE_URL + "/img/logo-press.svg",
          "description": "Academic and professional book publisher in India for authors, researchers, faculty and institutions.",
          "areaServed": "IN",
-         "email": "smartwritingconsultancy@gmail.com", "telephone": "+91-7083549388",
-         "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "telephone": "+91-7083549388", "email": "smartwritingconsultancy@gmail.com", "areaServed": "IN", "availableLanguage": ["English"]},
+         "email": "info@nxtgenpress.com", "telephone": "+91-7083549388",
+         "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "telephone": "+91-7083549388", "email": "info@nxtgenpress.com", "areaServed": "IN", "availableLanguage": ["English"]},
          "subOrganization": {"@id": SITE_URL + "/#genai"}},
         {"@type": "Organization", "@id": SITE_URL + "/#genai", "name": AI,
          "url": SITE_URL + "/genai.html", "logo": SITE_URL + "/img/logo-genai.svg",
@@ -339,7 +340,7 @@ def book_card(b):
         eds = b.get("editions", [])
         ids = "".join(f"<p>{f} {kind}: {num}</p>" for f, kind, num in eds) or f'<p>ISBN: {ph("to be added")}</p>'
         formats = ", ".join(f for f, _, _ in eds) or ph("to be added")
-        return f'''<article class="book" data-cat="{b["cat"]}"><img class="cover-img" src="{b["cover"]}" width="800" height="1280"alt="Cover of {b["title"]} by {b["author"]}">
+        return f'''<article class="book" data-cat="{b["cat"]}"><img class="cover-img" src="{b["cover"]}" width="800" height="1280" alt="Cover of {b["title"]} by {b["author"]}">
 <h3>{b["title"]}</h3><p>{b["subtitle"]}</p><p>{CATS[b["cat"]]}</p><p>Author: {b["author"]}</p><p>Formats: {formats}</p>{ids}<p><a href="{b["amazon"]}" target="_blank" rel="noopener" aria-label="View {b["title"]} on Amazon (opens in a new tab)">View on Amazon</a></p></article>'''
     t, c, col = b
     return f'''<article class="book" data-cat="{c}"><div class="cover" style="background:{col}" aria-hidden="true"><b>{t}</b><small>NxtGen Press</small></div>
@@ -444,7 +445,7 @@ PAGES["publish.html"] = dict(
 <div>
 <h2>Submit your manuscript</h2>
 <p>Fill in the form and attach your manuscript. We usually reply within a few working days with feedback and next steps.</p>
-<p>Prefer to talk first? <a href="contact.html#whatsapp" data-wa="Hello, I would like to publish a book with NxtGen Press.">Message us on WhatsApp</a> or email {EMAIL}.</p>
+<p>Prefer to talk first? <a href="contact.html#whatsapp" data-wa="Hello, I would like to publish a book with NxtGen Press.">Message us on WhatsApp</a> or email {EMAIL_SUBMIT}.</p>
 </div>
 <form class="card" name="manuscript" method="POST" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="company" data-form data-ok="Thank you. Your manuscript has been received. We will reply by email.">
 <input type="hidden" name="form-name" value="manuscript">
@@ -623,7 +624,7 @@ PAGES["contact.html"] = dict(
 <div class="ways">
 <h2>Other ways to reach us</h2>
 <div id="whatsapp"><h3>WhatsApp</h3><p>+91 70835 49388</p><a class="btn wa" href="#whatsapp" data-wa="Hello NxtGen Press, I have an enquiry.">{WA_ICON.replace('viewBox', 'width="20" height="20" viewBox')} Chat on WhatsApp</a></div>
-<div id="contact-email"><h3>Email</h3><p>{EMAIL}</p></div>
+<div id="contact-email"><h3>Email</h3><p>General enquiries: {EMAIL}<br>Manuscripts: {EMAIL_SUBMIT}</p></div>
 <div><h3>Phone</h3><p>{PHONE}</p></div>
 <div><h3>Office</h3><p>{ADDRESS}</p><p class="note">Office hours: {ph("to be added")}</p></div>
 </div>
