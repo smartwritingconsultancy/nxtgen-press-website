@@ -8,6 +8,10 @@ import html
 import json
 import os
 import pathlib
+import re
+
+from courses import (BATCH_SIZE, CAREER_HOURS, CAREER_SUPPORT, CLASS_DAYS, CLASS_TIMES, COURSE_HOURS, COURSE_WEEKS, COURSES, FIRST_BATCH, NO_CODE_RULE,
+                     LISTINGS_CHECKED, course_info)
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent / "dist"
@@ -78,53 +82,71 @@ I = {
 # and other non-engineering, stu = students, pro = working professionals, fac = faculty
 PROGRAMMES = [
     dict(id="prompt", icon="spark", title="Prompt Engineering with Generative AI", level="Beginner to intermediate",
-         aud="eng mgmt noneng stu pro fac", who="Everyone: no coding needed",
-         blurb="Get reliable, useful results from ChatGPT, Claude, Gemini and Copilot for study, teaching and everyday work.",
-         modules=["How large language models work, in plain words", "Prompt patterns: role, context, examples, constraints and step-by-step reasoning",
-                  "Prompting for writing, research, analysis, presentations and code", "Working with documents, spreadsheets and images",
-                  "Building reusable prompt libraries and custom assistants", "Checking outputs: errors, bias and made-up facts",
-                  "Responsible use, data privacy and academic integrity"],
-         outcome="A tested personal prompt library for your own work or subject."),
-    dict(id="agentic", icon="agent", title="Agentic AI", level="Intermediate",
-         aud="eng stu pro fac mgmt", who="Engineering students, developers and tech teams; a no-code track for managers",
-         blurb="Build AI agents that plan, use tools and complete multi-step tasks, from no-code automations to coded agents.",
-         modules=["What makes an agent: model, tools, memory and planning", "Tool and function calling, and the Model Context Protocol (MCP)",
-                  "Agent patterns: ReAct, planning, reflection and human approval steps", "Memory and retrieval-augmented generation (RAG)",
-                  "Popular frameworks such as LangGraph and CrewAI, plus no-code builders such as n8n", "Guardrails, testing and cost control",
-                  "Capstone: an agent that automates a real task"],
+         aud="eng mgmt noneng stu pro fac", who="Everyone: no coding experience needed",
+         blurb="Get reliable, useful results from ChatGPT, Claude, Gemini and Copilot for study, research and everyday work.",
+         modules=["Generative AI and large language models, in plain words",
+                  "Core and advanced prompting techniques",
+                  "Prompting for research",
+                  "Building small tools with an AI assistant, without writing code",
+                  "AI agents and automation",
+                  "Safety, ethics and security",
+                  "Industry uses, hands-on labs and a mini project"],
+         outcome="A tested prompt library and a mini project for your own work or subject."),
+    dict(id="agentic", icon="agent", title="Agentic AI", level="Beginner to intermediate",
+         aud="eng mgmt noneng stu pro fac", who="Students, faculty and professionals: no coding needed",
+         blurb="Build AI agents that plan, use tools, remember context and complete multi-step tasks.",
+         modules=["Agentic AI concepts, agent types and architecture",
+                  "Large language models as agent brains",
+                  "Planning, reasoning and breaking down tasks",
+                  "Memory and context management",
+                  "Connecting agents to tools and apps",
+                  "Autonomous workflows with human approval",
+                  "Multi-agent basics, ethics and a capstone project"],
          outcome="A working agent you can demonstrate, with its design notes."),
-    dict(id="multiagent", icon="nodes", title="Multi-Agent Systems", level="Advanced",
-         aud="eng stu pro fac", who="Final-year engineering students, developers and AI teams",
+    dict(id="multiagent", icon="nodes", title="Multi-Agent Systems", level="Intermediate",
+         aud="eng mgmt noneng stu pro fac", who="Students, IT professionals and AI practitioners: no coding needed",
          blurb="Design systems where several specialised agents work together, and make them dependable enough for real use.",
-         modules=["When one agent is not enough", "Orchestrator and worker, supervisor, hierarchy and debate patterns",
-                  "Hand-offs, shared state and communication between agents", "Agent-to-agent protocols and tool sharing",
-                  "Evaluation, tracing and observability", "Reliability, latency and cost trade-offs",
-                  "Capstone: a multi-agent application, end to end"],
+         modules=["Agent architectures, planning, tools and memory",
+                  "Communication and collaboration between agents",
+                  "CrewAI in its visual editor, with demonstrations of Microsoft Agent Framework and LangGraph",
+                  "Multi-agent RAG, knowledge systems and MCP",
+                  "Automation for business processes",
+                  "Security, evaluation and publishing",
+                  "Industry capstone project"],
          outcome="A multi-agent project for your portfolio or your team."),
-    dict(id="fde", icon="rocket", title="Forward Deployed Engineering", level="Advanced",
-         aud="eng pro stu", who="Working engineers and final-year engineering students",
+    dict(id="fde", icon="rocket", title="Forward Deployed Engineering", level="Intermediate",
+         aud="eng mgmt noneng stu pro fac", who="Developers, consultants and graduates: no coding needed",
          blurb="Learn the role that takes AI from demo to working system inside a client's business, sitting with the users who need it.",
-         modules=["What a forward deployed engineer does, and why companies hire them", "Discovery: understanding the client's problem, data and constraints",
-                  "Rapid prototyping with large language model APIs", "Connecting AI to real systems: APIs, databases and documents",
-                  "Deploying, monitoring and improving in production", "Talking to stakeholders and writing clear updates",
-                  "Simulated client engagement from brief to hand-over"],
-         outcome="Experience of a full client-style engagement, ready for FDE and solutions roles."),
-    dict(id="aieng", icon="code", title="AI Engineering", level="Intermediate to advanced",
-         aud="eng stu pro fac", who="Engineering students, software developers and faculty",
-         blurb="The engineering skills behind modern AI applications: building, testing, deploying and running them well.",
-         modules=["Working with model APIs and open-source models", "Embeddings, vector databases and RAG pipelines",
-                  "Structured outputs, tool use and prompt management", "Evaluation: test sets, metrics and model-graded checks",
-                  "Fine-tuning basics and when not to fine-tune", "Deployment, monitoring and cost (LLMOps)",
-                  "Security: prompt injection, data leaks and safe defaults"],
-         outcome="A deployed AI application with tests and monitoring."),
-    dict(id="product", icon="box", title="AI Product Development", level="All levels",
-         aud="mgmt noneng pro stu eng", who="Managers, MBA students, founders, product teams and non-engineers",
-         blurb="Turn AI ideas into products people use: finding the right problem, building a prototype and measuring value.",
-         modules=["Finding AI use cases that are worth building", "Judging feasibility, value, risk and cost",
-                  "Designing the user experience of AI features", "No-code and low-code prototyping",
-                  "Measuring quality and business results", "Responsible AI, governance and compliance",
-                  "Capstone: pitch a product with a working prototype"],
-         outcome="A product brief and a clickable or working prototype."),
+         modules=["Customer discovery, solution design and planning",
+                  "Connecting apps and data without code",
+                  "Applied AI and document search (RAG)",
+                  "Tools and workflow automation with human approval",
+                  "Customer demos, feedback and acceptance testing",
+                  "Release, security and reliability",
+                  "Capstone: from customer need to handover"],
+         outcome="A working first version (MVP) of a customer solution and a delivery portfolio."),
+    dict(id="aieng", icon="code", title="AI Engineering", level="Intermediate",
+         aud="eng mgmt noneng stu pro fac", who="Students, faculty and professionals: no coding needed",
+         blurb="Learn how modern AI applications are designed, built, tested and run, and build your own with visual tools.",
+         modules=["Working with hosted and open-weight models",
+                  "Prompt engineering and structured outputs",
+                  "Embeddings, vector databases and RAG",
+                  "Connecting tools and building a simple app",
+                  "Evaluation, and when to fine-tune",
+                  "Publishing, monitoring and cost (LLMOps)",
+                  "Security, and a published capstone"],
+         outcome="A published AI application with tests and monitoring."),
+    dict(id="product", icon="box", title="AI Product Development", level="Beginner to intermediate",
+         aud="eng mgmt noneng stu pro fac", who="Students, faculty, entrepreneurs and future product managers: no coding needed",
+         blurb="Turn AI ideas into products people use: find the right problem, build a working first version, test it and plan the business.",
+         modules=["Finding and checking a user problem",
+                  "Product architecture and user experience",
+                  "Adding generative AI features without code",
+                  "Building a first version (MVP) in a no-code tool",
+                  "Workflow automation, testing and evaluation",
+                  "Publishing, analytics and business models",
+                  "Capstone product demonstration and pitch"],
+         outcome="A working AI product (MVP), its evaluation report and a pitch."),
 ]
 
 AUD_LABEL = [("", "All"), ("eng", "Engineering"), ("mgmt", "Management"), ("noneng", "Non-engineering"),
@@ -140,13 +162,14 @@ def programme_card(p, link=True):
 <p>{p["blurb"]}</p>
 <p class="k"><b>For:</b> {p["who"]}</p>
 <details><summary>What you will learn</summary><ul class="tick">{mods}</ul><p><b>You leave with:</b> {p["outcome"]}</p></details>
-<div class="foot"><p>Duration and fee: <a href="workshops.html#fees">by number of days</a></p><a class="btn alt" href="contact.html?topic=training&amp;programme={p["id"]}">Enquire</a></div>
+<p><a href="{COURSES[p["id"]]["page"]}"><b>Full {p["title"]} course and jobs</b></a></p>
+<div class="foot"><p><b>{course_info(COURSES[p["id"]])["length"]}, live online</b>, plus {CAREER_HOURS} hours of career support</p><a class="btn alt" href="contact.html?topic=training&amp;programme={p["id"]}">Enquire</a></div>
 </article>'''
 
 
 def programme_teaser(p):
-    return f'''<a class="card" href="programmes.html#{p["id"]}" style="text-decoration:none;color:inherit">
-{icon(I[p["icon"]])}<h3>{p["title"]}</h3><p class="k">{p["level"]}</p><p>{p["blurb"]}</p><span class="more" style="color:var(--brand)">See modules</span></a>'''
+    return f'''<a class="card" href="{COURSES[p["id"]]["page"]}" style="text-decoration:none;color:inherit">
+{icon(I[p["icon"]])}<h3>{p["title"]}</h3><p class="k">{p["level"]}</p><p>{p["blurb"]}</p><span class="more" style="color:var(--brand)">See course and jobs</span></a>'''
 
 
 # ---------------------------------------------------------------- shared parts
@@ -211,7 +234,7 @@ def header(path):
 
 
 def footer():
-    progs = "".join(f'<li><a href="programmes.html#{p["id"]}">{p["title"]}</a></li>' for p in PROGRAMMES)
+    progs = "".join(f'<li><a href="{COURSES[p["id"]]["page"]}">{p["title"]}</a></li>' for p in PROGRAMMES)
     return f'''</main>
 <footer class="band foot-site"><div class="wrap">
 <div class="cols">
@@ -292,7 +315,7 @@ services = [
 # ---------------------------------------------------------------- home
 faq_home = [
     ("What does your AI consultancy support include?", "We help you choose the right AI use cases, build prototypes, automate work with AI agents, develop AI products and set up responsible-use policies. Support can be a short advisory session, a defined project, ongoing monthly support or engineers on site."),
-    ("Do participants need to know coding?", "No, not for every programme. Prompt Engineering and AI Product Development need no coding. Agentic AI has a no-code track. AI Engineering, Multi-Agent Systems and Forward Deployed Engineering are for people who can already write basic code, usually Python."),
+    ("Do participants need to know coding?", "No. All six courses are for people with no coding experience. You work with visual tools, ready-made templates and AI assistants. Some jobs, such as AI engineer, also ask for programming, and each course page says which ones."),
     ("Can you train our faculty or staff at our location?", "Yes. We run sessions on campus, at your office, online or in a hybrid format, in India, the UAE and other countries. Tell us your location and dates in the enquiry form."),
     ("Can a programme be changed to suit our group?", "Yes. We adjust the depth, examples and duration to your audience, for example engineering students, MBA students, faculty or a corporate team."),
     ("Do you provide trainers for events that we organise?", "Yes. We can provide resource persons, hands-on lab mentors and session coordinators for your workshops, FDPs, bootcamps and hackathons."),
@@ -345,7 +368,7 @@ PAGES["index.html"] = dict(
 <div class="card">{icon(I["cap"])}<h3>Engineering colleges</h3><p>Student workshops, FDPs and short-term training programmes, with hands-on labs and capstone projects.</p><a class="more" href="workshops.html#colleges">For colleges</a></div>
 <div class="card">{icon(I["brief"])}<h3>Companies</h3><p>In-house training for engineering, product and business teams, plus AI briefings for leaders.</p><a class="more" href="workshops.html#corporate">For companies</a></div>
 <div class="card">{icon(I["users"])}<h3>Management and non-engineering</h3><p>MBA, commerce, arts and science learners use AI well without writing code.</p><a class="more" href="programmes.html">Find a programme</a></div>
-<div class="card">{icon(I["target"])}<h3>Working professionals</h3><p>Weekend and evening cohorts to move into AI engineering, FDE and AI product roles.</p><a class="more" href="programmes.html">Find a programme</a></div>
+<div class="card">{icon(I["target"])}<h3>Working professionals</h3><p>Evening online classes to move into AI engineering, FDE and AI product roles.</p><a class="more" href="programmes.html">Find a programme</a></div>
 </div>
 </div></section>
 
@@ -397,16 +420,30 @@ rows = "".join(
 matrix = f'''<div class="tablewrap"><table><caption class="sr">Which programme suits which audience</caption>
 <thead><tr><th scope="col">Programme</th>{"".join(f'<th scope="col">{t}</th>' for _, t in AUD_COLS)}</tr></thead><tbody>{rows}</tbody></table></div>'''
 filter_btns = "".join(f'<button type="button" data-f="{k}" aria-pressed="{"true" if not k else "false"}">{t}</button>' for k, t in AUD_LABEL)
-course_schema = [{"@type": "Course", "name": p["title"], "description": p["blurb"], "url": f'{SITE_URL}/programmes.html#{p["id"]}',
+course_schema = [{"@type": "Course", "name": p["title"], "description": p["blurb"], "url": f'{SITE_URL}/{COURSES[p["id"]]["page"]}',
                   "provider": {"@id": SITE_URL + "/#org"}, "educationalLevel": p["level"], "inLanguage": "en",
                   "teaches": p["modules"]} for p in PROGRAMMES]
 formats = [
+    ("Online course", f"{COURSE_HOURS} hours over {COURSE_WEEKS} weeks, or 45 class days for Forward Deployed Engineering: 1 hour a day, {CLASS_DAYS}, plus {CAREER_HOURS} hours of career support."),
     ("Workshop", "1 or 2 days of hands-on sessions on one topic."),
     ("Faculty development programme", "Usually 5 days, with labs, a project and certificates."),
     ("Bootcamp", "Several weeks, ending in a capstone project."),
     ("Corporate training", "In-house, built around your team's tools and work."),
-    ("Live online cohort", "Evening or weekend classes for working professionals."),
-]
+    ]
+JOBS_NOTE = f"The experience levels come from a small sample of public job listings, mostly in India, checked in {LISTINGS_CHECKED}. Requirements differ between employers and change often. Our courses do not teach programming. The courses and career support help you prepare. We do not promise a job, a salary or a placement."
+
+
+def job_names(jobs):
+    return "<br>".join(t for t, _ in jobs)
+
+
+jobs_table = f'''<div class="tablewrap" tabindex="0" role="region" aria-label="Courses and jobs"><table><caption class="sr">Jobs each course can help you prepare for</caption>
+<thead><tr><th scope="col">Course</th><th scope="col">Roles to aim for first</th><th scope="col">Roles that need more experience or programming</th></tr></thead><tbody>{"".join(
+    f'<tr><th scope="row"><a href="{COURSES[p["id"]]["page"]}">{p["title"]}</a></th><td>{job_names(COURSES[p["id"]]["first"])}</td><td>{job_names(COURSES[p["id"]]["later"])}</td></tr>' for p in PROGRAMMES)}</tbody></table></div>'''
+# Course refund rule set by the owner on 24 December 2026.
+REFUND_RULE = "Full refund if you cancel before the first class. No refund after classes start."
+course_fee_rows = "".join('<tr><th scope="row"><a href="{}">{}</a></th><td>{}</td><td>{}</td><td>{}</td></tr>'.format(
+    COURSES[p["id"]]["page"], p["title"], n["length"], n["india"], n["abroad"]) for p in PROGRAMMES for n in [course_info(COURSES[p["id"]])])
 PAGES["programmes.html"] = dict(
     title="AI training programmes", extra=course_schema,
     desc="Training in prompt engineering with generative AI, agentic AI, multi-agent systems, forward deployed engineering, AI engineering and AI product development, for students, faculty and professionals.",
@@ -424,10 +461,19 @@ PAGES["programmes.html"] = dict(
 {matrix}
 </div></section>
 
-<section class="band"><div class="wrap">
+<section class="band" id="jobs"><div class="wrap">
+<h2>Courses and the jobs you can prepare for</h2>
+<p class="lede">Choose a course by the work you would like to do. All six courses need no coding, but some of these jobs do, and each course page says which. Employers also look at your degree, projects and experience.</p>
+{jobs_table}
+<p class="note" style="margin-top:14px">{JOBS_NOTE}</p>
+</div></section>
+
+<section class="band tint"><div class="wrap">
 <h2>Ways to take a programme</h2>
 <div class="grid">{"".join(f'<div class="card"><h3>{t}</h3><p>{d}</p></div>' for t, d in formats)}</div>
-<p class="note" style="margin-top:16px">Dates for open cohorts: {ph("to be announced")}. Fees depend on the number of days, format and group size: <a href="workshops.html#fees">see workshop fees</a>.</p>
+<div class="tablewrap" id="course-fees" tabindex="0" role="region" aria-label="Online course fees" style="margin-top:28px"><table><caption class="sr">Online course fee per student</caption>
+<thead><tr><th scope="col">Online course</th><th scope="col">Length</th><th scope="col">Fee per student in India</th><th scope="col">Fee per student outside India</th></tr></thead><tbody>{course_fee_rows}</tbody></table></div>
+<p class="note" style="margin-top:14px"><b>{REFUND_RULE}</b> <a href="refunds.html#courses">See the refund policy</a>. Small batches of up to {BATCH_SIZE} students, {CLASS_DAYS}, in the evening: {CLASS_TIMES}. First batches: {FIRST_BATCH[0].lower() + FIRST_BATCH[1:]}. Exact date: {ph("to be announced")}. For groups at colleges and companies, <a href="workshops.html#fees">see workshop fees</a>.</p>
 </div></section>
 ''' + cta("Not sure where to start?", "Tell us about your group and goals, and we will suggest a programme.", "Hello GenAI Smart Solutions, please suggest an AI programme for our group."),
 )
@@ -457,6 +503,137 @@ FEES_SECTION = f'''
 </div>
 </div></section>
 '''
+
+# ---------------------------------------------------------------- course pages (content in courses.py)
+def ticks(items):
+    return '<ul class="tick">' + "".join(f"<li>{i}</li>" for i in items) + "</ul>"
+
+
+def job_list(jobs):
+    return '<dl class="jobs">' + "".join(f"<dt>{t}</dt><dd>{d}</dd>" for t, d in jobs) + "</dl>"
+
+
+HOW_TO_PAY = "Send an enquiry to reserve a seat. We will share the payment details with you directly."
+CERTIFICATE_RULE = "You receive a completion certificate when you finish the course and attend at least 80% of the sessions."
+
+
+def fee_covers(n):
+    return f'{n["hours"]} hours of live classes, {CAREER_HOURS} hours of career support, session recordings and a completion certificate'
+
+
+def course_facts(n):
+    return [
+        ("Batch size", f"Small batches, up to {BATCH_SIZE} students"),
+        ("Class days", CLASS_DAYS),
+        ("Class time", f"Evenings: {CLASS_TIMES}. You join one of the three."),
+        ("Length", f'{n["hours"]} hours, 1 hour a day: {n["weeks"]}'),
+        ("Trainer", "Dr. Ramesh Rudrapati"),
+        ("Recordings", "Every session is recorded for the students of the batch"),
+    ]
+
+
+def plan_text(c, n):
+    if n["per_day"]:
+        return f'{len(c["modules"])} modules in {n["length"].replace(",", " of live online classes,")}. {c["daily"]}'
+    return f'{len(c["modules"])} modules and {n["hours"]} hours of live online classes in {COURSE_WEEKS} weeks. ' + (
+        f'{100 * n["theory"] / n["hours"]:.0f}% theory ({n["theory"]:g} hours) and {100 - 100 * n["theory"] / n["hours"]:.0f}% practical work ({n["hours"] - n["theory"]:g} hours).' if n["theory"] else "Each module has a practice task.")
+
+
+def course_page(p):
+    c = COURSES[p["id"]]
+    n = course_info(c)
+    nxt = next(q for q in PROGRAMMES if q["id"] == c["next"])
+    enquire = f'contact.html?topic=training&amp;programme={p["id"]}'
+    wa = f'Hello GenAI Smart Solutions, I would like to know more about the {p["title"]} course.'
+    modules = "".join(f'''<li><p class="modno">Module {i}<span>{n["labels"][i - 1]}</span></p><div><h3>{t}</h3>{ticks(topics)}{f'<p class="practice"><b>Practice:</b> {practice}</p>' if practice else ""}{"".join(f'<p class="outcome"><b>{n["output"]}:</b> {o[0].lower() + o[1:]}</p>' for o in out)}</div></li>'''
+                   for i, (t, topics, practice, *out) in enumerate(c["modules"], 1))
+    facts = "".join(f"<div><dt>{t}</dt><dd>{d}</dd></div>" for t, d in course_facts(n))
+    extras = "".join(f'<p class="note"><b>{t}:</b> {c[k]}</p>' for t, k in [("Assessment", "assessment"), ("Scope", "scope")] if k in c)
+    five = f'<div class="card"><h4>5 days</h4><p>{c["five"]}</p><a class="more" href="workshops.html#fees">See group workshop fees</a></div>\n' if "five" in c else ""
+    career = "".join(f"<div><h4>{t}</h4><p>{d}</p></div>" for t, d in CAREER_SUPPORT)
+    schema = [
+        {"@type": "Course", "name": p["title"], "description": p["blurb"], "url": f'{SITE_URL}/{c["page"]}',
+         "provider": {"@id": SITE_URL + "/#org"}, "educationalLevel": p["level"], "inLanguage": "en",
+         "coursePrerequisites": c["know"], "teaches": [re.sub("<[^>]+>", "", t) for m in c["modules"] for t in m[1]],
+         "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "Online", "courseWorkload": f'PT{n["hours"]}H'},
+         "offers": [{"@type": "Offer", "category": "Paid", "price": a, "priceCurrency": b}
+                    for a, b in [(n["inr"], "INR"), (n["usd"], "USD")]]},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE_URL + "/"},
+            {"@type": "ListItem", "position": 2, "name": "Programmes", "item": SITE_URL + "/programmes.html"},
+            {"@type": "ListItem", "position": 3, "name": p["title"], "item": f'{SITE_URL}/{c["page"]}'}]},
+    ]
+    body = f'''<section class="band ptitle"><div class="wrap">
+<p class="crumbs"><a href="index.html">Home</a> / <a href="programmes.html">Programmes</a> / {p["title"]}</p>
+<p class="eyebrow">Course</p>
+<h1>{p["title"]}</h1>
+<p class="lede">{p["blurb"]}</p>
+<ul class="chips"><li>No coding needed</li><li>{p["level"]}</li><li>{len(c["modules"])} modules</li><li>{n["length"]}</li><li>Live online</li>{"<li>70% practical</li>" if n["theory"] == 0.3 * n["hours"] else ""}<li>{CAREER_HOURS} extra hours of career support</li></ul>
+<div class="row"><a class="btn" href="{enquire}">Enquire about this course</a><a class="btn alt" href="#fees">See the fee</a><a class="btn alt" href="#jobs">See the jobs</a></div>
+</div></section>
+
+<section class="band"><div class="wrap grid two">
+<div class="card"><h2 class="h3">Who can join</h2>{ticks(c["join"])}</div>
+<div class="card"><h2 class="h3">What you should already know</h2>{ticks(c["know"])}</div>
+</div></section>
+
+<section class="band" id="fees" style="padding-top:0"><div class="wrap">
+<h2>Fee and class details</h2>
+<div class="grid two">
+<div class="card"><h3>Fee per student</h3><div class="feepair"><p><b>{n["india"]}</b>Students in India</p><p><b>{n["abroad"]}</b>Students outside India</p></div><p>The fee covers {fee_covers(n)}.</p><p class="refund"><b>{REFUND_RULE}</b> Please check the course content and class times, and ask us any questions, before you pay.</p><p><b>How to join:</b> {HOW_TO_PAY}</p><p><a class="btn" href="{enquire}">Reserve a seat</a></p><p class="note" style="margin:0">Please read the <a href="terms.html">payment terms</a> and the <a href="refunds.html#courses">refund policy</a> before you pay.</p></div>
+<div class="card"><h3>Online classes</h3><dl class="facts">{facts}<div><dt>First batches</dt><dd>{FIRST_BATCH}. Exact date: {ph("to be announced")}</dd></div></dl></div>
+</div>
+</div></section>
+
+<section class="band tint" id="content"><div class="wrap">
+<p class="eyebrow">Course content</p>
+<h2>What you learn in {n["hours"]} hours</h2>
+<p class="lede">{plan_text(c, n)}</p>
+<p><b>{NO_CODE_RULE}</b></p>
+<ol class="modules">{modules}</ol>
+{extras}
+<div class="card career"><h3>Career support: {CAREER_HOURS} extra hours</h3><p>In addition to the {n["hours"]} hours of classes, we help you get ready to apply for work.</p><div class="grid three">{career}</div><p class="note" style="margin:0">This is help with your preparation. It is not a placement service or a promise of a job.</p></div>
+<h3 style="margin-top:36px">For colleges and companies: workshop versions</h3>
+<p>We can also teach this subject to your group, online or at your place.</p>
+<div class="grid {"two" if "five" in c else "three"}">
+<div class="card"><h4>1 day</h4><p>{c["one"]}</p></div>
+<div class="card"><h4>2 days</h4><p>{c["two"]}</p></div>
+{five}<div class="card"><h4>Bootcamp (several weeks)</h4><p>{c["long"]}</p></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap grid two">
+<div><h2>Tools you use</h2><ul class="toolset">{"".join(f"<li>{t}</li>" for t in c["tools"])}</ul><p class="note">Tools change quickly, so we may replace one with a newer or more suitable tool.</p></div>
+<div><h2>Projects you build</h2>{ticks(c["projects"])}{f'<p>{c["projects_note"]}</p>' if "projects_note" in c else ""}<p><b>You leave with:</b> {p["outcome"]}</p></div>
+</div></section>
+
+<section class="band tint" id="jobs"><div class="wrap">
+<p class="eyebrow">Careers</p>
+<h2>Jobs you can prepare for</h2>
+<div class="grid two">
+<div class="card"><h3>Roles to aim for first</h3>{job_list(c["first"])}</div>
+<div class="card"><h3>Roles that need more experience or programming</h3>{job_list(c["later"])}</div>
+<div class="card"><h3>Skills employers ask for that you practise here</h3>{ticks(c["covered"])}</div>
+<div class="card"><h3>What else you may need</h3>{ticks(c["need"])}</div>
+</div>
+<p class="note" style="margin-top:18px">{JOBS_NOTE}</p>
+</div></section>
+
+<section class="band"><div class="wrap grid three">
+<div class="card"><h2 class="h3">For groups</h2><p>Colleges and companies pay one fee for the whole group, not per student.</p><a class="more" href="workshops.html#fees">See group workshop fees</a></div>
+<div class="card"><h2 class="h3">Certificate</h2><p>{CERTIFICATE_RULE}</p><a class="more" href="terms.html">Read the terms</a></div>
+<div class="card"><h2 class="h3">A good next course</h2><p>{nxt["title"]}: {nxt["blurb"][0].lower() + nxt["blurb"][1:]}</p><a class="more" href="{COURSES[nxt["id"]]["page"]}">See {nxt["title"]}</a></div>
+</div></section>
+<section class="band deep"><div class="wrap row" style="justify-content:space-between">
+<div><h2 style="margin:0">Interested in this course?</h2><p class="lede" style="margin:8px 0 0">Tell us about yourself or your group, and we will reply with the details.</p></div>
+<div class="row"><a class="btn" href="{enquire}">Enquire</a><a class="btn alt" href="contact.html#whatsapp" data-wa="{esc(wa)}">WhatsApp us</a></div>
+</div></section>
+'''
+    return dict(title=f'{p["title"]} course and jobs', desc=c["seo"], extra=schema, body=body)
+
+
+for _p in PROGRAMMES:
+    PAGES[COURSES[_p["id"]]["page"]] = course_page(_p)
 
 # ---------------------------------------------------------------- workshops
 PAGES["workshops.html"] = dict(
@@ -844,7 +1021,7 @@ PAGES["terms.html"] = policy_page(
     "The terms for using this website, our training and our consultancy support.", [
     ("Who we are", f"<p>This website is run by {BRAND}, a unit of {PARENT}. In these terms, &ldquo;we&rdquo; and &ldquo;us&rdquo; mean {PARENT}, and &ldquo;you&rdquo; means the person or organisation using this website or our services.</p>"),
     ("Our services", "<p>We offer training programmes, workshops, faculty development programmes, trainer support and AI consultancy. The topics, dates, format and deliverables are written in the quotation or agreement we send you. If that agreement says something different from this page, the agreement applies.</p>"),
-    ("Fees and payment", f"<p>Fees on this website are ranges and can be discussed; the fee in your written quotation is the one that applies. We confirm the full fee in writing before you pay. Our GST registration is in process, and we do not charge GST until it is complete. After that, GST will be added where it applies, and our GST number will be shown here and on invoices. </p><ul><li><b>Individual learners:</b> full fee before the programme starts.</li><li><b>Colleges and companies:</b> 50% in advance and the balance within 15 days after the session.</li><li><b>Consultancy projects:</b> payment stages are set out in the project agreement.</li><li><b>Travel and stay for on-site sessions:</b> paid by the host, as agreed in the quotation.</li></ul><p>A booking is confirmed when we receive the payment or purchase order agreed with you.</p>"),
+    ("Fees and payment", f"""<p>Workshop and consultancy fees on this website are ranges and can be discussed. Online course fees are shown per student on each <a href="programmes.html#course-fees">course page</a>. In all cases, the fee in your written quotation is the one that applies. We confirm the full fee in writing before you pay. Our GST registration is in process, and we do not charge GST until it is complete. After that, GST will be added where it applies, and our GST number will be shown here and on invoices. </p><ul><li><b>Individual learners:</b> full fee before the programme starts. {REFUND_RULE} See our <a href="refunds.html#courses">refund policy</a>.</li><li><b>Colleges and companies:</b> 50% in advance and the balance within 15 days after the session.</li><li><b>Consultancy projects:</b> payment stages are set out in the project agreement.</li><li><b>Travel and stay for on-site sessions:</b> paid by the host, as agreed in the quotation.</li></ul><p>A booking is confirmed when we receive the payment or purchase order agreed with you.</p>"""),
     ("Attending a programme", "<ul><li>Please give correct names and email addresses, because we use them for joining links and certificates.</li><li>Joining links are for the registered person only.</li><li>Please treat trainers and other participants with respect.</li><li>Please ask before recording a session.</li></ul>"),
     ("Certificates", f"<p>Certificates are for participants who complete the programme. You need to attend at least 80% of the sessions. A certificate does not promise a job, a grade or academic credit.</p>"),
     ("Course materials", "<p>Slides, notes and code samples are for your own learning. Please do not sell them or publish them without our permission.</p>"),
@@ -859,14 +1036,15 @@ PAGES["refunds.html"] = policy_page(
     "Cancellation and refund policy", "Refunds",
     "How to cancel or move a GenAI Smart Solutions programme, workshop or project, and how refunds work.",
     "How to cancel or change a booking, and when money is returned.", [
-    ("How to cancel", f"<p>Email {EMAIL_TRAINING} with your name, the programme and your invoice number. We will reply in writing to confirm the cancellation and any refund.</p>"),
-    ("Individual programmes and courses", f"""<ul><li><b>Cancelled 7 or more days before the start date:</b> full refund.</li>
-<li><b>Cancelled less than 7 days before the start date:</b> 50% refund.</li>
-<li><b>After the programme starts, or if you do not attend:</b> no refund.</li>
-<li><b>Moving to a later batch or sending someone else:</b> free once, if you tell us at least 2 days before the start date.</li></ul>"""),
+    ("How to cancel", f"<p>Email {EMAIL_TRAINING} with your name, the programme and your invoice number. We will reply in writing to confirm the cancellation, and any refund that applies.</p>"),
+    ('<span id="courses">Online courses for individual students</span>', f"""<ul><li><b>Cancelled before the first class of your batch:</b> full refund.</li>
+<li><b>After the first class of your batch has started:</b> no refund. This also applies if you stop in the middle of the course or do not attend.</li>
+<li><b>Moving to a later batch or sending someone else:</b> free once, if you tell us at least 2 days before the start date.</li>
+<li><b>If we cancel the course or cannot deliver it:</b> you can choose another batch or a full refund.</li></ul>
+<p>If a course is not delivered as described, please write to us and we will put it right. Nothing here takes away your rights under consumer law.</p>"""),
     ("Workshops for colleges and companies", f"<ul><li><b>Changing the date:</b> free once, if you tell us at least 7 days before the session.</li><li><b>Cancelled 7 or more days before the session:</b> full refund of the advance.</li><li><b>Cancelled less than 7 days before the session:</b> we refund half of the advance.</li><li><b>Travel already booked for the trainer:</b> the host pays any part we cannot get back.</li></ul>"),
     ("Consultancy projects", f"<p>If you stop a project early, you pay for the work done up to that date and we refund any advance beyond it. Work that has not been started is not charged.</p>"),
-    ("If we cancel", "<p>If we cancel a programme, you can choose a new date or a full refund of the fee you paid us.</p>"),
+    ("If we cancel", "<p>If we cancel a course, workshop or programme, you can choose a new date or a full refund of the fee you paid us.</p>"),
     ("How refunds are paid", f"<p>Approved refunds go back to the original payment method. Time taken after approval: 7 to 10 working days. Your bank may need extra time to show the amount.</p>"),
     POLICY_COMPLAINTS,
 ])
