@@ -10,7 +10,7 @@ import os
 import pathlib
 import re
 
-from courses import (BATCH_SIZE, CAREER_HOURS, CAREER_SUPPORT, CLASS_DAYS, CLASS_TIMES, COURSE_HOURS, COURSE_WEEKS, COURSES, FIRST_BATCH,
+from courses import (BATCH_SIZE, CAREER_HOURS, CAREER_SUPPORT, CLASS_DAYS, CLASS_TIMES, COURSE_HOURS, COURSE_WEEKS, COURSES, FIRST_BATCH, NO_CODE_RULE,
                      LISTINGS_CHECKED, course_info)
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -83,68 +83,68 @@ I = {
 PROGRAMMES = [
     dict(id="prompt", icon="spark", title="Prompt Engineering with Generative AI", level="Beginner to intermediate",
          aud="eng mgmt noneng stu pro fac", who="Everyone: no coding experience needed",
-         blurb="Get reliable, useful results from ChatGPT, Claude, Gemini and Copilot for study, research, coding and everyday work.",
+         blurb="Get reliable, useful results from ChatGPT, Claude, Gemini and Copilot for study, research and everyday work.",
          modules=["Generative AI and large language models, in plain words",
                   "Core and advanced prompting techniques",
                   "Prompting for research",
-                  "AI-assisted coding and development",
+                  "Building small tools with an AI assistant, without writing code",
                   "AI agents and automation",
                   "Safety, ethics and security",
                   "Industry uses, hands-on labs and a mini project"],
          outcome="A tested prompt library and a mini project for your own work or subject."),
-    dict(id="agentic", icon="agent", title="Agentic AI", level="Intermediate",
-         aud="eng stu pro fac", who="Engineering students, faculty and software professionals",
+    dict(id="agentic", icon="agent", title="Agentic AI", level="Beginner to intermediate",
+         aud="eng mgmt noneng stu pro fac", who="Students, faculty and professionals: no coding needed",
          blurb="Build AI agents that plan, use tools, remember context and complete multi-step tasks.",
          modules=["Agentic AI concepts, agent types and architecture",
                   "Large language models as agent brains",
                   "Planning, reasoning and breaking down tasks",
                   "Memory and context management",
-                  "Tools, function calling and API integration",
+                  "Connecting agents to tools and apps",
                   "Autonomous workflows with human approval",
                   "Multi-agent basics, ethics and a capstone project"],
          outcome="A working agent you can demonstrate, with its design notes."),
-    dict(id="multiagent", icon="nodes", title="Multi-Agent Systems", level="Intermediate to advanced",
-         aud="eng stu pro fac", who="Engineering students, IT professionals and AI practitioners",
+    dict(id="multiagent", icon="nodes", title="Multi-Agent Systems", level="Intermediate",
+         aud="eng mgmt noneng stu pro fac", who="Students, IT professionals and AI practitioners: no coding needed",
          blurb="Design systems where several specialised agents work together, and make them dependable enough for real use.",
          modules=["Agent architectures, planning, tools and memory",
                   "Communication and collaboration between agents",
-                  "CrewAI, Microsoft Agent Framework and LangGraph",
+                  "CrewAI in its visual editor, with demonstrations of Microsoft Agent Framework and LangGraph",
                   "Multi-agent RAG, knowledge systems and MCP",
                   "Automation for business processes",
-                  "Security, evaluation and deployment",
+                  "Security, evaluation and publishing",
                   "Industry capstone project"],
          outcome="A multi-agent project for your portfolio or your team."),
-    dict(id="fde", icon="rocket", title="Forward Deployed Engineering", level="Intermediate to advanced",
-         aud="eng pro stu", who="Developers, AI engineers and technical consultants",
+    dict(id="fde", icon="rocket", title="Forward Deployed Engineering", level="Intermediate",
+         aud="eng mgmt noneng stu pro fac", who="Developers, consultants and graduates: no coding needed",
          blurb="Learn the role that takes AI from demo to working system inside a client's business, sitting with the users who need it.",
          modules=["Customer discovery, solution design and planning",
-                  "Backend and data integration",
+                  "Connecting apps and data without code",
                   "Applied AI and document search (RAG)",
                   "Tools and workflow automation with human approval",
                   "Customer demos, feedback and acceptance testing",
-                  "Deployment, security and reliability",
+                  "Release, security and reliability",
                   "Capstone: from customer need to handover"],
          outcome="A working first version (MVP) of a customer solution and a delivery portfolio."),
-    dict(id="aieng", icon="code", title="AI Engineering", level="Intermediate to advanced",
-         aud="eng stu pro fac", who="Engineering students, software developers and faculty",
-         blurb="The engineering skills behind modern AI applications: building, testing, deploying and running them well.",
+    dict(id="aieng", icon="code", title="AI Engineering", level="Intermediate",
+         aud="eng mgmt noneng stu pro fac", who="Students, faculty and professionals: no coding needed",
+         blurb="Learn how modern AI applications are designed, built, tested and run, and build your own with visual tools.",
          modules=["Working with hosted and open-weight models",
                   "Prompt engineering and structured outputs",
                   "Embeddings, vector databases and RAG",
-                  "Tool calling and application integration",
+                  "Connecting tools and building a simple app",
                   "Evaluation, and when to fine-tune",
-                  "Deployment, monitoring and cost (LLMOps)",
-                  "Security, and a deployed capstone"],
-         outcome="A deployed AI application with tests and monitoring."),
+                  "Publishing, monitoring and cost (LLMOps)",
+                  "Security, and a published capstone"],
+         outcome="A published AI application with tests and monitoring."),
     dict(id="product", icon="box", title="AI Product Development", level="Beginner to intermediate",
-         aud="eng mgmt stu pro fac", who="Engineering students, faculty, entrepreneurs, developers and future product managers",
+         aud="eng mgmt noneng stu pro fac", who="Students, faculty, entrepreneurs and future product managers: no coding needed",
          blurb="Turn AI ideas into products people use: find the right problem, build a working first version, test it and plan the business.",
          modules=["Finding and checking a user problem",
                   "Product architecture and user experience",
-                  "Connecting generative AI through APIs",
-                  "Building a first version (MVP)",
+                  "Adding generative AI features without code",
+                  "Building a first version (MVP) in a no-code tool",
                   "Workflow automation, testing and evaluation",
-                  "Deployment, analytics and business models",
+                  "Publishing, analytics and business models",
                   "Capstone product demonstration and pitch"],
          outcome="A working AI product (MVP), its evaluation report and a pitch."),
 ]
@@ -315,7 +315,7 @@ services = [
 # ---------------------------------------------------------------- home
 faq_home = [
     ("What does your AI consultancy support include?", "We help you choose the right AI use cases, build prototypes, automate work with AI agents, develop AI products and set up responsible-use policies. Support can be a short advisory session, a defined project, ongoing monthly support or engineers on site."),
-    ("Do participants need to know coding?", "No, not for every programme. Prompt Engineering needs no coding experience. The other courses are for people who can already write basic code, usually Python. AI Product Development has starter templates that help beginners."),
+    ("Do participants need to know coding?", "No. All six courses are for people with no coding experience. You work with visual tools, ready-made templates and AI assistants. Some jobs, such as AI engineer, also ask for programming, and each course page says which ones."),
     ("Can you train our faculty or staff at our location?", "Yes. We run sessions on campus, at your office, online or in a hybrid format, in India, the UAE and other countries. Tell us your location and dates in the enquiry form."),
     ("Can a programme be changed to suit our group?", "Yes. We adjust the depth, examples and duration to your audience, for example engineering students, MBA students, faculty or a corporate team."),
     ("Do you provide trainers for events that we organise?", "Yes. We can provide resource persons, hands-on lab mentors and session coordinators for your workshops, FDPs, bootcamps and hackathons."),
@@ -430,7 +430,7 @@ formats = [
     ("Bootcamp", "Several weeks, ending in a capstone project."),
     ("Corporate training", "In-house, built around your team's tools and work."),
     ]
-JOBS_NOTE = f"The experience levels come from a small sample of public job listings, mostly in India, checked in {LISTINGS_CHECKED}. Requirements differ between employers and change often. Our courses and career support help you prepare. We do not promise a job, a salary or a placement."
+JOBS_NOTE = f"The experience levels come from a small sample of public job listings, mostly in India, checked in {LISTINGS_CHECKED}. Requirements differ between employers and change often. Our courses do not teach programming. The courses and career support help you prepare. We do not promise a job, a salary or a placement."
 
 
 def job_names(jobs):
@@ -438,7 +438,7 @@ def job_names(jobs):
 
 
 jobs_table = f'''<div class="tablewrap" tabindex="0" role="region" aria-label="Courses and jobs"><table><caption class="sr">Jobs each course can help you prepare for</caption>
-<thead><tr><th scope="col">Course</th><th scope="col">Roles to aim for first</th><th scope="col">Roles that need more experience</th></tr></thead><tbody>{"".join(
+<thead><tr><th scope="col">Course</th><th scope="col">Roles to aim for first</th><th scope="col">Roles that need more experience or programming</th></tr></thead><tbody>{"".join(
     f'<tr><th scope="row"><a href="{COURSES[p["id"]]["page"]}">{p["title"]}</a></th><td>{job_names(COURSES[p["id"]]["first"])}</td><td>{job_names(COURSES[p["id"]]["later"])}</td></tr>' for p in PROGRAMMES)}</tbody></table></div>'''
 # Course refund rule set by the owner on 24 December 2026.
 REFUND_RULE = "Full refund if you cancel before the first class. No refund after classes start."
@@ -463,7 +463,7 @@ PAGES["programmes.html"] = dict(
 
 <section class="band" id="jobs"><div class="wrap">
 <h2>Courses and the jobs you can prepare for</h2>
-<p class="lede">Choose a course by the work you would like to do. Employers also look at your degree, projects and experience.</p>
+<p class="lede">Choose a course by the work you would like to do. All six courses need no coding, but some of these jobs do, and each course page says which. Employers also look at your degree, projects and experience.</p>
 {jobs_table}
 <p class="note" style="margin-top:14px">{JOBS_NOTE}</p>
 </div></section>
@@ -568,7 +568,7 @@ def course_page(p):
 <p class="eyebrow">Course</p>
 <h1>{p["title"]}</h1>
 <p class="lede">{p["blurb"]}</p>
-<ul class="chips"><li>{p["level"]}</li><li>{len(c["modules"])} modules</li><li>{n["length"]}</li><li>Live online</li>{"<li>70% practical</li>" if n["theory"] == 0.3 * n["hours"] else ""}<li>{CAREER_HOURS} extra hours of career support</li></ul>
+<ul class="chips"><li>No coding needed</li><li>{p["level"]}</li><li>{len(c["modules"])} modules</li><li>{n["length"]}</li><li>Live online</li>{"<li>70% practical</li>" if n["theory"] == 0.3 * n["hours"] else ""}<li>{CAREER_HOURS} extra hours of career support</li></ul>
 <div class="row"><a class="btn" href="{enquire}">Enquire about this course</a><a class="btn alt" href="#fees">See the fee</a><a class="btn alt" href="#jobs">See the jobs</a></div>
 </div></section>
 
@@ -589,6 +589,7 @@ def course_page(p):
 <p class="eyebrow">Course content</p>
 <h2>What you learn in {n["hours"]} hours</h2>
 <p class="lede">{plan_text(c, n)}</p>
+<p><b>{NO_CODE_RULE}</b></p>
 <ol class="modules">{modules}</ol>
 {extras}
 <div class="card career"><h3>Career support: {CAREER_HOURS} extra hours</h3><p>In addition to the {n["hours"]} hours of classes, we help you get ready to apply for work.</p><div class="grid three">{career}</div><p class="note" style="margin:0">This is help with your preparation. It is not a placement service or a promise of a job.</p></div>
@@ -611,7 +612,7 @@ def course_page(p):
 <h2>Jobs you can prepare for</h2>
 <div class="grid two">
 <div class="card"><h3>Roles to aim for first</h3>{job_list(c["first"])}</div>
-<div class="card"><h3>Roles that need more experience</h3>{job_list(c["later"])}</div>
+<div class="card"><h3>Roles that need more experience or programming</h3>{job_list(c["later"])}</div>
 <div class="card"><h3>Skills employers ask for that you practise here</h3>{ticks(c["covered"])}</div>
 <div class="card"><h3>What else you may need</h3>{ticks(c["need"])}</div>
 </div>

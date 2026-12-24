@@ -5,7 +5,7 @@ import pathlib
 import sys
 
 from build import (BRAND, CERTIFICATE_RULE, CFG, HOW_TO_PAY, JOBS_NOTE, REFUND_RULE, PROGRAMMES, course_facts, fee_covers, plan_text)
-from courses import CAREER_HOURS, CAREER_SUPPORT, COURSES, FIRST_BATCH, course_info
+from courses import CAREER_HOURS, CAREER_SUPPORT, COURSES, FIRST_BATCH, NO_CODE_RULE, course_info
 
 
 def bullets(items):
@@ -36,7 +36,7 @@ def syllabus(p):
 <h2>Fee and class details</h2><p><b>Fee per student:</b> {n["india"]} in India, {n["abroad"]} outside India. The fee covers {fee_covers(n)}.</p><p><b>{REFUND_RULE}</b> Please check the course content and class times, and ask us any questions, before you pay.</p><p><b>How to join:</b> {HOW_TO_PAY}</p>{jobs(course_facts(n))}<p><b>First batches:</b> {FIRST_BATCH}. Exact date: to be announced.</p>
 <h2>Who can join</h2>{bullets(c["join"])}
 <h2>What you should already know</h2>{bullets(c["know"])}
-<h2>Course plan: {len(c["modules"])} modules, {n["hours"]} hours</h2><p>{plan_text(c, n)}</p>
+<h2>Course plan: {len(c["modules"])} modules, {n["hours"]} hours</h2><p>{plan_text(c, n)}</p><p><b>{NO_CODE_RULE}</b></p>
 <table style="border-collapse:collapse;width:100%"><tr><th {head} width="16%">Module</th><th {head} width="{52 if practical else 84}%">{"Daily plan" if n["per_day"] else "Topics" if n["theory"] else "Sessions (1 hour each)"}</th>{third}</tr>{rows}</table>{extras}
 <h2>Career support: {CAREER_HOURS} extra hours</h2>{jobs(CAREER_SUPPORT)}<p>This is help with your preparation. It is not a placement service or a promise of a job.</p>
 <h2>Workshop versions for colleges and companies</h2><table style="border-collapse:collapse;width:100%"><tr><th {head} width="28%">Length</th><th {head} width="72%">What it covers</th></tr>{versions}</table>
@@ -44,7 +44,7 @@ def syllabus(p):
 <h2>Projects</h2>{bullets(c["projects"])}{"<p>" + c["projects_note"] + "</p>" if "projects_note" in c else ""}<p><b>You leave with:</b> {p["outcome"]}</p>
 <h2>Jobs you can prepare for</h2>
 <h3>Roles to aim for first</h3>{jobs(c["first"])}
-<h3>Roles that need more experience</h3>{jobs(c["later"])}
+<h3>Roles that need more experience or programming</h3>{jobs(c["later"])}
 <h3>Skills employers ask for that you practise here</h3>{bullets(c["covered"])}
 <h3>What else you may need</h3>{bullets(c["need"])}
 <p><i>{JOBS_NOTE}</i></p>
