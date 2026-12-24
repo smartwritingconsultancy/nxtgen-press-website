@@ -9,7 +9,7 @@ import json
 import os
 import pathlib
 
-from courses import COURSE_HOURS, COURSES, HOURS_PER_MODULE, LISTINGS_CHECKED
+from courses import CAREER_HOURS, CAREER_SUPPORT, COURSE_HOURS, COURSE_WEEKS, COURSES, LISTINGS_CHECKED, SESSIONS_PER_MODULE
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent / "dist"
@@ -143,7 +143,7 @@ def programme_card(p, link=True):
 <p class="k"><b>For:</b> {p["who"]}</p>
 <details><summary>What you will learn</summary><ul class="tick">{mods}</ul><p><b>You leave with:</b> {p["outcome"]}</p></details>
 <p><a href="{COURSES[p["id"]]["page"]}"><b>Full {p["title"]} course and jobs</b></a></p>
-<div class="foot"><p><b>{COURSE_HOURS} hours, live online</b></p><a class="btn alt" href="contact.html?topic=training&amp;programme={p["id"]}">Enquire</a></div>
+<div class="foot"><p><b>{COURSE_HOURS} hours in {COURSE_WEEKS} weeks, live online</b>, plus {CAREER_HOURS} hours of career support</p><a class="btn alt" href="contact.html?topic=training&amp;programme={p["id"]}">Enquire</a></div>
 </article>'''
 
 
@@ -404,13 +404,13 @@ course_schema = [{"@type": "Course", "name": p["title"], "description": p["blurb
                   "provider": {"@id": SITE_URL + "/#org"}, "educationalLevel": p["level"], "inLanguage": "en",
                   "teaches": p["modules"]} for p in PROGRAMMES]
 formats = [
-    ("Online course", f"{COURSE_HOURS} hours of live online classes in one subject, with practice and a project."),
+    ("Online course", f"{COURSE_HOURS} live sessions of 1 hour over {COURSE_WEEKS} weeks, plus {CAREER_HOURS} hours of career support."),
     ("Workshop", "1 or 2 days of hands-on sessions on one topic."),
     ("Faculty development programme", "Usually 5 days, with labs, a project and certificates."),
     ("Bootcamp", "Several weeks, ending in a capstone project."),
     ("Corporate training", "In-house, built around your team's tools and work."),
     ]
-JOBS_NOTE = f"The experience levels come from a small sample of public job listings, mostly in India, checked in {LISTINGS_CHECKED}. Requirements differ between employers and change often. Our courses help you prepare. We do not promise a job, a salary or a placement."
+JOBS_NOTE = f"The experience levels come from a small sample of public job listings, mostly in India, checked in {LISTINGS_CHECKED}. Requirements differ between employers and change often. Our courses and career support help you prepare. We do not promise a job, a salary or a placement."
 
 
 def job_names(jobs):
@@ -492,8 +492,9 @@ def course_page(p):
     nxt = next(q for q in PROGRAMMES if q["id"] == c["next"])
     enquire = f'contact.html?topic=training&amp;programme={p["id"]}'
     wa = f'Hello GenAI Smart Solutions, I would like to know more about the {p["title"]} course.'
-    modules = "".join(f'''<li><p class="modno">Module {n}<span>{HOURS_PER_MODULE} hours</span></p><div><h3>{t}</h3>{ticks(topics)}<p class="practice"><b>Practice:</b> {practice}</p></div></li>'''
+    modules = "".join(f'''<li><p class="modno">Module {n}<span>{SESSIONS_PER_MODULE} sessions</span></p><div><h3>{t}</h3>{ticks(topics)}<p class="practice"><b>Practice:</b> {practice}</p></div></li>'''
                    for n, (t, topics, practice) in enumerate(c["modules"], 1))
+    career = "".join(f"<div><h4>{t}</h4><p>{d}</p></div>" for t, d in CAREER_SUPPORT)
     schema = [
         {"@type": "Course", "name": p["title"], "description": p["blurb"], "url": f'{SITE_URL}/{c["page"]}',
          "provider": {"@id": SITE_URL + "/#org"}, "educationalLevel": p["level"], "inLanguage": "en",
@@ -509,7 +510,7 @@ def course_page(p):
 <p class="eyebrow">Course</p>
 <h1>{p["title"]}</h1>
 <p class="lede">{p["blurb"]}</p>
-<ul class="chips"><li>{p["level"]}</li><li>{COURSE_HOURS} hours</li><li>Live online classes</li></ul>
+<ul class="chips"><li>{p["level"]}</li><li>{len(c["modules"])} modules</li><li>{COURSE_HOURS} hours in {COURSE_WEEKS} weeks</li><li>Live online</li><li>{CAREER_HOURS} extra hours of career support</li></ul>
 <div class="row"><a class="btn" href="{enquire}">Enquire about this course</a><a class="btn alt" href="#jobs">See the jobs</a></div>
 </div></section>
 
@@ -521,9 +522,10 @@ def course_page(p):
 <section class="band tint" id="content"><div class="wrap">
 <p class="eyebrow">Course content</p>
 <h2>What you learn in {COURSE_HOURS} hours</h2>
-<p class="lede">Live online classes in {len(c["modules"])} modules of {HOURS_PER_MODULE} hours each, with practice in every module.</p>
+<p class="lede">{len(c["modules"])} modules in {COURSE_WEEKS} weeks. Each module has {SESSIONS_PER_MODULE} live online sessions of 1 hour, and a practice task.</p>
 <ol class="modules">{modules}</ol>
-<p class="note" style="margin-top:16px">Class timings and start dates: {ph("to be announced")}.</p>
+<p class="note" style="margin-top:16px">Class timings, start dates, batch size and recordings: {ph("to be announced")}.</p>
+<div class="card career"><h3>Career support: {CAREER_HOURS} extra hours</h3><p>In addition to the {COURSE_HOURS} hours of classes, we help you get ready to apply for work.</p><div class="grid three">{career}</div><p class="note" style="margin:0">This is help with your preparation. It is not a placement service or a promise of a job.</p></div>
 <h3 style="margin-top:36px">For colleges and companies: workshop versions</h3>
 <p>We can also teach this subject to your group, online or at your place.</p>
 <div class="grid three">

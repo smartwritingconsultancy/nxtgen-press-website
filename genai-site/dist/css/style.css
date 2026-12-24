@@ -229,3 +229,5 @@ h4{font:700 18px/1.2 var(--tech);margin:0 0 .5em}
 .jobs dd{margin:2px 0 16px;color:var(--mute)}
 .jobs dd:last-child{margin-bottom:0}
 @media(max-width:700px){.modules>li{grid-template-columns:minmax(0,1fr)}}
+.career{margin-top:28px;border-top:5px solid var(--accent)}
+.career h4{color:var(--brand)}

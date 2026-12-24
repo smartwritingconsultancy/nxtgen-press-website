@@ -5,7 +5,7 @@ import pathlib
 import sys
 
 from build import BRAND, CFG, JOBS_NOTE, PROGRAMMES
-from courses import COURSE_HOURS, COURSES, HOURS_PER_MODULE
+from courses import CAREER_HOURS, CAREER_SUPPORT, COURSE_HOURS, COURSE_WEEKS, COURSES, SESSIONS_PER_MODULE
 
 
 def bullets(items):
@@ -20,17 +20,18 @@ def syllabus(p):
     c = COURSES[p["id"]]
     cell = 'style="border:1px solid #c9cfe8;padding:7px;vertical-align:top"'
     head = 'style="border:1px solid #c9cfe8;padding:7px;background-color:#e8ebfb;text-align:left"'
-    rows = "".join(f'<tr><td {cell}><b>Module {n}</b><br>{HOURS_PER_MODULE} hours</td><td {cell}><b>{t}</b>{bullets(topics)}</td><td {cell}>{practice}</td></tr>'
+    rows = "".join(f'<tr><td {cell}><b>Module {n}</b><br>{SESSIONS_PER_MODULE} sessions</td><td {cell}><b>{t}</b>{bullets(topics)}</td><td {cell}>{practice}</td></tr>'
                    for n, (t, topics, practice) in enumerate(c["modules"], 1))
     versions = "".join(f"<tr><td {cell}><b>{a}</b></td><td {cell}>{b}</td></tr>" for a, b in [
         ("1 day", c["one"]), ("2 days", c["two"]), ("Bootcamp (several weeks)", c["long"])])
     return f'''<!DOCTYPE html><html><head><meta charset="utf-8"><title>{p["title"]}: course syllabus</title></head><body>
 <h1>{p["title"]}: course syllabus</h1>
-<p>{BRAND}. Level: {p["level"]}. {COURSE_HOURS} hours, live online.</p><p>{p["blurb"]}</p>
+<p>{BRAND}. Level: {p["level"]}. {COURSE_HOURS} hours in {COURSE_WEEKS} weeks, live online, plus {CAREER_HOURS} hours of career support.</p><p>{p["blurb"]}</p>
 <h2>Who can join</h2>{bullets(c["join"])}
 <h2>What you should already know</h2>{bullets(c["know"])}
-<h2>Course plan: {COURSE_HOURS} hours</h2><p>Class timings, start dates and batch size: to be announced.</p>
-<table style="border-collapse:collapse;width:100%"><tr><th {head} width="16%">Module</th><th {head} width="52%">Topics</th><th {head} width="32%">Practice</th></tr>{rows}</table>
+<h2>Course plan: {len(c["modules"])} modules, {COURSE_HOURS} hours</h2><p>Each module has {SESSIONS_PER_MODULE} live online sessions of 1 hour. Class timings, start dates, batch size and recordings: to be announced.</p>
+<table style="border-collapse:collapse;width:100%"><tr><th {head} width="16%">Module</th><th {head} width="52%">Sessions (1 hour each)</th><th {head} width="32%">Practice</th></tr>{rows}</table>
+<h2>Career support: {CAREER_HOURS} extra hours</h2>{jobs(CAREER_SUPPORT)}<p>This is help with your preparation. It is not a placement service or a promise of a job.</p>
 <h2>Workshop versions for colleges and companies</h2><table style="border-collapse:collapse;width:100%"><tr><th {head} width="28%">Length</th><th {head} width="72%">What it covers</th></tr>{versions}</table>
 <h2>Tools</h2><p>{", ".join(c["tools"])}. Tools change quickly, so we may replace one with a newer or more suitable tool.</p>
 <h2>Projects</h2>{bullets(c["projects"])}<p><b>You leave with:</b> {p["outcome"]}</p>
