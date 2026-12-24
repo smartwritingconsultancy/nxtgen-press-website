@@ -1,5 +1,7 @@
 # Netlify settings. The site is plain static files in dist/, so there is no build command.
 [build]
+  # Skip the build (and its Netlify credits) when only the GenAI or journal site changed
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- dist"
   publish = "dist"
   command = ""
 
