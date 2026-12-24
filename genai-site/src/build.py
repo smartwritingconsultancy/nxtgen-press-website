@@ -219,7 +219,7 @@ def footer():
 <p>{PHONE}<br>{EMAIL}</p>
 </div>
 <div><h2>Programmes</h2><ul>{progs}</ul></div>
-<div><h2>Consultancy &amp; events</h2><ul><li><a href="workshops.html#colleges">Engineering colleges</a></li><li><a href="workshops.html#fdp">Faculty development programmes</a></li><li><a href="workshops.html#corporate">Corporate training</a></li><li><a href="workshops.html#manpower">Trainer &amp; manpower support</a></li><li><a href="consulting.html">AI consultancy support</a></li></ul></div>
+<div><h2>Consultancy &amp; events</h2><ul><li><a href="workshops.html#colleges">Engineering colleges</a></li><li><a href="workshops.html#fdp">Faculty development programmes</a></li><li><a href="workshops.html#corporate">Corporate training</a></li><li><a href="workshops.html#manpower">Trainer &amp; manpower support</a></li><li><a href="consulting.html">AI consultancy support</a></li><li><a href="join.html">Join our expert team</a></li></ul></div>
 <div>
 <h2>Newsletter</h2>
 <p>New programmes, open workshops and practical AI tips, about once a month.</p>
@@ -552,9 +552,44 @@ PAGES["consulting.html"] = dict(
 ''' + cta("Have an AI idea or problem?", "Book a discovery call to talk it through.", "Hello GenAI Smart Solutions, I would like AI consultancy support.", "consulting", "Book a discovery call"),
 )
 
+# ---------------------------------------------------------------- team
+# Expert team shown on the About page, up to 15. Add only real people who have agreed to be listed.
+# Each entry: name, role, expertise, org (company or university, country), optional photo (in img/team/) and link.
+TEAM = []
+
+
+def team_card(m):
+    photo = (f'<img class="avatar" src="img/team/{m["photo"]}" width="160" height="160" alt="Portrait of {esc(m["name"])}" loading="lazy">'
+             if m.get("photo") else f'<div class="avatar initials" aria-hidden="true">{"".join(w[0] for w in m["name"].split()[:2])}</div>')
+    link = f'<a href="{esc(m["link"])}" rel="noopener">Profile</a>' if m.get("link") else ""
+    return f'<div class="card member">{photo}<h3>{esc(m["name"])}</h3><p class="k">{esc(m["role"])}</p><p>{esc(m["expertise"])}</p><p class="note">{esc(m["org"])}</p>{link}</div>'
+
+
+def team_section():
+    if TEAM:
+        cards = "".join(team_card(m) for m in TEAM[:15])
+        return f'''<section class="band" id="team"><div class="wrap">
+<p class="eyebrow">Expert team</p><h2>Our experts</h2>
+<p class="lede">Practitioners, trainers and researchers who deliver our consultancy and training.</p>
+<div class="grid team">{cards}</div>
+<p style="margin-top:24px"><a class="btn alt" href="join.html">Join our expert team</a></p>
+</div></section>'''
+    return '''<section class="band" id="team"><div class="wrap grid two" style="align-items:center">
+<div><p class="eyebrow">Expert team</p><h2>Our expert team is growing</h2>
+<p class="lede">We are inviting AI practitioners, corporate trainers, researchers and engineers in India, the UAE and other countries to work with us on consultancy projects, workshops and FDPs.</p></div>
+<div class="row"><a class="btn" href="join.html">Join our expert team</a><a class="btn alt" href="join.html#roles">See the roles</a></div>
+</div></section>'''
+
+
+FOUNDER_SCHEMA = {"@type": "Person", "@id": SITE_URL + "/about.html#founder", "name": "Dr. Ramesh Rudrapati",
+                  "jobTitle": "Founder", "worksFor": {"@id": SITE_URL + "/#org"}, "image": SITE_URL + "/img/team/ramesh-rudrapati.jpg",
+                  "alumniOf": [{"@type": "CollegeOrUniversity", "name": "Jadavpur University"}, {"@type": "CollegeOrUniversity", "name": "JNTU Kakinada"}],
+                  "knowsAbout": ["Generative AI", "Large language models", "AI agents", "Prompt engineering"]}
+
 # ---------------------------------------------------------------- about
 PAGES["about.html"] = dict(
     title="About us",
+    extra=[FOUNDER_SCHEMA],
     desc="GenAI Smart Solutions is the AI consultancy and training unit of Smart Tech Solutions, serving colleges, companies and professionals in India, the UAE and abroad.",
     body=page_title("About", "About GenAI Smart Solutions", "We help people and organisations use AI with skill and confidence.", "About") + f'''
 <section class="band"><div class="wrap grid two" style="align-items:start">
@@ -570,16 +605,114 @@ PAGES["about.html"] = dict(
 </div>
 </div></section>
 
-<section class="band tint"><div class="wrap">
-<h2>Our team</h2>
-<p class="lede">Trainers and engineers with experience in AI, software and teaching.</p>
-<div class="grid">
-<div class="card"><h3>Dr. Ramesh Rudrapati</h3><p class="k">Founder, GenAI Smart Solutions</p><p>AI consultant, corporate trainer and author with more than seventeen years across research, academia and industry. He holds a Ph.D. in applications of AI/ML in engineering systems from Jadavpur University, an M.Tech in Computer Science &amp; Engineering from JNTU Kakinada and an M.E. in Manufacturing from Jadavpur University. He has trained more than 2,500 professionals in Generative AI, large language models and AI agents, and is also the founder of <a href="{PRESS_URL}/">{PRESS}</a>.</p></div>
-<div class="card"><h3>{ph("Trainer name")}</h3><p class="k">{ph("Role")}</p><p>{ph("Short profile")}</p></div>
-<div class="card"><h3>{ph("Trainer name")}</h3><p class="k">{ph("Role")}</p><p>{ph("Short profile")}</p></div>
+<section class="band tint" id="founder"><div class="wrap founder">
+<img class="portrait" src="img/team/ramesh-rudrapati.jpg" width="720" height="720" alt="Portrait of Dr. Ramesh Rudrapati" loading="lazy">
+<div>
+<p class="eyebrow">Leadership</p>
+<h2 style="margin-bottom:4px">Dr. Ramesh Rudrapati</h2>
+<p class="role">Founder, GenAI Smart Solutions</p>
+<p>AI consultant, corporate trainer and author with more than seventeen years across research, academia and industry. He has trained more than 2,500 professionals in Generative AI, large language models and AI agents, and is also the founder of <a href="{PRESS_URL}/">{PRESS}</a>.</p>
+<div class="figs"><div><b>17+</b><span>years in research, academia and industry</span></div><div><b>2,500+</b><span>professionals trained in GenAI and AI agents</span></div></div>
+<ul class="creds"><li><b>Ph.D.</b> Applications of AI/ML in engineering systems, Jadavpur University</li><li><b>M.Tech</b> Computer Science &amp; Engineering, JNTU Kakinada</li><li><b>M.E.</b> Manufacturing, Jadavpur University</li></ul>
 </div>
 </div></section>
+
+{team_section()}
 ''' + cta("Work with us", "Consultancy, training or workshops: tell us what you need.", "Hello GenAI Smart Solutions, I have an enquiry."),
+)
+
+# ---------------------------------------------------------------- join the expert team
+ROLES = [
+    ("trainer", "Corporate trainer", "Leads training for company teams on generative AI, agents and AI engineering.", "Several years of industry experience and some training or teaching experience."),
+    ("resource", "Resource person for FDPs and workshops", "Leads sessions at engineering colleges and universities, on campus or online.", "A PhD, M.Tech or strong industry experience in AI, with teaching experience."),
+    ("mentor", "Lab and project mentor", "Supports participants in hands-on labs, capstone projects and hackathons.", "Practical skills in Python and AI tools; final-year students and young professionals welcome."),
+    ("consultant", "AI consultant", "Advises clients on AI strategy and use cases, and helps scope projects.", "Experience delivering AI or data projects for organisations."),
+    ("fde", "Forward deployed engineer", "Builds and deploys AI solutions alongside client teams, on site or remotely.", "Hands-on experience building LLM, RAG or agent applications."),
+]
+role_cards = "".join(
+    f'<div class="card"><h3>{t}</h3><p>{d}</p><p class="k"><b>Suits:</b> {s}</p><a class="more" href="#apply" data-role="{k}">Apply for this role</a></div>'
+    for k, t, d, s in ROLES)
+role_opts = "".join(f'<option value="{k}">{t}</option>' for k, t, _, _ in ROLES)
+area_checks = "".join(f'<label class="check"><input type="checkbox" name="areas" value="{p["title"]}"> {p["title"]}</label>' for p in PROGRAMMES) + \
+    '<label class="check"><input type="checkbox" name="areas" value="AI consultancy"> AI consultancy</label><label class="check"><input type="checkbox" name="areas" value="Other"> Other (tell us below)</label>'
+JOIN_URL = SITE_URL + "/join"
+SHARE_TEXT = "GenAI Smart Solutions is inviting AI trainers, consultants and engineers to join its expert team for consultancy, workshops and FDPs in India, the UAE and abroad. Apply here: " + JOIN_URL
+share_q = html.escape(SHARE_TEXT)
+from urllib.parse import quote
+PAGES["join.html"] = dict(
+    title="Join our expert team",
+    desc="GenAI Smart Solutions invites AI trainers, resource persons, mentors, consultants and forward deployed engineers in India, the UAE and abroad to join its expert team.",
+    body=page_title("Join us", "Join our expert team", "We invite AI practitioners, trainers, researchers and engineers to work with us on consultancy projects, corporate training, workshops and FDPs, in India, the UAE and around the world.", "Join our expert team") + f'''
+<section class="band" id="roles"><div class="wrap">
+<h2>Roles open now</h2>
+<p class="lede">Choose the role that fits you best. You can mention other roles in your application.</p>
+<div class="grid three">{role_cards}</div>
+</div></section>
+
+<section class="band tint"><div class="wrap grid two" style="align-items:start">
+<div>
+<h2>Why join</h2>
+<ul class="tick"><li>Work on AI projects and training for colleges and companies</li><li>Teach the topics that matter now: generative AI, agents, multi-agent systems and AI engineering</li><li>Join a network of practitioners across India, the UAE and other countries</li><li>Your profile on our website once you are selected and agree</li></ul>
+</div>
+<div>
+<h2>How it works</h2>
+<ol class="steps" style="grid-template-columns:1fr">
+<li><b>Apply</b>Fill in the form below. It takes about five minutes.</li>
+<li><b>Review</b>We review your profile and contact shortlisted experts.</li>
+<li><b>Conversation</b>A short call about your expertise and availability.</li>
+<li><b>Assignments</b>We match you to suitable projects. Terms for each assignment are agreed with you before it starts.</li>
+</ol>
+</div>
+</div></section>
+
+<section class="band" id="apply"><div class="wrap" style="max-width:900px">
+<form name="expert-application" method="POST" data-netlify="true" netlify-honeypot="company" data-form data-ok="Thank you. We have received your application and will contact you by email if your profile matches our needs.">
+<input type="hidden" name="form-name" value="expert-application">
+<p class="hp"><label>Leave empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
+<h2 style="margin:0">Apply to join</h2>
+<div class="f2">
+<label for="j-name">Full name<input id="j-name" name="name" required autocomplete="name"></label>
+<label for="j-email">Email<input id="j-email" name="email" type="email" required autocomplete="email"></label>
+</div>
+<div class="f2">
+<label for="j-phone">Phone or WhatsApp <span class="opt">(optional)</span><input id="j-phone" name="phone" type="tel" autocomplete="tel"></label>
+<label for="j-role">Role you are applying for<select id="j-role" name="role" required><option value="">Choose one</option>{role_opts}</select></label>
+</div>
+<div class="f2">
+<label for="j-title">Current position<input id="j-title" name="position" required placeholder="For example, Senior AI Engineer"></label>
+<label for="j-org">Company or university<input id="j-org" name="organisation" required autocomplete="organization"></label>
+</div>
+<div class="f2">
+<label for="j-loc">City and country<input id="j-loc" name="location" required placeholder="For example, Bengaluru, India or Dubai, UAE"></label>
+<label for="j-years">Years of experience<input id="j-years" name="experience" type="number" min="0" max="60" inputmode="numeric" required></label>
+</div>
+<fieldset><legend>Areas you can teach or work on</legend><div class="f2">{area_checks}</div></fieldset>
+<fieldset><legend>Where you can work</legend><div class="f2">
+<label class="check"><input type="checkbox" name="regions" value="India"> India</label>
+<label class="check"><input type="checkbox" name="regions" value="UAE"> UAE</label>
+<label class="check"><input type="checkbox" name="regions" value="Other countries"> Other countries</label>
+<label class="check"><input type="checkbox" name="regions" value="Online"> Online</label>
+</div></fieldset>
+<label for="j-link">LinkedIn or profile link <span class="opt">(optional)</span><input id="j-link" name="profile" type="url" placeholder="https://"></label>
+<label for="j-bio">About you<textarea id="j-bio" name="bio" required placeholder="Your qualifications, AI experience, training or teaching experience, and anything else we should know."></textarea></label>
+<label class="check"><input type="checkbox" name="consent" required> <span>I agree that GenAI Smart Solutions may store these details and contact me about this application, as described in the <a href="privacy.html">privacy policy</a>. My name will appear on the website only if I am selected and I agree.</span></label>
+<button class="btn" type="submit">Send application</button>
+<p class="msg" role="status" tabindex="-1"></p>
+</form>
+</div></section>
+
+<section class="band deep" id="share"><div class="wrap">
+<h2>Know someone who should apply?</h2>
+<p class="lede">Share this page with AI trainers, engineers and researchers in your network.</p>
+<p class="share-link"><code>{JOIN_URL}</code></p>
+<div class="row">
+<button class="btn" type="button" data-copy="{share_q}">Copy invitation</button>
+<a class="btn alt" href="https://wa.me/?text={quote(SHARE_TEXT)}" rel="noopener">Share on WhatsApp</a>
+<a class="btn alt" href="https://www.linkedin.com/sharing/share-offsite/?url={quote(JOIN_URL)}" rel="noopener">Share on LinkedIn</a>
+</div>
+<p class="msg copy-msg" role="status"></p>
+</div></section>
+''',
 )
 
 # ---------------------------------------------------------------- contact
@@ -639,7 +772,8 @@ PAGES["privacy.html"] = dict(
     body=page_title("Privacy", "Privacy policy", "Last updated: 24 December 2026", "Privacy") + f'''
 <section class="band"><div class="wrap" style="max-width:820px">
 <h2>What we collect</h2>
-<p>When you send an enquiry or subscribe to the newsletter, we collect the details you type in, such as your name, email, phone number, organisation and message.</p>
+<p>When you send an enquiry, apply to join our expert team or subscribe to the newsletter, we collect the details you type in, such as your name, email, phone number, organisation, experience and message.</p>
+<p>Expert applications are used only to assess and contact applicants. We list an expert on this website only after they are selected and agree.</p>
 <h2>How we use it</h2>
 <p>We use these details only to reply to you, plan the training or service you asked about, and, if you subscribed, send the newsletter. We do not sell your details.</p>
 <h2>Where it is stored</h2>
