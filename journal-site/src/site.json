@@ -1,12 +1,14 @@
 {
-  "site_url": "https://www.nxtgenjournals.com",
+  "site_url": "https://nxtgenjournals.com",
   "email": "editor@nxtgenjournals.com",
   "email_info": "info@nxtgenjournals.com",
   "phone": "+91-7083549388",
   "phone_display": "+91 70835 49388",
   "whatsapp": "917083549388",
-  "press_url": "https://www.nxtgenpress.com",
+  "press_url": "https://nxtgenpress.com",
   "eissn": "",
   "frequency": "",
-  "apc": ""
+  "apc": "₹1,500 (India) or $25 (other countries), after acceptance",
+  "apc_india": "₹1,500",
+  "apc_abroad": "$25"
 }

@@ -93,6 +93,7 @@ dl.facts{margin:0}
 /* Grids & cards */
 .grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
 .grid.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.grid.three{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
 .card{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:22px;display:flex;flex-direction:column}
 .card h3{margin-top:0;font-size:19px}
 .card .k{font-size:14px;color:var(--mute);margin:0 0 6px}
@@ -195,7 +196,7 @@ details p{margin:10px 0 0}
 
 /* Contact */
 .ways{display:grid;gap:14px}
-.ways div{padding:18px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg)}
+.ways>div{padding:18px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg)}
 .ways h3{font-size:18px;margin-bottom:6px;font-family:var(--sans);font-weight:700}
 
 /* Footer */

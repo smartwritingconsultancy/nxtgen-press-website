@@ -14,6 +14,7 @@ import json
 import os
 import pathlib
 import shutil
+import urllib.parse
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent / "dist"
@@ -48,6 +49,7 @@ PHONE = f'<a href="tel:{CFG["phone"].replace("-", "")}">{CFG["phone_display"]}</
 EISSN = cfg_or_ph("eissn", "to be assigned after the first issue")
 FREQ = cfg_or_ph("frequency")
 APC = cfg_or_ph("apc")
+JOIN_URL = SITE_URL + "/join"  # short link for sharing; Netlify serves join.html here
 
 LOGO = '''<svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="6" fill="#0f2442"/><path d="M9 12.5c4-1.6 8-1.2 12 1v18c-4-2.2-8-2.6-12-1z" fill="#fff"/><path d="M33 12.5c-4-1.6-8-1.2-12 1v18c4-2.2 8-2.6 12-1z" fill="#dfe6f2"/><g fill="#f5b52e"><circle cx="26" cy="18" r="1.8"/><circle cx="29.5" cy="23" r="1.8"/><circle cx="25" cy="26.5" r="1.8"/></g><path d="M26 18l3.5 5-4.5 3.5M26 18l-1 8.5" stroke="#1a3d6b" stroke-width="1.1" fill="none"/><path d="M12 17h6M12 20.5h6M12 24h4.5" stroke="#1a3d6b" stroke-width="1.3"/></svg>'''
 WA_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.9 1 3.9.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.5z"/></svg>'
@@ -56,6 +58,7 @@ PERSON_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 
 NAV = [
     ("index.html", "Home"), ("aims-scope.html", "Aims & Scope"), ("editorial-board.html", "Editorial Board"),
+    ("join.html", "Join the Board"),
     ("author-guidelines.html", "For Authors"), ("policies.html", "Policies"),
     ("current-issue.html", "Current Issue"), ("archives.html", "Archives"), ("contact.html", "Contact"),
 ]
@@ -139,8 +142,8 @@ def publisher():
 
 
 # ---------------------------------------------------------------- shared parts
-def head(title, desc, path, extra=None, rel="", meta=""):
-    url = SITE_URL + "/" + ("" if path == "index.html" else path)
+def head(title, desc, path, extra=None, rel="", meta="", image="share-journal.png", image_alt=f"{JOURNAL} ({ABBR})", canonical=None):
+    url = canonical or SITE_URL + "/" + ("" if path == "index.html" else path)
     full = f"{JOURNAL} ({ABBR})" if path == "index.html" else f"{title} | {ABBR}"
     graph = [periodical(), publisher()] + (extra or [])
     ld = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
@@ -159,7 +162,11 @@ def head(title, desc, path, extra=None, rel="", meta=""):
 <meta property="og:title" content="{esc(full)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{url}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="{SITE_URL}/img/{image}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{esc(image_alt)}">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0f2442">
 {meta}<link rel="icon" href="{rel}img/logo-nijiset.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -195,7 +202,7 @@ def footer(rel=""):
 <p>e-ISSN: {EISSN}</p>
 <p>Editorial office: {EMAIL}<br>{PHONE}</p>
 </div>
-<div><h2>For authors</h2><ul><li><a href="{rel}aims-scope.html">Aims &amp; scope</a></li><li><a href="{rel}author-guidelines.html">Author guidelines</a></li><li><a href="{rel}submit.html">Submit a manuscript</a></li><li><a href="{rel}policies.html#apc">Publication fee</a></li><li><a href="{rel}editorial-board.html#join">Join as a reviewer</a></li></ul></div>
+<div><h2>For authors</h2><ul><li><a href="{rel}aims-scope.html">Aims &amp; scope</a></li><li><a href="{rel}author-guidelines.html">Author guidelines</a></li><li><a href="{rel}submit.html">Submit a manuscript</a></li><li><a href="{rel}policies.html#apc">Publication fee</a></li><li><a href="{rel}join.html">Join as an editor or reviewer</a></li></ul></div>
 <div><h2>Policies</h2><ul><li><a href="{rel}policies.html#peer-review">Peer review</a></li><li><a href="{rel}policies.html#ethics">Publication ethics</a></li><li><a href="{rel}policies.html#open-access">Open access &amp; licence</a></li><li><a href="{rel}policies.html#ai">Use of AI tools</a></li><li><a href="{rel}policies.html#privacy">Privacy</a></li></ul></div>
 <div>
 <h2>Call-for-papers alerts</h2>
@@ -317,6 +324,11 @@ def home():
 {facts()}
 </div></section>
 
+<section class="band deep"><div class="wrap row" style="justify-content:space-between">
+<div><p class="eyebrow">Call for editors and reviewers</p><h2 style="margin:0">Join the founding editorial board</h2><p class="lede" style="margin:8px 0 0">We invite an Editor-in-Chief, editors, advisory board members and reviewers from India and around the world.</p></div>
+<div class="row"><a class="btn" href="join.html">See the invitation</a></div>
+</div></section>
+
 <section class="band tint"><div class="wrap">
 <p class="eyebrow">Call for papers</p>
 <h2>Now accepting submissions for Volume 1</h2>
@@ -415,23 +427,18 @@ def aims():
 
 
 def board():
-    def person(role, note="Name, designation and institution to be added"):
-        return f'''<div class="person"><div class="avatar">{PERSON_ICON}</div><div><p class="role">{role}</p><h3>{ph("Name to be added")}</h3><p>{note}</p></div></div>'''
-    eic = person("Editor-in-Chief")
-    managing = person("Managing Editor")
-    assoc = "".join(person("Associate Editor", "Subject area, institution and country to be added") for _ in range(4))
-    advisory = "".join(person("International Advisory Board", "Institution and country to be added") for _ in range(3))
-    body = page_title("People", "Editorial board", f"The editors and reviewers of {ABBR} are active researchers from universities and industry in India and abroad.", "Editorial board") + f'''
+    def person(role, slug, note):
+        return f'''<div class="person"><div class="avatar">{PERSON_ICON}</div><div><p class="role">{role}</p><h3>Position open</h3><p>{note}</p><p><a href="join.html?role={slug}#apply">Apply<span class="sr-h"> for {role}</span></a></p></div></div>'''
+    eic = person("Editor-in-Chief", "editor-in-chief", "A senior researcher to lead the journal")
+    managing = person("Managing Editor", "managing-editor", "An organised academic to run the editorial process")
+    assoc = person("Associate Editors", "associate-editor", "Subject experts in each of our areas")
+    advisory = person("International Advisory Board", "advisory-board", "Experienced academics and industry leaders from any country")
+    body = page_title("People", "Editorial board", f"{ABBR} is forming its founding editorial board and invites researchers from India and abroad to apply.", "Editorial board") + f'''
 <section class="band"><div class="wrap">
 <div class="callout"><p>The editorial board is being formed. Members are listed here only after they have agreed in writing to serve, with their real name, institution and country. We do not list anyone without their consent.</p></div>
-<h2 style="margin-top:28px">Editor-in-Chief</h2>
-<div class="board">{eic}</div>
-<h2 style="margin-top:36px">Managing Editor</h2>
-<div class="board">{managing}</div>
-<h2 style="margin-top:36px">Associate Editors</h2>
-<div class="board">{assoc}</div>
-<h2 style="margin-top:36px">International Advisory Board</h2>
-<div class="board">{advisory}</div>
+<p style="margin-top:20px"><a class="btn" href="join.html">See the invitation and apply</a></p>
+<h2 style="margin-top:32px">Open positions</h2>
+<div class="board">{eic}{managing}{assoc}{advisory}</div>
 </div></section>
 
 <section class="band tint"><div class="wrap grid two">
@@ -445,29 +452,107 @@ def board():
 </ul>
 <p>Editors follow the journal's <a href="policies.html#ethics">publication ethics</a> and <a href="policies.html#conflicts">conflict of interest</a> policies. An editor never handles a paper by a close colleague or by themselves.</p>
 </div>
-<div class="formbox" id="join">
-<h2>Join as a reviewer or editor</h2>
-<p>We welcome researchers with a PhD or equivalent experience and a record of publications in our subject areas, from India and from abroad.</p>
-<form name="reviewer" method="POST" data-netlify="true" netlify-honeypot="company" data-form data-ok="Thank you. The editorial office will review your details and contact you.">
-<input type="hidden" name="form-name" value="reviewer">
-<p class="hp"><label>Leave empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
-<div class="f2">
-<label>Full name<input name="name" required autocomplete="name"></label>
-<label>Institutional email<input name="email" type="email" required autocomplete="email"></label>
-</div>
-<div class="f2">
-<label>Designation<input name="designation" required placeholder="e.g. Associate Professor"></label>
-<label>Institution and country<input name="institution" required></label>
-</div>
-<label>Role you are interested in<select name="role" required><option value="">Choose one</option><option>Reviewer</option><option>Associate Editor</option><option>Advisory Board</option></select></label>
-<label>Areas of expertise<input name="expertise" required placeholder="e.g. deep learning, smart grids"></label>
-<label>Google Scholar, ORCID or Scopus profile <span class="opt">(optional)</span><input name="profile" type="url" placeholder="https://"></label>
-<button class="btn" type="submit">Send my details</button>
-<p class="msg" role="status" tabindex="-1"></p>
-</form>
+<div class="card top-line" id="join">
+<h2>Join the editorial team</h2>
+<p>We welcome researchers with a PhD or equivalent experience and a record of publications in our subject areas, from India and from abroad. The invitation page explains each role, who can apply and how members are chosen.</p>
+<div class="row"><a class="btn" href="join.html">Read the invitation</a><a class="btn alt" href="join.html?role=reviewer#apply">Become a reviewer</a></div>
 </div>
 </div></section>'''
     write("editorial-board.html", head("Editorial Board", f"Editorial board of {ABBR}, and how researchers from India and abroad can join as reviewers or editors.", "editorial-board.html") + header("editorial-board.html") + body + footer(), "0.8")
+
+
+ROLES = [
+    ("editor-in-chief", "Editor-in-Chief", "Leads the journal, sets its direction and makes the final decision on every manuscript.", "A senior academic or researcher with a PhD, a strong publication record and editorial or reviewing experience."),
+    ("managing-editor", "Managing Editor", "Runs the day-to-day editorial process: first checks, reviewer invitations, reminders and issue planning.", "An organised academic with good written English and some experience of journal publishing."),
+    ("associate-editor", "Associate Editor", "Handles papers in one subject area: chooses reviewers, weighs their reports and recommends a decision.", "A PhD or equivalent experience, and publications in the subject area."),
+    ("advisory-board", "Advisory Board member", "Advises on scope, quality and growth, and helps the journal reach researchers in their country and field.", "An experienced academic or industry leader from any country."),
+    ("reviewer", "Reviewer", "Gives a fair, confidential, expert opinion on papers in their field.", "A PhD, or a research scholar or professional with relevant publications."),
+]
+
+
+def join():
+    title = "Call for editors, board members and reviewers"
+    share_text = f"{ABBR}, a new international open-access journal on AI, intelligent systems and emerging technologies, invites editors, advisory board members and reviewers. Read the invitation and apply: {JOIN_URL}"
+    q = lambda t: urllib.parse.quote(t, safe="")
+    cards = "".join(f'''<div class="card top-line"><h3>{name}</h3><p>{does}</p><p class="note"><b>Suits:</b> {who}</p><p style="margin-top:auto"><a href="?role={slug}#apply" data-role="{slug}">Apply<span class="sr-h"> as {name}</span></a></p></div>''' for slug, name, does, who in ROLES)
+    opts = "".join(f'<option value="{name}" data-slug="{slug}">{name}</option>' for slug, name, _, _ in ROLES)
+    subj = "".join(f"<option>{t}</option>" for t, _ in SUBJECTS)
+    body = page_title("Invitation", "Join the founding editorial board", f"{ABBR} is a new international, open-access journal on artificial intelligence, intelligent systems and emerging technologies. We invite editors, advisory board members and reviewers from India and around the world.", "Join the board").replace("</div></section>", '<div class="row" style="margin-top:22px"><a class="btn" href="#apply">Apply now</a><a class="btn alt" href="#roles">See the roles</a></div>\n</div></section>', 1) + f'''
+<section class="band"><div class="wrap" id="roles">
+<h2>Roles open now</h2>
+<p class="lede">Choose the role that fits your experience. You can apply for one role and tell us if you would consider another.</p>
+<div class="grid three" style="margin-top:22px">{cards}</div>
+</div></section>
+
+<section class="band tint"><div class="wrap grid two">
+<div>
+<h2>What members receive</h2>
+<ul class="tick">
+<li>A part in shaping a new journal from its first issue</li>
+<li>Your name, institution and academic profile on the journal's website</li>
+<li>An appointment letter from the publisher</li>
+<li>Experience of editorial work and peer review in your field</li>
+</ul>
+<p>These are honorary, unpaid roles. There is no fee to apply or to serve, and no member is asked to bring in papers or payments.</p>
+</div>
+<div>
+<h2>What we ask of members</h2>
+<ul class="tick">
+<li>Fair, confidential and timely work on each paper</li>
+<li>Respect for our <a href="policies.html#ethics">publication ethics</a>, based on COPE guidance</li>
+<li>Openness about any <a href="policies.html#conflicts">conflict of interest</a></li>
+<li>Decisions made on quality alone, never on fees or connections</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>How members are chosen</h2>
+<ol class="steps" style="margin-top:20px">
+<li><b>Apply</b>Fill in the form below with a link to your academic profile.</li>
+<li><b>Review</b>We check your profile, publications and subject area.</li>
+<li><b>Discuss</b>If there is a match, we email you to agree the role, duties and term.</li>
+<li><b>Confirm</b>You are listed on the website only after you agree in writing.</li>
+</ol>
+<div class="callout" style="margin-top:22px"><p><b>Where the journal stands today:</b> {ABBR} is new. The first issue is being prepared, there is no ISSN yet, and the journal is not indexed in any database. We would rather you know this before you apply.</p></div>
+</div></section>
+
+<section class="band tint"><div class="wrap grid two" style="align-items:start">
+<div class="formbox" id="apply">
+<h2>Apply to join</h2>
+<form name="editorial-application" method="POST" data-netlify="true" netlify-honeypot="company" data-form data-ok="Thank you. We have received your application. The editorial office will review your profile and reply by email.">
+<input type="hidden" name="form-name" value="editorial-application">
+<p class="hp"><label>Leave empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
+<label>Role<select name="role" id="j-role" required><option value="">Choose one</option>{opts}</select></label>
+<div class="f2">
+<label>Full name<input name="name" id="j-name" required autocomplete="name"></label>
+<label>Highest qualification<input name="qualification" id="j-qual" required placeholder="e.g. PhD in Computer Science"></label>
+</div>
+<label>Email<span class="hint">Your institutional email, if you have one</span><input name="email" id="j-email" type="email" required autocomplete="email"></label>
+<label>Phone or WhatsApp <span class="opt">(optional, with country code)</span><input name="phone" id="j-phone" type="tel" autocomplete="tel"></label>
+<div class="f2">
+<label>Designation<input name="designation" id="j-des" required placeholder="e.g. Associate Professor" autocomplete="organization-title"></label>
+<label>Country<input name="country" id="j-country" required autocomplete="country-name"></label>
+</div>
+<label>Institution or organisation<input name="institution" id="j-inst" required autocomplete="organization"></label>
+<label>Main subject area<select name="subject" id="j-subject" required><option value="">Choose one</option>{subj}</select></label>
+<label>Areas of expertise<input name="expertise" id="j-exp" required placeholder="e.g. deep learning, smart grids"></label>
+<label>Link to your academic profile<span class="hint">Google Scholar, ORCID, Scopus or your institution's page</span><input name="profile" id="j-profile" required inputmode="url" autocapitalize="none" spellcheck="false"></label>
+<label>Editorial or reviewing experience, and anything else <span class="opt">(optional)</span><textarea name="experience" id="j-more" style="min-height:100px"></textarea></label>
+<label class="check"><input type="checkbox" name="consent" id="j-consent" value="yes" required><span>The details above are true, and the editorial office may use them to consider my application, as described in the <a href="policies.html#privacy">privacy policy</a>.</span></label>
+<button class="btn" type="submit">Send my application</button>
+<p class="msg" role="status" tabindex="-1"></p>
+</form>
+</div>
+<div class="ways">
+<div><h3>Share this invitation</h3><p>Know a colleague who would be a good editor or reviewer? Please pass this on.</p>
+<p><a href="{JOIN_URL}">{JOIN_URL.split("//")[1]}</a></p>
+<div class="row"><a class="btn wa" href="https://wa.me/?text={q(share_text)}" target="_blank" rel="noopener">WhatsApp</a><a class="btn alt" href="https://www.linkedin.com/sharing/share-offsite/?url={q(JOIN_URL)}" target="_blank" rel="noopener">LinkedIn</a><a class="btn alt" href="mailto:?subject={q(f"Invitation to join the editorial board of {ABBR}")}&amp;body={q(share_text)}">Email</a><button class="btn alt" type="button" data-copy="{JOIN_URL}">Copy link</button></div></div>
+<div><h3>Apply by email</h3><p>Prefer email? Send your CV, the role you want and a link to your profile to {EMAIL}.</p></div>
+<div><h3>Questions?</h3><p>Message the editorial office on WhatsApp or call {PHONE}.</p><a class="btn wa" href="contact.html" data-wa="Hello NIJISET editorial office, I have a question about joining the editorial board.">Ask on WhatsApp</a></div>
+</div>
+</div></section>'''
+    write("join.html", head(title, f"{ABBR}, a new international open-access journal on AI and emerging technologies, invites editors, advisory board members and reviewers. See the roles and apply.", "join.html", image="share-join.png", image_alt=f"Invitation to join the founding editorial board of {ABBR}", canonical=JOIN_URL) + header("join.html") + body + footer(), "0.9")
 
 
 def guidelines():
@@ -526,7 +611,7 @@ def guidelines():
 </ul>'''),
         ("after", "After acceptance", f'''<ul>
 <li>You will be asked to send the final files and to sign the publishing agreement (you keep the copyright; the article is published under CC BY 4.0).</li>
-<li>The publication fee, if any, is payable only after acceptance. See <a href="policies.html#apc">publication fee</a>.</li>
+<li>The publication fee is payable only after acceptance. See <a href="policies.html#apc">publication fee</a>.</li>
 <li>You will receive proofs to check. Only small corrections are possible at this stage.</li>
 <li>Your article is then published online with its own page and PDF, free to everyone.</li>
 </ul>'''),
@@ -574,9 +659,14 @@ def policies():
         ("open-access", "Open access and licence", f'''<p>{ABBR} is a fully open-access journal. All articles are free to read, download, share and cite from the day they are published, with no subscription or registration.</p>
 <p class="cc">{CC_BADGE}<span>Articles are published under the <a href="{LICENCE_URL}">Creative Commons Attribution 4.0 International licence (CC BY 4.0)</a>. Anyone may share and adapt the work for any purpose, as long as they give proper credit to the authors and the journal.</span></p>'''),
         ("copyright", "Copyright", '''<p>Authors keep the copyright to their articles. On acceptance, authors grant the journal a licence to publish the article first and to distribute it under CC BY 4.0. Authors may post the published version anywhere, including institutional repositories, personal websites and academic networks, with a link to the journal's article page.</p>'''),
-        ("apc", "Publication fee (APC)", f'''<p>Article processing charge: {APC}.</p>
+        ("apc", "Publication fee (APC)", f'''<div class="tablewrap"><table><thead><tr><th scope="col">Item</th><th scope="col">Fee</th></tr></thead><tbody>
+<tr><th scope="row">Submission and peer review</th><td>Free</td></tr>
+<tr><th scope="row">Publication, authors in India</th><td>{cfg_or_ph("apc_india")} per accepted paper</td></tr>
+<tr><th scope="row">Publication, authors outside India</th><td>{cfg_or_ph("apc_abroad")} per accepted paper</td></tr>
+<tr><th scope="row">DOI</th><td>To be introduced</td></tr>
+</tbody></table></div>
 <ul>
-<li>No fee is charged for submission or review. Any fee is payable only after a paper has been accepted.</li>
+<li>No fee is charged for submission or review. The publication fee is payable only after a paper has been accepted.</li>
 <li>Paying a fee never guarantees acceptance, and the editors' decisions are made without knowing whether an author can pay.</li>
 <li>Waivers or discounts may be given to authors who cannot pay, especially students and authors from low-income countries. Ask the editorial office before you submit.</li>
 <li>There are no hidden charges. Any fee is shown here before you submit.</li>
@@ -591,7 +681,7 @@ def policies():
 </ul>'''),
         ("archiving", "Archiving", f'''<p>Every published article is kept permanently on this website as a PDF and an abstract page. We also plan to deposit articles in a long-term digital preservation service: {ph("archiving service to be announced")}.</p>'''),
         ("advertising", "Advertising and marketing", '''<p>The journal does not sell advertising, and does not send unsolicited bulk emails asking for papers. Calls for papers are sent only to people who have subscribed.</p>'''),
-        ("privacy", "Privacy", f'''<p>The names and email addresses given to this journal are used only for the journal's work: handling manuscripts and reviews, and sending alerts you asked for. They are never sold or shared with third parties. Forms on this site are processed by our website host (Netlify). To see, correct or delete your data, or to unsubscribe from alerts, email {EMAIL}.</p>'''),
+        ("privacy", "Privacy", f'''<p>The names, contact details and career details given to this journal are used only for the journal's work: handling manuscripts and reviews, considering applications to join the editorial board, and sending alerts you asked for. They are never sold or shared with third parties. Forms on this site are processed by our website host (Netlify). To see, correct or delete your data, or to unsubscribe from alerts, email {EMAIL}.</p>'''),
     ]
     body = page_title("Policies", "Journal policies", f"How {ABBR} handles peer review, ethics, open access, fees and corrections. These policies apply to every manuscript.", "Policies") + doc_page(sections)
     write("policies.html", head("Policies", f"Peer review, publication ethics (COPE), AI use, open access CC BY 4.0, copyright, publication fee, corrections and privacy policies of {ABBR}.", "policies.html") + header("policies.html") + body + footer(), "0.8")
@@ -768,7 +858,7 @@ def not_found():
 
 
 def extras():
-    urls = "".join(f"<url><loc>{SITE_URL}/{'' if p == 'index.html' else p}</loc><priority>{pr}</priority></url>" for p, pr in PAGES_BUILT)
+    urls = "".join(f"<url><loc>{SITE_URL}/{'' if p == 'index.html' else 'join' if p == 'join.html' else p}</loc><priority>{pr}</priority></url>" for p, pr in PAGES_BUILT)
     (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
 
@@ -776,5 +866,5 @@ def extras():
 if __name__ == "__main__":
     for d in ("article", "issue"):
         shutil.rmtree(OUT / d, ignore_errors=True)
-    home(); aims(); board(); guidelines(); policies(); submit(); current_issue(); archives(); contact(); not_found(); extras()
+    home(); aims(); board(); join(); guidelines(); policies(); submit(); current_issue(); archives(); contact(); not_found(); extras()
     print(f"Built {len(PAGES_BUILT) + 1} pages into {OUT}" + (" (preview: forms do not send)" if PREVIEW else ""))
