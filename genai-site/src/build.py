@@ -34,10 +34,12 @@ EMAIL = f'<a href="mailto:{CFG["email"]}">{CFG["email"]}</a>'
 EMAIL_TRAINING = f'<a href="mailto:{CFG["email_training"]}">{CFG["email_training"]}</a>'
 
 ADDRESS = "49-48-12/A, NGGOs Colony, near IOCL Petrol Bunk,<br>Akkayyapalem, Visakhapatnam,<br>Andhra Pradesh - 530016"
-# Training partner, listed with the owner's permission (name and address only: no logo or phone number).
-# This is the partner's own location, not an office of ours, so keep it out of the schema.org data.
+# Partners, listed with the owner's permission (name and address only: no logo or phone number).
+# These are the partners' own locations, not offices of ours, so keep them out of the schema.org data.
 PARTNER = "COSS Cloud Solutions"
 PARTNER_ADDRESS = "Flat No. 109, Eastern Home, C.B, Srinagar Colony, Kamala Nagar,<br>Dilsukhnagar, Hyderabad - 500060"
+PARTNER2 = "Caren InfoTech And Management Pvt Ltd."
+PARTNER2_ADDRESS = "Samrudhi Center, S. No. 52/1/90,<br>Nagar Road, Pune - 411014, Maharashtra"
 
 LOGO = '''<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#2433b8"/><path d="M8 26c4-1.6 8-1.2 12 1.2 4-2.4 8-2.8 12-1.2" stroke="#fff" stroke-width="2.4" fill="none"/><g fill="#3fd8e6"><circle cx="20" cy="11" r="3"/><circle cx="11" cy="17" r="2.4"/><circle cx="29" cy="17" r="2.4"/></g><path d="M20 11 11 17M20 11l9 6M11 17l9 6 9-6M20 11v12" stroke="#fff" stroke-width="1.4" opacity=".8"/></svg>'''
 WA_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.9 1 3.9.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.5z"/></svg>'
@@ -513,7 +515,10 @@ PAGES["workshops.html"] = dict(
 <div class="card region"><h3>{icon(I["globe"])}India</h3><p>Engineering colleges, universities and companies across India, on campus or online.</p></div>
 <div class="card region"><h3>{icon(I["globe"])}UAE and Dubai</h3><p>Corporate training, workshops and programmes for organisations in Dubai and across the UAE.</p><p class="note">UAE contact details: {ph("to be added")}</p></div>
 <div class="card region"><h3>{icon(I["globe"])}Other countries</h3><p>Online programmes worldwide, and on-site delivery by arrangement.</p></div>
-<div class="card region" style="grid-column:1/-1"><h3>{icon(I["users"])}Hyderabad Training Partner</h3><p><b>{PARTNER}</b><br>{PARTNER_ADDRESS}</p><p class="note">This is our partner&rsquo;s location. For enquiries, please call or message us on {PHONE}.</p></div>
+</div>
+<div class="grid two" style="margin-top:20px">
+<div class="card region"><h3>{icon(I["users"])}Hyderabad Training Partner</h3><p><b>{PARTNER}</b><br>{PARTNER_ADDRESS}</p><p class="note">This is our partner&rsquo;s location. For enquiries, please call or message us on {PHONE}.</p></div>
+<div class="card region"><h3>{icon(I["users"])}Pune Recruitment and Training Partner</h3><p><b>{PARTNER2}</b><br>{PARTNER2_ADDRESS}</p><p class="note">This is our partner&rsquo;s location. For enquiries, please call or message us on {PHONE}.</p></div>
 </div>
 </div></section>
 
@@ -790,6 +795,7 @@ PAGES["contact.html"] = dict(
 <div><h3>Email</h3><p>General enquiries: {EMAIL}<br>Training and workshops: {EMAIL_TRAINING}</p></div>
 <div><h3>India office</h3><p>{BRAND}<br>{ADDRESS}</p></div>
 <div><h3>Hyderabad Training Partner</h3><p>{PARTNER}<br>{PARTNER_ADDRESS}</p><p class="note">This is our partner&rsquo;s location. For enquiries, please call or message us on {PHONE}.</p></div>
+<div><h3>Pune Recruitment and Training Partner</h3><p>{PARTNER2}<br>{PARTNER2_ADDRESS}</p><p class="note">This is our partner&rsquo;s location. For enquiries, please call or message us on {PHONE}.</p></div>
 <div><h3>UAE / Dubai</h3><p>{ph("Address and UAE phone number to be added")}</p></div>
 </div>
 </div></section>
