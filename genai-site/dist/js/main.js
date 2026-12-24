@@ -79,6 +79,24 @@
     });
   });
 
+  // Join page: "Apply as ..." links choose the role in the form
+  const role = document.getElementById('j-role');
+  document.querySelectorAll('[data-role]').forEach(a => a.addEventListener('click', () => {
+    if (role) role.value = a.dataset.role;
+  }));
+
+  // Copy a ready-made invitation
+  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+    const out = b.closest('section')?.querySelector('.copy-msg');
+    const show = t => { if (out) { out.textContent = t; out.classList.add('show'); } };
+    try {
+      await navigator.clipboard.writeText(b.dataset.copy);
+      show('Copied. Paste it into WhatsApp, email or LinkedIn.');
+    } catch (err) {
+      show(b.dataset.copy);
+    }
+  }));
+
   const y = document.getElementById('year');
   if (y) y.textContent = String(new Date().getFullYear());
 }
