@@ -199,3 +199,15 @@ footer .msg{background:#2a2629;color:#fff}
 .policy h2{font-size:clamp(21px,2.4vw,26px);margin-top:1.5em}
 .policy ul{padding-left:22px;margin:0 0 1em}
 .policy li{margin:6px 0}
+
+/* Blog articles */
+.article{font-size:17px}
+.article ol{padding-left:24px;margin:0 0 1em}
+.article h2:first-child{margin-top:0}
+.article blockquote{margin:0 0 1em;padding:4px 0 4px 16px;border-left:4px solid var(--accent)}
+.article blockquote p{margin:0}
+.article .tbl{overflow-x:auto;margin:0 0 1.2em}
+.article table{border-collapse:collapse;width:100%;font-size:15px}
+.article th,.article td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+.article thead th,.article thead td{background:var(--panel)}
+.article ul.tick{padding-left:0}

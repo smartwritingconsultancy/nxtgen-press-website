@@ -11,6 +11,7 @@ A fast, static website (HTML, CSS and a little JavaScript). No framework and no 
 ## Editing
 
 - Page text: edit `src/build.py`, then run `python3 src/build.py`. It rewrites the HTML pages, `sitemap.xml` and `robots.txt` in `dist/`.
+- Blog articles: write the text in `src/blog/<name>.md`, add a line to `ARTICLES` in `src/build.py`, then run the script.
 - Styles: `dist/css/style.css`. Script and contact settings: `dist/js/main.js` (the `SITE` block).
 - Commit and push to the branch Netlify watches; Netlify redeploys automatically.
 
