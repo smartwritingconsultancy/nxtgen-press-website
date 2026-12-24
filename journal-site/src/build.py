@@ -49,6 +49,8 @@ PHONE = f'<a href="tel:{CFG["phone"].replace("-", "")}">{CFG["phone_display"]}</
 EISSN = cfg_or_ph("eissn", "to be assigned after the first issue")
 FREQ = cfg_or_ph("frequency")
 APC = cfg_or_ph("apc")
+FIRST_DEADLINE = cfg_or_ph("first_issue_deadline")
+FIRST_ISSUE_DATE = cfg_or_ph("first_issue_date")
 JOIN_URL = SITE_URL + "/join"  # short link for sharing; Netlify serves join.html here
 
 LOGO = '''<svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="6" fill="#0f2442"/><path d="M9 12.5c4-1.6 8-1.2 12 1v18c-4-2.2-8-2.6-12-1z" fill="#fff"/><path d="M33 12.5c-4-1.6-8-1.2-12 1v18c4-2.2 8-2.6 12-1z" fill="#dfe6f2"/><g fill="#f5b52e"><circle cx="26" cy="18" r="1.8"/><circle cx="29.5" cy="23" r="1.8"/><circle cx="25" cy="26.5" r="1.8"/></g><path d="M26 18l3.5 5-4.5 3.5M26 18l-1 8.5" stroke="#1a3d6b" stroke-width="1.1" fill="none"/><path d="M12 17h6M12 20.5h6M12 24h4.5" stroke="#1a3d6b" stroke-width="1.3"/></svg>'''
@@ -115,7 +117,7 @@ def issue_block(i, rel=""):
 
 FIRST_ISSUE_SLOT = f'''<div class="slot">
 <h3>Volume 1, Issue 1: open for submissions</h3>
-<p>The first issue is being prepared. Accepted articles will appear here with an abstract page, a free PDF and a citation. Publication date: {ph("to be announced")}.</p>
+<p>The first issue is being prepared. Accepted articles will appear here with an abstract page, a free PDF and a citation. Submission deadline: {FIRST_DEADLINE}. Publication date: {FIRST_ISSUE_DATE}.</p>
 <div class="row"><a class="btn" href="submit.html">Submit a manuscript</a><a class="btn alt" href="author-guidelines.html">Read the author guidelines</a></div>
 </div>'''
 
@@ -343,9 +345,9 @@ def home():
 </ul></div>
 <div class="card"><h3>Key dates</h3>
 <div class="tablewrap" style="margin:0"><table><tbody>
-<tr><th scope="row">Submission deadline, Vol. 1 Issue 1</th><td>{ph("to be announced")}</td></tr>
+<tr><th scope="row">Submission deadline, Vol. 1 Issue 1</th><td>{FIRST_DEADLINE}</td></tr>
 <tr><th scope="row">First decision</th><td>{ph("target to be announced")}</td></tr>
-<tr><th scope="row">Publication</th><td>{ph("to be announced")}</td></tr>
+<tr><th scope="row">Publication</th><td>{FIRST_ISSUE_DATE}</td></tr>
 </tbody></table></div>
 <p class="note" style="margin-top:12px">Submissions are reviewed as they arrive. Accepted articles are published in the next available issue.</p>
 </div>
