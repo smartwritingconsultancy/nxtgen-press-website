@@ -272,7 +272,6 @@ PAGES["index.html"] = dict(
 <section class="band"><div class="wrap">
 <div class="row" style="justify-content:space-between;align-items:end"><div><h2>From our catalogue</h2><p class="lede">Books by our authors across disciplines.</p></div><a class="btn alt" href="books.html">Browse all books</a></div>
 <div class="books" style="margin-top:20px">{{BOOKS4}}</div>
-<p class="note" style="margin-top:14px">Entries named "Sample" are placeholders. More titles will be added soon.</p>
 </div></section>
 
 <section class="brands" aria-label="Our two brands">
@@ -317,12 +316,29 @@ PAGES["about.html"] = dict(
 {CTA_BAND}''')
 
 # Real books are dicts (leave out any detail not confirmed yet); tuples are sample placeholders.
+# A book with no "amazon" link shows as "Coming soon". Once it is on sale, add "amazon" and replace
+# "formats" with "editions", as in the first book.
+SERIES = "NxtGen AI Essentials"
+ALL_FORMATS = ["Paperback", "Hardcover", "Kindle"]
 BOOKS = [
     {"title": "The Silent Mind", "subtitle": "Neuralese and the Future of AI Oversight",
-     "author": "Dr. Ramesh Rudrapati", "cat": "computing", "cover": "img/the-silent-mind-cover.webp",
+     "author": "Dr. Ramesh Rudrapati", "cat": "computing", "series": SERIES,
+     "cover": "img/the-silent-mind-cover.webp",
      "amazon": "https://www.amazon.com/dp/B0HVP3JK5S",
      "editions": [("Paperback", "ISBN", "9798150906587"), ("Hardcover", "ISBN", "9798150907829"),
                   ("Kindle", "ASIN", "B0HVKCWVXM")]},
+    {"title": "Reading the Machine Mind", "subtitle": "Interpretability and the Science of Understanding AI",
+     "author": "Dr. Ramesh Rudrapati", "cat": "computing", "series": SERIES,
+     "cover": "img/reading-the-machine-mind-cover.webp", "formats": ALL_FORMATS},
+    {"title": "The Agent Society", "subtitle": "Multi-Agent AI Systems: Collaboration, Coordination and Control",
+     "author": "Dr. Ramesh Rudrapati", "cat": "computing", "series": SERIES,
+     "cover": "img/the-agent-society-cover.webp", "formats": ALL_FORMATS},
+    {"title": "World Models", "subtitle": "How AI Learns to Predict, Plan and Act in the Physical World",
+     "author": "Dr. Ramesh Rudrapati", "cat": "computing", "series": SERIES,
+     "cover": "img/world-models-cover.webp", "formats": ALL_FORMATS},
+    {"title": "Forward Deployed Engineering", "subtitle": "Turning Frontier AI into Business Value",
+     "author": "Dr. Ramesh Rudrapati", "cat": "computing", "series": SERIES,
+     "cover": "img/forward-deployed-engineering-cover.webp", "formats": ALL_FORMATS},
     ("Sample title in Engineering", "engineering", "#1d6f78"),
     ("Sample title in Management", "management", "#7a1f3d"),
     ("Sample title in Education", "education", "#b07a00"),
@@ -341,9 +357,12 @@ def book_card(b):
     if isinstance(b, dict):
         eds = b.get("editions", [])
         ids = "".join(f"<p>{f} {kind}: {num}</p>" for f, kind, num in eds) or f'<p>ISBN: {ph("to be added")}</p>'
-        formats = ", ".join(f for f, _, _ in eds) or ph("to be added")
-        return f'''<article class="book" data-cat="{b["cat"]}"><img class="cover-img" src="{b["cover"]}" width="800" height="1280" alt="Cover of {b["title"]} by {b["author"]}">
-<h3>{b["title"]}</h3><p>{b["subtitle"]}</p><p>{CATS[b["cat"]]}</p><p>Author: {b["author"]}</p><p>Formats: {formats}</p>{ids}<p><a href="{b["amazon"]}" target="_blank" rel="noopener" aria-label="View {b["title"]} on Amazon (opens in a new tab)">View on Amazon</a></p></article>'''
+        formats = ", ".join([f for f, _, _ in eds] or b.get("formats", [])) or ph("to be added")
+        series = f'<p>{b["series"]} series</p>' if b.get("series") else ""
+        buy = (f'<p><a href="{b["amazon"]}" target="_blank" rel="noopener" aria-label="View {b["title"]} on Amazon (opens in a new tab)">View on Amazon</a></p>'
+               if b.get("amazon") else "<p><b>Coming soon</b></p>")
+        return f'''<article class="book" data-cat="{b["cat"]}"><img class="cover-img" src="{b["cover"]}" width="800" height="1280" loading="lazy" alt="Cover of {b["title"]} by {b["author"]}">
+<h3>{b["title"]}</h3><p>{b["subtitle"]}</p>{series}<p>{CATS[b["cat"]]}</p><p>Author: {b["author"]}</p><p>Formats: {formats}</p>{ids}{buy}</article>'''
     t, c, col = b
     return f'''<article class="book" data-cat="{c}"><div class="cover" style="background:{col}" aria-hidden="true"><b>{t}</b><small>NxtGen Press</small></div>
 <h3>{t}</h3><p>{CATS[c]}</p><p>Author: {ph("to be added")}</p><p>ISBN: {ph("to be added")}</p><p>Formats: Paperback, Kindle</p></article>'''
@@ -369,10 +388,10 @@ def book_schema(b):
     return item
 
 
-# Only real books go in the structured data, so search engines never see the samples.
+# Only books on sale go in the structured data, so search engines never see samples or coming titles.
 BOOK_SCHEMA = {"@context": "https://schema.org", "@type": "ItemList", "name": "NxtGen Press book catalogue",
                "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": book_schema(b)}
-                                   for i, b in enumerate(b for b in BOOKS if isinstance(b, dict))]}
+                                   for i, b in enumerate(b for b in BOOKS if isinstance(b, dict) and b.get("amazon"))]}
 
 PAGES["books.html"] = dict(
     title="Book catalogue",
