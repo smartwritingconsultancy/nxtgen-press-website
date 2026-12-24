@@ -32,6 +32,34 @@
     if (opt) topic.value = opt.value;
   }
 
+  // Invitation page: choose the role from ?role= or from a role card, and copy the share link
+  const role = document.getElementById('j-role');
+  if (role) {
+    const pick = slug => {
+      const opt = [...role.options].find(o => o.dataset.slug === slug);
+      if (opt) role.value = opt.value;
+    };
+    pick(params.get('role'));
+    document.querySelectorAll('a[data-role]').forEach(a => a.addEventListener('click', e => {
+      e.preventDefault();
+      pick(a.dataset.role);
+      document.getElementById('apply').scrollIntoView();
+      role.focus({ preventScroll: true });
+    }));
+  }
+  document.querySelectorAll('[data-copy]').forEach(b => {
+    const label = b.textContent;
+    b.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(b.dataset.copy);
+        b.textContent = 'Link copied';
+      } catch (err) {
+        b.textContent = 'Copy the link above';
+      }
+      setTimeout(() => { b.textContent = label; }, 2500);
+    });
+  });
+
   // Reject files over the size limit before upload (Netlify Forms accepts up to 8 MB per submission)
   document.querySelectorAll('input[type=file][data-max-mb]').forEach(inp => {
     inp.addEventListener('change', () => {

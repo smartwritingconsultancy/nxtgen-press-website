@@ -4,17 +4,24 @@ Website of the *NxtGen International Journal of Intelligent Systems and Emerging
 published by NxtGen Skills and Research Press. A separate static site in this repo: `dist/` is what gets
 served, `src/build.py` regenerates it. No OJS or paid hosting is needed.
 
-Pages: home, aims & scope, editorial board (with a join-as-reviewer form), author guidelines, policies
+Pages: home, aims & scope, editorial board, join (invitation to editors, board members and reviewers, with a form), author guidelines, policies
 (peer review, ethics, AI use, open access CC BY 4.0, copyright, APC, corrections, archiving, privacy),
 submit (form with file upload, or email), current issue, archives, contact, 404.
 
 ## Editing
 
-- Journal details in `src/site.json`: domain, editorial email, phone/WhatsApp, `eissn`, `frequency`, `apc`.
+- Journal details in `src/site.json`: domain, editorial email, phone/WhatsApp, `eissn`, `frequency`,
+  and the fees (`apc` is the short text; `apc_india` and `apc_abroad` fill the fee table).
   An empty value shows a dashed "to be announced" placeholder.
 - Page text in `src/build.py`. Then run `python3 src/build.py`.
 - Placeholders (board members, dates, template link, postal address, archiving service) show with a dashed
   underline. Replace them with real details only; never list a board member without their written consent.
+
+## Invitation link
+
+Share `https://nxtgenjournals.com/join`. Add `?role=` to preselect a role: `editor-in-chief`, `managing-editor`,
+`associate-editor`, `advisory-board` or `reviewer`. When a member has agreed in writing, replace "Position open"
+in `board()` with their real details. Link preview images are `dist/img/share-*.png`.
 
 ## Publishing an issue
 
@@ -49,7 +56,7 @@ submit (form with file upload, or email), current issue, archives, contact, 404.
 
 ## Forms
 
-Netlify Forms: `submission` (with two file uploads, 8 MB limit per submission), `reviewer`, `enquiry` and
+Netlify Forms: `submission` (with two file uploads, 8 MB limit per submission), `editorial-application`, `enquiry` and
 `alerts`. Turn on form detection in Netlify, and add email notifications under Forms > Notifications.
 Uploaded files are kept in the Netlify dashboard. Set `PREVIEW=1` when building a copy whose forms must not send.
 
@@ -57,6 +64,6 @@ Uploaded files are kept in the Netlify dashboard. Set `PREVIEW=1` when building 
 
 1. Add new site > Import from Git > this repo, branch `main`.
 2. Base directory: `journal-site` (publish `dist`, no build command; `journal-site/netlify.toml` sets this).
-3. Add the domain `www.nxtgenjournals.com` as primary, and `nxtgenjournals.com` (Netlify redirects it to www).
+3. Add the domain `nxtgenjournals.com` as primary, and `www.nxtgenjournals.com` (Netlify redirects it to the bare domain).
 4. `editor@nxtgenjournals.com` and `info@nxtgenjournals.com` forward to the team mailbox through Cloudflare Email
    Routing. Change them in Cloudflare, not at the domain registrar.
