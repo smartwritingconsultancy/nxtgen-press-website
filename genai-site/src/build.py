@@ -645,13 +645,13 @@ PAGES["privacy.html"] = dict(
 
 
 # ---------------------------------------------------------------- terms, refunds, delivery
-# Drafts for the owner to review. Anything undecided (amounts, days, address, officer) stays in ph().
+# Standard terms, to be corrected by the owner if needed. Facts only they know (address, GST, officer, city) stay in ph().
 def policy_page(title, crumb, desc, lede, sections):
     body = "".join(f"<h2>{h}</h2>\n{b}\n" for h, b in sections)
     return dict(title=title, desc=desc, body=page_title("Policies", title, lede, crumb) + f"""
 <section class="band"><div class="wrap policy">
-<p class="note">Draft for review. Items with a dashed underline are still to be decided.</p>
-{body}<p>Last updated: {ph("date to be added")}</p>
+<p class="note">Business details with a dashed underline will be added soon.</p>
+{body}<p>Last updated: 24 December 2026</p>
 </div></section>
 """)
 
@@ -665,9 +665,9 @@ PAGES["terms.html"] = policy_page(
     "The terms for using this website, our training and our consultancy support.", [
     ("Who we are", f"<p>This website is run by {BRAND}, a unit of {PARENT}. In these terms, &ldquo;we&rdquo; and &ldquo;us&rdquo; mean {PARENT}, and &ldquo;you&rdquo; means the person or organisation using this website or our services.</p>"),
     ("Our services", "<p>We offer training programmes, workshops, faculty development programmes, trainer support and AI consultancy. The topics, dates, format and deliverables are written in the quotation or agreement we send you. If that agreement says something different from this page, the agreement applies.</p>"),
-    ("Fees and payment", f"<p>We confirm the full fee in writing before you pay. Taxes: {ph('GST details to be added')}. Payment stages: {ph('advance and balance to be decided')}. Travel and stay for on-site sessions: {ph('rule to be decided')}.</p><p>A booking is confirmed when we receive the payment or purchase order agreed with you.</p>"),
+    ("Fees and payment", f"<p>We confirm the full fee in writing before you pay. Taxes: {ph('GST details to be added')}. </p><ul><li><b>Individual learners:</b> full fee before the programme starts.</li><li><b>Colleges and companies:</b> 50% in advance and the balance within 15 days after the session.</li><li><b>Consultancy projects:</b> payment stages are set out in the project agreement.</li><li><b>Travel and stay for on-site sessions:</b> paid by the host, as agreed in the quotation.</li></ul><p>A booking is confirmed when we receive the payment or purchase order agreed with you.</p>"),
     ("Attending a programme", "<ul><li>Please give correct names and email addresses, because we use them for joining links and certificates.</li><li>Joining links are for the registered person only.</li><li>Please treat trainers and other participants with respect.</li><li>Please ask before recording a session.</li></ul>"),
-    ("Certificates", f"<p>Certificates are for participants who complete the programme. Minimum attendance: {ph('to be decided')}. A certificate does not promise a job, a grade or academic credit.</p>"),
+    ("Certificates", f"<p>Certificates are for participants who complete the programme. You need to attend at least 80% of the sessions. A certificate does not promise a job, a grade or academic credit.</p>"),
     ("Course materials", "<p>Slides, notes and code samples are for your own learning. Please do not sell them or publish them without our permission.</p>"),
     ("Consultancy work", "<p>Ownership of the work, confidentiality and support after delivery are set out in the agreement for each project.</p>"),
     ("AI tools", "<p>AI tools can make mistakes, and their features and prices change. Please check AI results before you rely on them. Tools made by other companies have their own terms and may need a separate account or payment.</p>"),
@@ -681,14 +681,14 @@ PAGES["refunds.html"] = policy_page(
     "How to cancel or move a GenAI Smart Solutions programme, workshop or project, and how refunds work.",
     "How to cancel or change a booking, and when money is returned.", [
     ("How to cancel", f"<p>Email {EMAIL_TRAINING} with your name, the programme and your invoice number. We will reply in writing to confirm the cancellation and any refund.</p>"),
-    ("Individual programmes and courses", f"""<ul><li><b>Cancelled well before the start date:</b> {ph("number of days and refund amount to be decided")}</li>
-<li><b>Cancelled close to the start date:</b> {ph("refund amount to be decided")}</li>
-<li><b>After the programme starts, or if you do not attend:</b> {ph("refund rule to be decided")}</li>
-<li><b>Moving to a later batch or sending someone else:</b> {ph("rule to be decided")}</li></ul>"""),
-    ("Workshops for colleges and companies", f"<p>Cancelling or changing the date: {ph('notice period and charges to be decided')}. Travel already booked for the trainer: {ph('rule to be decided')}.</p>"),
-    ("Consultancy projects", f"<p>If you stop a project early: {ph('rule to be decided')}. Work that has not been started is not charged.</p>"),
+    ("Individual programmes and courses", f"""<ul><li><b>Cancelled 7 or more days before the start date:</b> full refund.</li>
+<li><b>Cancelled less than 7 days before the start date:</b> 50% refund.</li>
+<li><b>After the programme starts, or if you do not attend:</b> no refund.</li>
+<li><b>Moving to a later batch or sending someone else:</b> free once, if you tell us at least 2 days before the start date.</li></ul>"""),
+    ("Workshops for colleges and companies", f"<ul><li><b>Changing the date:</b> free once, if you tell us at least 7 days before the session.</li><li><b>Cancelled 7 or more days before the session:</b> full refund of the advance.</li><li><b>Cancelled less than 7 days before the session:</b> we refund half of the advance.</li><li><b>Travel already booked for the trainer:</b> the host pays any part we cannot get back.</li></ul>"),
+    ("Consultancy projects", f"<p>If you stop a project early, you pay for the work done up to that date and we refund any advance beyond it. Work that has not been started is not charged.</p>"),
     ("If we cancel", "<p>If we cancel a programme, you can choose a new date or a full refund of the fee you paid us.</p>"),
-    ("How refunds are paid", f"<p>Approved refunds go back to the original payment method. Time taken after approval: {ph('number of working days to be decided')}. Your bank may need extra time to show the amount.</p>"),
+    ("How refunds are paid", f"<p>Approved refunds go back to the original payment method. Time taken after approval: 7 to 10 working days. Your bank may need extra time to show the amount.</p>"),
     POLICY_COMPLAINTS,
 ])
 
@@ -697,9 +697,9 @@ PAGES["delivery.html"] = policy_page(
     "How GenAI Smart Solutions delivers training, workshops, certificates and consultancy work. No physical goods are shipped.",
     "How you receive your training, materials and project work.", [
     ("No physical shipping", "<p>We provide services, not physical goods, so nothing is shipped and there are no shipping charges.</p>"),
-    ("Online programmes", f"<p>We send the joining link and instructions to your registered email. When you will get them: {ph('time to be decided')}.</p>"),
+    ("Online programmes", f"<p>We send the joining link and instructions to your registered email. You will get them at least one day before the start.</p>"),
     ("On-site workshops", "<p>We deliver these at your college or office on the dates agreed in writing. The room, projector and internet needed are listed in our quotation.</p>"),
-    ("Materials and certificates", f"<p>Course materials and certificates are sent by email or a download link. Certificates are sent within {ph('number of days to be decided')} of completing the programme.</p>"),
+    ("Materials and certificates", f"<p>Course materials and certificates are sent by email or a download link. Certificates are sent within 7 working days of completing the programme.</p>"),
     ("Consultancy work", "<p>Reports, code and other work are delivered online, on the dates in your project agreement.</p>"),
     ("If something does not arrive", f"<p>Please check your spam folder, then email {EMAIL_TRAINING} or call {PHONE}. We will send it again.</p>"),
     POLICY_COMPLAINTS,

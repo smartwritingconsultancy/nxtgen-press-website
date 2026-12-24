@@ -21,7 +21,7 @@ A fast, static website (HTML, CSS and a little JavaScript). No framework and no 
 
 ## Before or soon after launch
 
-- Fill in the blanks on `terms.html`, `refunds.html` and `delivery.html` (here and in `genai-site/`), then remove the "Draft for review" note in `policy_page()` in each `src/build.py`.
+- Fill in the business details (address, GST, court city, grievance officer) on `terms.html`, `refunds.html` and `delivery.html` (here and in `genai-site/`), then remove the "will be added soon" note in `policy_page()` in each `src/build.py`.
 - Replace the dashed-underlined placeholders: prices, ISBNs, office address, team, testimonials, book catalogue.
 
 ## Forms

@@ -649,14 +649,14 @@ PAGES["privacy.html"] = dict(
 
 
 # ---------------------------------------------------------------- terms, refunds, delivery
-# Drafts for the owner to review. Anything undecided (amounts, days, address, officer) stays in ph().
+# Standard terms, to be corrected by the owner if needed. Facts only they know (address, GST, officer, city) stay in ph().
 def policy_page(title, desc, lede, sections):
     body = "".join(f"<h2>{h}</h2>\n{b}\n" for h, b in sections)
     return dict(title=title, desc=desc, body=page_title(title, lede) + f"""
 <section class="band"><div class="wrap policy">
-<p class="note">Draft for review. Items with a dashed underline are still to be decided.</p>
+<p class="note">Business details with a dashed underline will be added soon.</p>
 {body}
-<p>Last updated: {ph("date to be added")}</p>
+<p>Last updated: 24 December 2026</p>
 </div></section>""")
 
 
@@ -669,9 +669,9 @@ PAGES["terms.html"] = policy_page(
     "The terms for using this website and our publishing services.", [
     ("Who we are", f"<p>This website is run by {PRESS}, a unit of {PARENT}. In these terms, &ldquo;we&rdquo; and &ldquo;us&rdquo; mean {PARENT}, and &ldquo;you&rdquo; means the person or institution using this website or our services.</p>"),
     ("Our services", '<p>We offer book publishing packages and separate services such as editing, formatting, cover design, ISBN support and Amazon KDP set-up. What is included in your order is written in the quotation or publishing agreement we send you. If that agreement says something different from this page, the agreement applies.</p>'),
-    ("Prices and payment", f"<p>We confirm the full price in writing before you pay. Prices are in Indian rupees. Taxes: {ph('GST details to be added')}. Payment stages: {ph('advance and balance to be decided')}.</p><p>Work starts after we receive your written approval and the first payment.</p>"),
+    ("Prices and payment", f"<p>We confirm the full price in writing before you pay. Prices are in Indian rupees. Taxes: {ph('GST details to be added')}. You pay 50% in advance and the remaining 50% before we send the final files or publish the book, unless your quotation says otherwise.</p><p>Work starts after we receive your written approval and the first payment.</p>"),
     ("Your manuscript", "<ul><li>You keep the copyright to your work.</li><li>You confirm that the work is your own, or that you have permission for any material by others.</li><li>You are responsible for the accuracy of the content.</li><li>We may decline work that is plagiarised, unlawful or harmful.</li></ul>"),
-    ("Proofs and changes", f"<p>We share proofs for your approval before publishing. Rounds of changes included: {ph('number to be decided')}. Changes after final approval, or beyond the agreed scope, may cost extra. We tell you the cost before starting them.</p>"),
+    ("Proofs and changes", f"<p>We share proofs for your approval before publishing. Two rounds of changes are included. Changes after final approval, or beyond the agreed scope, may cost extra. We tell you the cost before starting them.</p>"),
     ("Amazon and other stores", "<p>Books are sold through stores such as Amazon, which have their own rules, prices and review times. We cannot control or promise their approval, delivery times, sales or rankings.</p>"),
     ("Royalties", "<p>Royalties and how they are paid are set out in your publishing agreement.</p>"),
     ("Cancellations and refunds", '<p>Please read our <a href="refunds.html">cancellation and refund policy</a>.</p>'),
@@ -686,14 +686,14 @@ PAGES["refunds.html"] = policy_page(
     "How to cancel an order, and when money is returned.", [
     ("How to cancel", f"<p>Email {EMAIL} with your name, book title and invoice number. We will reply in writing to confirm the cancellation and any refund.</p>"),
     ("Publishing packages and services", f"""<p>The refund depends on how much work has been done.</p>
-<ul><li><b>Before work starts:</b> {ph("refund amount to be decided")}</li>
-<li><b>After editing or design has started:</b> {ph("refund amount to be decided")}</li>
-<li><b>After you approve the final files, or the book is published:</b> {ph("refund rule to be decided")}</li></ul>
-<p>Amounts already paid to others for your book, such as printing: {ph("rule to be decided")}.</p>"""),
+<ul><li><b>Before work starts:</b> full refund.</li>
+<li><b>After editing or design has started:</b> we refund the part of the work not yet done. We tell you in writing how we worked out the amount.</li>
+<li><b>After you approve the final files, or the book is published:</b> no refund, but we correct our own mistakes free of charge.</li></ul>
+<p>Money already spent with others for your book with your approval, such as printing, cannot be refunded. We show you the bill if you ask.</p>"""),
     ("If we cannot do the work", "<p>If we cancel your order or cannot provide the service, we refund the payment for work that has not been delivered.</p>"),
-    ("Books bought from us", f"<p>If a book reaches you damaged, misprinted or is the wrong title, email us a photo within {ph('number of days to be decided')} of delivery. We will replace it or refund you. Returns for other reasons: {ph('rule to be decided')}.</p>"),
+    ("Books bought from us", f"<p>If a book reaches you damaged, misprinted, or different from what you ordered, email us a photo within 7 days of delivery. We will replace it free or refund you in full. If a book arrives later than the date we gave you, you can return it for a refund, unless the delay was caused by events outside anyone&rsquo;s control. We do not take returns only because you changed your mind.</p>"),
     ("Books bought on Amazon or other stores", "<p>The store handles these orders, so please ask for a return or refund there. The store&rsquo;s own policy applies.</p>"),
-    ("How refunds are paid", f"<p>Approved refunds go back to the original payment method. Time taken after approval: {ph('number of working days to be decided')}. Your bank may need extra time to show the amount.</p>"),
+    ("How refunds are paid", f"<p>Approved refunds go back to the original payment method. Time taken after approval: 7 to 10 working days. Your bank may need extra time to show the amount.</p>"),
     POLICY_COMPLAINTS,
 ])
 
@@ -703,7 +703,7 @@ PAGES["delivery.html"] = policy_page(
     "How you receive your files, services and printed books.", [
     ("Publishing services", "<p>Edited files, proofs and final files are sent by email or a download link. Nothing is shipped for these services. The schedule for your book is written in your quotation or publishing agreement.</p>"),
     ("Delays", "<p>The schedule depends on receiving your manuscript, corrections and approvals on time. If we expect a delay on our side, we will tell you and share a new date.</p>"),
-    ("Author copies and direct orders", f"<ul><li><b>Areas we ship to:</b> {ph('to be decided')}</li><li><b>Time to dispatch:</b> {ph('to be decided')}</li><li><b>Delivery time:</b> {ph('to be decided')}</li><li><b>Shipping charges:</b> {ph('to be decided')}</li></ul><p>We confirm the shipping charge before you pay.</p>"),
+    ("Author copies and direct orders", f"<ul><li><b>Areas we ship to:</b> all of India. For other countries, please ask us first.</li><li><b>Time to dispatch:</b> 3 to 5 working days after payment if the book is in stock. If copies must be printed, we tell you the date before you pay.</li><li><b>Delivery time:</b> usually 5 to 10 working days after dispatch.</li><li><b>Shipping charges:</b> depend on weight and place. We confirm them before you pay.</li></ul>"),
     ("Books bought on Amazon or other stores", "<p>The store prints, ships or delivers these books, including Kindle eBooks. Please check your order there for delivery dates.</p>"),
     ("Damaged or missing parcels", f'<p>Email {EMAIL} with your order details and, for damage, a photo. See our <a href="refunds.html">cancellation and refund policy</a>.</p>'),
     POLICY_COMPLAINTS,
