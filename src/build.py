@@ -3,7 +3,7 @@
 Every page shares one header, footer and head; edit content in PAGES below.
 Placeholders (prices, ISBNs, phone, email, testimonials) are marked with ph() and must be
 replaced with real details before launch."""
-import json, pathlib, html
+import json, pathlib, html, re
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "dist"
 SITE_URL = "https://nxtgenpress.com"  # primary domain in Netlify; www redirects here (see dist/_redirects)
@@ -442,7 +442,7 @@ FAQ = [
     ("How long does publishing take?", "Timelines depend on the length of the book and the package. We share a schedule after reviewing your manuscript."),
     ("Do you publish edited volumes and conference proceedings?", "Yes. We publish edited books, conference proceedings and institutional publications."),
     ("Which file formats can I send?", "Word (.docx) is best. We also accept PDF for first review."),
-    ("Will my book be on Amazon?", "Yes. Our packages include listing on Amazon through Kindle Direct Publishing in the formats you choose."),
+    ("Will my book be on Amazon?", "Yes. Our packages include listing on Amazon through Kindle Direct Publishing (KDP) in the formats you choose. KDP sells its paperbacks and hardcovers on sites such as Amazon.com and Amazon.co.uk, but not on Amazon.in. If you need printed copies for readers in India, tell us and we will discuss it with you."),
     ("Do you check for plagiarism?", "Yes. We check every manuscript for originality before publishing, and the Complete package includes a report."),
 ]
 FAQ_SCHEMA = {"@context": "https://schema.org", "@type": "FAQPage",
@@ -463,7 +463,7 @@ PAGES["publish.html"] = dict(
 <li><b>Editing</b>Our editors improve language, structure and references. You approve every change.</li>
 <li><b>Design</b>Interior layout and cover design, shared for your feedback.</li>
 <li><b>ISBN and final files</b>ISBN, copyright page, and print and eBook files are prepared.</li>
-<li><b>Publication</b>Your book is listed on Amazon in paperback, hardcover or Kindle.</li>
+<li><b>Publication</b>Your book is listed on Amazon in paperback, hardcover or Kindle. KDP print editions sell on sites such as Amazon.com, not on Amazon.in.</li>
 </ol>
 </div></section>
 
@@ -622,11 +622,88 @@ PAGES["genai.html"] = dict(
 <div class="row"><a class="btn" href="contact.html?topic=workshop">Plan a workshop</a><a class="btn alt" href="contact.html#whatsapp" data-wa="Hello GenAI Smart Solutions, I would like to plan an AI workshop.">WhatsApp us</a></div>
 </div></section>''')
 
+# Published articles. The text of each one is in src/blog/<slug>.md and the page is blog-<slug>.html.
+# To add one: write the .md file, add a line here (newest first), then run this script.
+ARTICLES = [
+    dict(slug="isbn-india", date="2026-12-24", kind="Publishing basics",
+         title="How to get an ISBN in India, step by step", seo="How to get an ISBN in India: free, step by step",
+         desc="Learn how to get a free ISBN in India, who should apply, which documents you need, how long it takes and which details cannot be changed later."),
+    dict(slug="publish-on-amazon-kdp-india", date="2026-12-24", kind="Amazon KDP",
+         title="How to publish your first book on Amazon KDP from India", seo="How to publish on Amazon KDP from India",
+         desc="Publish your first paperback or Kindle eBook on Amazon KDP from India. Steps, ISBN, royalties, tax, and what changes when the Kindle store moves in 2027."),
+    dict(slug="phd-thesis-to-book", date="2026-12-24", kind="Publishing tips",
+         title="How to turn your PhD thesis into a book", seo="How to turn your PhD thesis into a book",
+         desc="Turn your PhD thesis into a readable book. Check copyright and Shodhganga rules, decide what to cut, rebuild the chapters and prepare it for a publisher."),
+]
+
+
+def md_inline(t):
+    t = html.escape(t, quote=False)
+    t = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', t)
+    t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
+    return re.sub(r"\*(.+?)\*", r"<i>\1</i>", t)
+
+
+def md_table(lines):
+    rows = [[md_inline(c.strip()) for c in l.strip().strip("|").split("|")] for l in lines]
+    th = "".join(f'<th scope="col">{c}</th>' if c else "<td></td>" for c in rows[0])
+    body = "".join(f'<tr><th scope="row">{row[0]}</th>' + "".join(f"<td>{c}</td>" for c in row[1:]) + "</tr>" for row in rows[2:])
+    return f'<div class="tbl"><table><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div>'
+
+
+def md(text):
+    """Simple Markdown for articles: ## headings, paragraphs, lists, check lists, tables, quotes, bold, italic, links."""
+    out = []
+    for block in re.split(r"\n\s*\n", text.strip()):
+        lines = block.split("\n")
+        first = lines[0]
+        if first.startswith("## "):
+            out.append(f"<h2>{md_inline(first[3:])}</h2>")
+        elif first.startswith("|"):
+            out.append(md_table(lines))
+        elif first.startswith("- [ ] "):
+            out.append('<ul class="tick">' + "".join(f"<li>{md_inline(l[6:])}</li>" for l in lines) + "</ul>")
+        elif first.startswith("- "):
+            out.append("<ul>" + "".join(f"<li>{md_inline(l[2:])}</li>" for l in lines) + "</ul>")
+        elif re.match(r"\d+\. ", first):
+            out.append("<ol>" + "".join(f"<li>{md_inline(re.sub(r'^[0-9]+[.] ', '', l))}</li>" for l in lines) + "</ol>")
+        elif first.startswith("> "):
+            out.append(f"<blockquote><p>{md_inline(' '.join(l[2:] for l in lines))}</p></blockquote>")
+        else:
+            out.append(f"<p>{md_inline(' '.join(lines))}</p>")
+    return "\n".join(out)
+
+
+def nice_date(iso):
+    y, m, d = iso.split("-")
+    return f"{int(d)} {'January February March April May June July August September October November December'.split()[int(m) - 1]} {y}"
+
+
+for a in ARTICLES:
+    path = f"blog-{a['slug']}.html"
+    text = (pathlib.Path(__file__).resolve().parent / "blog" / f"{a['slug']}.md").read_text(encoding="utf-8")
+    more = "".join(f'<li><a href="blog-{o["slug"]}.html">{o["title"]}</a></li>' for o in ARTICLES if o is not a)
+    PAGES[path] = dict(
+        title=a["seo"], desc=a["desc"],
+        schema={"@context": "https://schema.org", "@type": "BlogPosting", "headline": a["title"], "description": a["desc"],
+                "datePublished": a["date"], "dateModified": a["date"], "inLanguage": "en-IN",
+                "mainEntityOfPage": f"{SITE_URL}/{path}",
+                "author": {"@id": SITE_URL + "/#press"}, "publisher": {"@id": SITE_URL + "/#press"}},
+        body=f"""<section class="band ptitle"><div class="wrap">
+<p class="crumbs"><a href="index.html">Home</a> / <a href="blog.html">Blog and news</a></p>
+<h1>{a["title"]}</h1>
+<p class="lede">By {PRESS}. Published <time datetime="{a["date"]}">{nice_date(a["date"])}</time>.</p>
+</div></section>
+<section class="band"><div class="wrap"><article class="policy article">
+{md(text)}
+</article>
+<nav class="policy" aria-label="More articles"><h2>More articles</h2><ul>{more}</ul></nav>
+</div></section>""")
+
+# Planned articles, shown on the Blog page as "Coming soon".
 POSTS = [
-    ("How to turn your PhD thesis into a book", "Publishing tips", "The key changes that make a thesis readable as a book, from structure to tone."),
     ("Paperback, hardcover or Kindle: which format should you choose?", "Formats", "What each format offers authors and readers, and when to publish more than one."),
     ("Using generative AI responsibly in research", "GenAI", "Practical rules for using AI tools while keeping your work original and honest."),
-    ("What an ISBN is and why your book needs one", "Publishing basics", "A short guide to ISBNs, formats and the copyright page."),
     ("Call for chapters: edited volumes", "News", "Details of upcoming edited volumes will be announced here."),
     ("Upcoming faculty development programme on AI", "Events", "Dates and registration details will be announced here."),
 ]
@@ -636,7 +713,13 @@ PAGES["blog.html"] = dict(
     desc="Publishing tips, research advice, GenAI updates, calls for chapters and event news from NxtGen Skills and Research Press.",
     body=page_title("Blog and news", "Guides for authors and researchers, plus news on books, calls for chapters and workshops.") + f'''
 <section class="band"><div class="wrap">
-<p class="note">Planned articles. Each will link to its full post once written.</p>
+<h2>Latest articles</h2>
+<div class="grid">
+{"".join(f'<article class="card post"><p class="k">{a["kind"]}, {nice_date(a["date"])}</p><h3><a href="blog-{a["slug"]}.html">{a["title"]}</a></h3><p>{a["desc"]}</p></article>' for a in ARTICLES)}
+</div>
+</div></section>
+<section class="band tint"><div class="wrap">
+<h2>Coming soon</h2>
 <div class="grid">
 {"".join(f'<article class="card post"><p class="k">{c}</p><h3>{t}</h3><p>{d}</p><p class="k">Coming soon</p></article>' for t, c, d in POSTS)}
 </div>
