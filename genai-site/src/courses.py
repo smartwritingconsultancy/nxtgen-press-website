@@ -18,6 +18,14 @@ CAREER_SUPPORT = [
     ("Interview support", "Practise common questions and explain your project with confidence."),
 ]
 
+# Fees and class details, given by the owner on 24 December 2026. The same for all six courses.
+COURSE_FEE_INR = 30000
+COURSE_FEE_USD = 500
+COURSE_FEE_INDIA = "₹30,000"
+COURSE_FEE_ABROAD = "$500"
+BATCH_SIZE = 10
+CLASS_TIMES = "7 to 8 pm, 8 to 9 pm or 9 to 10 pm, Indian time (IST)"
+
 # Keys match the ids in PROGRAMMES in build.py. modules = the 30-hour live online course,
 # ten modules of three 1-hour sessions each: (title, sessions, practice). one, two and long = group workshop versions.
 COURSES = {

@@ -9,7 +9,8 @@ import json
 import os
 import pathlib
 
-from courses import CAREER_HOURS, CAREER_SUPPORT, COURSE_HOURS, COURSE_WEEKS, COURSES, LISTINGS_CHECKED, SESSIONS_PER_MODULE
+from courses import (BATCH_SIZE, CLASS_TIMES, COURSE_FEE_ABROAD, COURSE_FEE_INDIA, COURSE_FEE_INR, COURSE_FEE_USD,
+                     CAREER_HOURS, CAREER_SUPPORT, COURSE_HOURS, COURSE_WEEKS, COURSES, LISTINGS_CHECKED, SESSIONS_PER_MODULE)
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent / "dist"
@@ -447,7 +448,7 @@ PAGES["programmes.html"] = dict(
 <section class="band tint"><div class="wrap">
 <h2>Ways to take a programme</h2>
 <div class="grid">{"".join(f'<div class="card"><h3>{t}</h3><p>{d}</p></div>' for t, d in formats)}</div>
-<p class="note" style="margin-top:16px">Online courses: class timings, start dates and fee per student are {ph("to be announced")}. For groups at colleges and companies, <a href="workshops.html#fees">see workshop fees</a>.</p>
+<p class="note" style="margin-top:16px"><b>Online courses, fee per student:</b> {COURSE_FEE_INDIA} in India and {COURSE_FEE_ABROAD} outside India. Batches of {BATCH_SIZE} students, in the evening: {CLASS_TIMES}. Start date: {ph("to be announced")}. For groups at colleges and companies, <a href="workshops.html#fees">see workshop fees</a>.</p>
 </div></section>
 ''' + cta("Not sure where to start?", "Tell us about your group and goals, and we will suggest a programme.", "Hello GenAI Smart Solutions, please suggest an AI programme for our group."),
 )
@@ -487,6 +488,16 @@ def job_list(jobs):
     return '<dl class="jobs">' + "".join(f"<dt>{t}</dt><dd>{d}</dd>" for t, d in jobs) + "</dl>"
 
 
+FEE_COVERS = f"{COURSE_HOURS} hours of live classes, {CAREER_HOURS} hours of career support, session recordings and a completion certificate"
+CERTIFICATE_RULE = "You receive a completion certificate when you finish the course and attend at least 80% of the sessions."
+COURSE_FACTS = [
+    ("Batch size", f"{BATCH_SIZE} students"),
+    ("Class time", f"Evenings: {CLASS_TIMES}. You join one of the three."),
+    ("Length", f"{COURSE_HOURS} sessions of 1 hour in {COURSE_WEEKS} weeks"),
+    ("Recordings", "Every session is recorded for the students of the batch"),
+]
+
+
 def course_page(p):
     c = COURSES[p["id"]]
     nxt = next(q for q in PROGRAMMES if q["id"] == c["next"])
@@ -494,12 +505,15 @@ def course_page(p):
     wa = f'Hello GenAI Smart Solutions, I would like to know more about the {p["title"]} course.'
     modules = "".join(f'''<li><p class="modno">Module {n}<span>{SESSIONS_PER_MODULE} sessions</span></p><div><h3>{t}</h3>{ticks(topics)}<p class="practice"><b>Practice:</b> {practice}</p></div></li>'''
                    for n, (t, topics, practice) in enumerate(c["modules"], 1))
+    facts = "".join(f"<div><dt>{t}</dt><dd>{d}</dd></div>" for t, d in COURSE_FACTS)
     career = "".join(f"<div><h4>{t}</h4><p>{d}</p></div>" for t, d in CAREER_SUPPORT)
     schema = [
         {"@type": "Course", "name": p["title"], "description": p["blurb"], "url": f'{SITE_URL}/{c["page"]}',
          "provider": {"@id": SITE_URL + "/#org"}, "educationalLevel": p["level"], "inLanguage": "en",
          "coursePrerequisites": c["know"], "teaches": [t for _, topics, _ in c["modules"] for t in topics],
-         "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "Online", "courseWorkload": f"PT{COURSE_HOURS}H"}},
+         "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "Online", "courseWorkload": f"PT{COURSE_HOURS}H"},
+         "offers": [{"@type": "Offer", "category": "Paid", "price": a, "priceCurrency": b}
+                    for a, b in [(COURSE_FEE_INR, "INR"), (COURSE_FEE_USD, "USD")]]},
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE_URL + "/"},
             {"@type": "ListItem", "position": 2, "name": "Programmes", "item": SITE_URL + "/programmes.html"},
@@ -511,7 +525,7 @@ def course_page(p):
 <h1>{p["title"]}</h1>
 <p class="lede">{p["blurb"]}</p>
 <ul class="chips"><li>{p["level"]}</li><li>{len(c["modules"])} modules</li><li>{COURSE_HOURS} hours in {COURSE_WEEKS} weeks</li><li>Live online</li><li>{CAREER_HOURS} extra hours of career support</li></ul>
-<div class="row"><a class="btn" href="{enquire}">Enquire about this course</a><a class="btn alt" href="#jobs">See the jobs</a></div>
+<div class="row"><a class="btn" href="{enquire}">Enquire about this course</a><a class="btn alt" href="#fees">See the fee</a><a class="btn alt" href="#jobs">See the jobs</a></div>
 </div></section>
 
 <section class="band"><div class="wrap grid two">
@@ -519,12 +533,19 @@ def course_page(p):
 <div class="card"><h2 class="h3">What you should already know</h2>{ticks(c["know"])}</div>
 </div></section>
 
+<section class="band" id="fees" style="padding-top:0"><div class="wrap">
+<h2>Fee and class details</h2>
+<div class="grid two">
+<div class="card"><h3>Fee per student</h3><div class="feepair"><p><b>{COURSE_FEE_INDIA}</b>Students in India</p><p><b>{COURSE_FEE_ABROAD}</b>Students outside India</p></div><p>The fee covers {FEE_COVERS}.</p><p class="note" style="margin:0">Please read the <a href="terms.html">payment terms</a> and the <a href="refunds.html">refund policy</a> before you pay.</p></div>
+<div class="card"><h3>Online classes</h3><dl class="facts">{facts}<div><dt>Class days and start date</dt><dd>{ph("to be announced")}</dd></div></dl></div>
+</div>
+</div></section>
+
 <section class="band tint" id="content"><div class="wrap">
 <p class="eyebrow">Course content</p>
 <h2>What you learn in {COURSE_HOURS} hours</h2>
 <p class="lede">{len(c["modules"])} modules in {COURSE_WEEKS} weeks. Each module has {SESSIONS_PER_MODULE} live online sessions of 1 hour, and a practice task.</p>
 <ol class="modules">{modules}</ol>
-<p class="note" style="margin-top:16px">Class timings, start dates, batch size and recordings: {ph("to be announced")}.</p>
 <div class="card career"><h3>Career support: {CAREER_HOURS} extra hours</h3><p>In addition to the {COURSE_HOURS} hours of classes, we help you get ready to apply for work.</p><div class="grid three">{career}</div><p class="note" style="margin:0">This is help with your preparation. It is not a placement service or a promise of a job.</p></div>
 <h3 style="margin-top:36px">For colleges and companies: workshop versions</h3>
 <p>We can also teach this subject to your group, online or at your place.</p>
@@ -553,8 +574,8 @@ def course_page(p):
 </div></section>
 
 <section class="band"><div class="wrap grid three">
-<div class="card"><h2 class="h3">Fees</h2><p>Online course, fee per student: {ph("to be announced")}. Colleges and companies pay one fee for the whole group.</p><a class="more" href="workshops.html#fees">See group workshop fees</a></div>
-<div class="card"><h2 class="h3">Certificate</h2><p>You receive a certificate when you complete the programme and attend at least 80% of the sessions.</p><a class="more" href="terms.html">Read the terms</a></div>
+<div class="card"><h2 class="h3">For groups</h2><p>Colleges and companies pay one fee for the whole group, not per student.</p><a class="more" href="workshops.html#fees">See group workshop fees</a></div>
+<div class="card"><h2 class="h3">Certificate</h2><p>{CERTIFICATE_RULE}</p><a class="more" href="terms.html">Read the terms</a></div>
 <div class="card"><h2 class="h3">A good next course</h2><p>{nxt["title"]}: {nxt["blurb"][0].lower() + nxt["blurb"][1:]}</p><a class="more" href="{COURSES[nxt["id"]]["page"]}">See {nxt["title"]}</a></div>
 </div></section>
 <section class="band deep"><div class="wrap row" style="justify-content:space-between">
@@ -954,7 +975,7 @@ PAGES["terms.html"] = policy_page(
     "The terms for using this website, our training and our consultancy support.", [
     ("Who we are", f"<p>This website is run by {BRAND}, a unit of {PARENT}. In these terms, &ldquo;we&rdquo; and &ldquo;us&rdquo; mean {PARENT}, and &ldquo;you&rdquo; means the person or organisation using this website or our services.</p>"),
     ("Our services", "<p>We offer training programmes, workshops, faculty development programmes, trainer support and AI consultancy. The topics, dates, format and deliverables are written in the quotation or agreement we send you. If that agreement says something different from this page, the agreement applies.</p>"),
-    ("Fees and payment", f"<p>Fees on this website are ranges and can be discussed; the fee in your written quotation is the one that applies. We confirm the full fee in writing before you pay. Our GST registration is in process, and we do not charge GST until it is complete. After that, GST will be added where it applies, and our GST number will be shown here and on invoices. </p><ul><li><b>Individual learners:</b> full fee before the programme starts.</li><li><b>Colleges and companies:</b> 50% in advance and the balance within 15 days after the session.</li><li><b>Consultancy projects:</b> payment stages are set out in the project agreement.</li><li><b>Travel and stay for on-site sessions:</b> paid by the host, as agreed in the quotation.</li></ul><p>A booking is confirmed when we receive the payment or purchase order agreed with you.</p>"),
+    ("Fees and payment", f"<p>Workshop and consultancy fees on this website are ranges and can be discussed. Online course fees are shown per student on each course page. In all cases, the fee in your written quotation is the one that applies. We confirm the full fee in writing before you pay. Our GST registration is in process, and we do not charge GST until it is complete. After that, GST will be added where it applies, and our GST number will be shown here and on invoices. </p><ul><li><b>Individual learners:</b> full fee before the programme starts.</li><li><b>Colleges and companies:</b> 50% in advance and the balance within 15 days after the session.</li><li><b>Consultancy projects:</b> payment stages are set out in the project agreement.</li><li><b>Travel and stay for on-site sessions:</b> paid by the host, as agreed in the quotation.</li></ul><p>A booking is confirmed when we receive the payment or purchase order agreed with you.</p>"),
     ("Attending a programme", "<ul><li>Please give correct names and email addresses, because we use them for joining links and certificates.</li><li>Joining links are for the registered person only.</li><li>Please treat trainers and other participants with respect.</li><li>Please ask before recording a session.</li></ul>"),
     ("Certificates", f"<p>Certificates are for participants who complete the programme. You need to attend at least 80% of the sessions. A certificate does not promise a job, a grade or academic credit.</p>"),
     ("Course materials", "<p>Slides, notes and code samples are for your own learning. Please do not sell them or publish them without our permission.</p>"),
