@@ -9,6 +9,8 @@ import json
 import os
 import pathlib
 
+from courses import COURSES, LISTINGS_CHECKED
+
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent / "dist"
 CFG = json.loads((HERE / "site.json").read_text())
@@ -108,7 +110,7 @@ PROGRAMMES = [
                   "Rapid prototyping with large language model APIs", "Connecting AI to real systems: APIs, databases and documents",
                   "Deploying, monitoring and improving in production", "Talking to stakeholders and writing clear updates",
                   "Simulated client engagement from brief to hand-over"],
-         outcome="Experience of a full client-style engagement, ready for FDE and solutions roles."),
+         outcome="Experience of a full client-style engagement, from brief to hand-over."),
     dict(id="aieng", icon="code", title="AI Engineering", level="Intermediate to advanced",
          aud="eng stu pro fac", who="Engineering students, software developers and faculty",
          blurb="The engineering skills behind modern AI applications: building, testing, deploying and running them well.",
@@ -140,13 +142,14 @@ def programme_card(p, link=True):
 <p>{p["blurb"]}</p>
 <p class="k"><b>For:</b> {p["who"]}</p>
 <details><summary>What you will learn</summary><ul class="tick">{mods}</ul><p><b>You leave with:</b> {p["outcome"]}</p></details>
+<p><a href="{COURSES[p["id"]]["page"]}"><b>Full {p["title"]} course and jobs</b></a></p>
 <div class="foot"><p>Duration and fee: <a href="workshops.html#fees">by number of days</a></p><a class="btn alt" href="contact.html?topic=training&amp;programme={p["id"]}">Enquire</a></div>
 </article>'''
 
 
 def programme_teaser(p):
-    return f'''<a class="card" href="programmes.html#{p["id"]}" style="text-decoration:none;color:inherit">
-{icon(I[p["icon"]])}<h3>{p["title"]}</h3><p class="k">{p["level"]}</p><p>{p["blurb"]}</p><span class="more" style="color:var(--brand)">See modules</span></a>'''
+    return f'''<a class="card" href="{COURSES[p["id"]]["page"]}" style="text-decoration:none;color:inherit">
+{icon(I[p["icon"]])}<h3>{p["title"]}</h3><p class="k">{p["level"]}</p><p>{p["blurb"]}</p><span class="more" style="color:var(--brand)">See course and jobs</span></a>'''
 
 
 # ---------------------------------------------------------------- shared parts
@@ -211,7 +214,7 @@ def header(path):
 
 
 def footer():
-    progs = "".join(f'<li><a href="programmes.html#{p["id"]}">{p["title"]}</a></li>' for p in PROGRAMMES)
+    progs = "".join(f'<li><a href="{COURSES[p["id"]]["page"]}">{p["title"]}</a></li>' for p in PROGRAMMES)
     return f'''</main>
 <footer class="band foot-site"><div class="wrap">
 <div class="cols">
@@ -397,7 +400,7 @@ rows = "".join(
 matrix = f'''<div class="tablewrap"><table><caption class="sr">Which programme suits which audience</caption>
 <thead><tr><th scope="col">Programme</th>{"".join(f'<th scope="col">{t}</th>' for _, t in AUD_COLS)}</tr></thead><tbody>{rows}</tbody></table></div>'''
 filter_btns = "".join(f'<button type="button" data-f="{k}" aria-pressed="{"true" if not k else "false"}">{t}</button>' for k, t in AUD_LABEL)
-course_schema = [{"@type": "Course", "name": p["title"], "description": p["blurb"], "url": f'{SITE_URL}/programmes.html#{p["id"]}',
+course_schema = [{"@type": "Course", "name": p["title"], "description": p["blurb"], "url": f'{SITE_URL}/{COURSES[p["id"]]["page"]}',
                   "provider": {"@id": SITE_URL + "/#org"}, "educationalLevel": p["level"], "inLanguage": "en",
                   "teaches": p["modules"]} for p in PROGRAMMES]
 formats = [
@@ -407,6 +410,16 @@ formats = [
     ("Corporate training", "In-house, built around your team's tools and work."),
     ("Live online cohort", "Evening or weekend classes for working professionals."),
 ]
+JOBS_NOTE = f"Job titles and experience come from a small sample of public job listings, mostly in India, checked in {LISTINGS_CHECKED}. Requirements differ between employers and change often. Our courses help you prepare. We do not promise a job, a salary or a placement."
+
+
+def job_names(jobs):
+    return "<br>".join(t for t, _ in jobs)
+
+
+jobs_table = f'''<div class="tablewrap" tabindex="0" role="region" aria-label="Courses and jobs"><table><caption class="sr">Jobs each course can help you prepare for</caption>
+<thead><tr><th scope="col">Course</th><th scope="col">Roles to aim for first</th><th scope="col">Roles that need more experience</th></tr></thead><tbody>{"".join(
+    f'<tr><th scope="row"><a href="{COURSES[p["id"]]["page"]}">{p["title"]}</a></th><td>{job_names(COURSES[p["id"]]["first"])}</td><td>{job_names(COURSES[p["id"]]["later"])}</td></tr>' for p in PROGRAMMES)}</tbody></table></div>'''
 PAGES["programmes.html"] = dict(
     title="AI training programmes", extra=course_schema,
     desc="Training in prompt engineering with generative AI, agentic AI, multi-agent systems, forward deployed engineering, AI engineering and AI product development, for students, faculty and professionals.",
@@ -424,7 +437,14 @@ PAGES["programmes.html"] = dict(
 {matrix}
 </div></section>
 
-<section class="band"><div class="wrap">
+<section class="band" id="jobs"><div class="wrap">
+<h2>Courses and the jobs you can prepare for</h2>
+<p class="lede">Choose a course by the work you would like to do. Employers also look at your degree, projects and experience.</p>
+{jobs_table}
+<p class="note" style="margin-top:14px">{JOBS_NOTE}</p>
+</div></section>
+
+<section class="band tint"><div class="wrap">
 <h2>Ways to take a programme</h2>
 <div class="grid">{"".join(f'<div class="card"><h3>{t}</h3><p>{d}</p></div>' for t, d in formats)}</div>
 <p class="note" style="margin-top:16px">Dates for open cohorts: {ph("to be announced")}. Fees depend on the number of days, format and group size: <a href="workshops.html#fees">see workshop fees</a>.</p>
@@ -457,6 +477,91 @@ FEES_SECTION = f'''
 </div>
 </div></section>
 '''
+
+# ---------------------------------------------------------------- course pages (content in courses.py)
+def ticks(items):
+    return '<ul class="tick">' + "".join(f"<li>{i}</li>" for i in items) + "</ul>"
+
+
+def job_list(jobs):
+    return '<dl class="jobs">' + "".join(f"<dt>{t}</dt><dd>{d}</dd>" for t, d in jobs) + "</dl>"
+
+
+def course_page(p):
+    c = COURSES[p["id"]]
+    nxt = next(q for q in PROGRAMMES if q["id"] == c["next"])
+    enquire = f'contact.html?topic=training&amp;programme={p["id"]}'
+    wa = f'Hello GenAI Smart Solutions, I would like to know more about the {p["title"]} course.'
+    days = "".join(f'''<li><p class="dayno">Day {n}</p><div><h3>{t}</h3>{ticks(topics)}<p class="practice"><b>Practice:</b> {practice}</p></div></li>'''
+                   for n, (t, topics, practice) in enumerate(c["days"], 1))
+    schema = [
+        {"@type": "Course", "name": p["title"], "description": p["blurb"], "url": f'{SITE_URL}/{c["page"]}',
+         "provider": {"@id": SITE_URL + "/#org"}, "educationalLevel": p["level"], "inLanguage": "en",
+         "coursePrerequisites": c["know"], "teaches": [t for _, topics, _ in c["days"] for t in topics]},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE_URL + "/"},
+            {"@type": "ListItem", "position": 2, "name": "Programmes", "item": SITE_URL + "/programmes.html"},
+            {"@type": "ListItem", "position": 3, "name": p["title"], "item": f'{SITE_URL}/{c["page"]}'}]},
+    ]
+    body = f'''<section class="band ptitle"><div class="wrap">
+<p class="crumbs"><a href="index.html">Home</a> / <a href="programmes.html">Programmes</a> / {p["title"]}</p>
+<p class="eyebrow">Course</p>
+<h1>{p["title"]}</h1>
+<p class="lede">{p["blurb"]}</p>
+<ul class="chips"><li>{p["level"]}</li><li>Online or on campus</li><li>1 day to several weeks</li></ul>
+<div class="row"><a class="btn" href="{enquire}">Enquire about this course</a><a class="btn alt" href="#jobs">See the jobs</a></div>
+</div></section>
+
+<section class="band"><div class="wrap grid two">
+<div class="card"><h2 class="h3">Who can join</h2>{ticks(c["join"])}</div>
+<div class="card"><h2 class="h3">What you should already know</h2>{ticks(c["know"])}</div>
+</div></section>
+
+<section class="band tint" id="content"><div class="wrap">
+<p class="eyebrow">Course content</p>
+<h2>What you learn each day</h2>
+<p class="lede">This is the 5-day version. We adjust the topics to your group, level and time.</p>
+<ol class="days">{days}</ol>
+<h3 style="margin-top:36px">Shorter and longer versions</h3>
+<div class="grid three">
+<div class="card"><h4>1 day</h4><p>{c["one"]}</p></div>
+<div class="card"><h4>2 days</h4><p>{c["two"]}</p></div>
+<div class="card"><h4>Bootcamp (several weeks)</h4><p>{c["long"]}</p></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap grid two">
+<div><h2>Tools you use</h2><ul class="toolset">{"".join(f"<li>{t}</li>" for t in c["tools"])}</ul><p class="note">Tools change quickly, so we may replace one with a newer or more suitable tool.</p></div>
+<div><h2>Projects you build</h2>{ticks(c["projects"])}<p><b>You leave with:</b> {p["outcome"]}</p></div>
+</div></section>
+
+<section class="band tint" id="jobs"><div class="wrap">
+<p class="eyebrow">Careers</p>
+<h2>Jobs you can prepare for</h2>
+<div class="grid two">
+<div class="card"><h3>Roles to aim for first</h3>{job_list(c["first"])}</div>
+<div class="card"><h3>Roles that need more experience</h3>{job_list(c["later"])}</div>
+<div class="card"><h3>Skills employers ask for that you practise here</h3>{ticks(c["covered"])}</div>
+<div class="card"><h3>What else you may need</h3>{ticks(c["need"])}</div>
+</div>
+<p class="note" style="margin-top:18px">{JOBS_NOTE}</p>
+</div></section>
+
+<section class="band"><div class="wrap grid three">
+<div class="card"><h2 class="h3">Fees</h2><p>Group fees depend on the number of days, the group and the place.</p><a class="more" href="workshops.html#fees">See workshop fees</a></div>
+<div class="card"><h2 class="h3">Certificate</h2><p>You receive a certificate when you complete the programme and attend at least 80% of the sessions.</p><a class="more" href="terms.html">Read the terms</a></div>
+<div class="card"><h2 class="h3">A good next course</h2><p>{nxt["title"]}: {nxt["blurb"][0].lower() + nxt["blurb"][1:]}</p><a class="more" href="{COURSES[nxt["id"]]["page"]}">See {nxt["title"]}</a></div>
+</div></section>
+<section class="band deep"><div class="wrap row" style="justify-content:space-between">
+<div><h2 style="margin:0">Interested in this course?</h2><p class="lede" style="margin:8px 0 0">Tell us about yourself or your group, and we will suggest dates and a version that fits.</p></div>
+<div class="row"><a class="btn" href="{enquire}">Enquire</a><a class="btn alt" href="contact.html#whatsapp" data-wa="{esc(wa)}">WhatsApp us</a></div>
+</div></section>
+'''
+    return dict(title=f'{p["title"]} course and jobs', desc=c["seo"], extra=schema, body=body)
+
+
+for _p in PROGRAMMES:
+    PAGES[COURSES[_p["id"]]["page"]] = course_page(_p)
 
 # ---------------------------------------------------------------- workshops
 PAGES["workshops.html"] = dict(
