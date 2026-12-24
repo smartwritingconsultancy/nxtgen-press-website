@@ -410,7 +410,7 @@ formats = [
     ("Corporate training", "In-house, built around your team's tools and work."),
     ("Live online cohort", "Evening or weekend classes for working professionals."),
 ]
-JOBS_NOTE = f"Job titles and experience come from a small sample of public job listings, mostly in India, checked in {LISTINGS_CHECKED}. Requirements differ between employers and change often. Our courses help you prepare. We do not promise a job, a salary or a placement."
+JOBS_NOTE = f"The experience levels come from a small sample of public job listings, mostly in India, checked in {LISTINGS_CHECKED}. Requirements differ between employers and change often. Our courses help you prepare. We do not promise a job, a salary or a placement."
 
 
 def job_names(jobs):
