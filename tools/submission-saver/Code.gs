@@ -9,6 +9,16 @@
  * It reads Gmail and sends only these replies. It only sees the Drive files that
  * it made itself, and it never deletes emails or files.
  */
+function setup() {
+  siteFolders_();
+  ScriptApp.getProjectTriggers()
+    .filter(t => t.getHandlerFunction() === 'saveSubmissions')
+    .forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('saveSubmissions').timeBased().everyMinutes(15).create();
+  saveSubmissions();
+  console.log('Setup is complete. New emails will be saved every 15 minutes.');
+}
+
 const ROOT = 'Website Submissions';
 const TZ = 'Asia/Kolkata';
 const DAYS = 30;       // how far back each run looks
@@ -131,16 +141,6 @@ function hash_(s) {
 }
 
 // ---------- Saving ----------
-
-function setup() {
-  siteFolders_();
-  ScriptApp.getProjectTriggers()
-    .filter(t => t.getHandlerFunction() === 'saveSubmissions')
-    .forEach(t => ScriptApp.deleteTrigger(t));
-  ScriptApp.newTrigger('saveSubmissions').timeBased().everyMinutes(15).create();
-  saveSubmissions();
-  console.log('Setup is complete. New emails will be saved every 15 minutes.');
-}
 
 function saveSubmissions() {
   const lock = LockService.getScriptLock();
