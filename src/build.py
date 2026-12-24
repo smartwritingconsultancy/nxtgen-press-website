@@ -412,6 +412,25 @@ PAGES["books.html"] = dict(
 <div><h2>Call for books and chapters</h2><p>We welcome proposals for monographs, textbooks, edited volumes and conference proceedings.</p><a class="btn alt" href="publish.html#submit">Send a proposal</a></div>
 </div></section>''')
 
+# Price ranges as (authors in India, authors in other countries). All are negotiable; the written
+# quotation gives the final price. Change them here, and the pages follow.
+PACKAGE_PRICES = {
+    "Essential": ("₹12,000 to ₹20,000", "$400 to $800"),
+    "Academic": ("₹25,000 to ₹45,000", "$1,000 to $2,000"),
+    "Complete": ("₹50,000 to ₹1,00,000", "$2,500 to $5,000"),
+}
+SERVICE_PRICES = {
+    "editing": ("₹0.50 to ₹3 per word", "$0.01 to $0.03 per word"),
+    "formatting": ("₹5,000 to ₹22,000 per book", "$200 to $800 per book"),
+    "isbn": ("₹1,000 to ₹2,500 per book", "$25 to $60 per book"),
+    "kdp": ("₹3,000 to ₹8,000 per book", "$80 to $250 per book"),
+    "kindle": ("₹2,500 to ₹8,000 per book", "$80 to $250 per book"),
+    "thesis": ("₹30,000 to ₹75,000 per book", "$1,000 to $3,000 per book"),
+}
+PRICE_NOTE = ("All prices are ranges and are negotiable. The final price depends on the length of the book, "
+              "its tables, figures and equations, and the work it needs. We confirm it in a written quotation before you pay.")
+
+
 PACKAGES = [
     ("Essential", "For authors with a ready, edited manuscript.", ["Basic proofreading", "Interior formatting", "Standard cover design", "ISBN support", "Paperback on Amazon KDP"], False),
     ("Academic", "Our most chosen package for research books.", ["Full copy editing", "Reference and citation check", "Interior formatting with tables and figures", "Custom cover design", "ISBN and copyright page", "Paperback and Kindle eBook"], True),
@@ -419,6 +438,7 @@ PACKAGES = [
 ]
 FAQ = [
     ("Do I keep the copyright to my book?", "Yes. You keep the copyright. We publish under an agreement that explains rights, royalties and responsibilities clearly before you sign."),
+    ("Are your prices negotiable?", "Yes. The prices on this website are ranges, and we are happy to discuss them. Send us your manuscript details and budget, and we will reply with a written quotation. There is one range for authors in India and one in US dollars for authors in other countries."),
     ("How long does publishing take?", "Timelines depend on the length of the book and the package. We share a schedule after reviewing your manuscript."),
     ("Do you publish edited volumes and conference proceedings?", "Yes. We publish edited books, conference proceedings and institutional publications."),
     ("Which file formats can I send?", "Word (.docx) is best. We also accept PDF for first review."),
@@ -451,9 +471,9 @@ PAGES["publish.html"] = dict(
 <h2>Publishing packages</h2>
 <p class="lede">Choose a starting point. We will suggest the best fit after reviewing your manuscript.</p>
 <div class="grid">
-{"".join(f'<div class="card pk{" feature" if f else ""}"><p class="k">{"Most chosen" if f else "Package"}</p><h3>{n}</h3><p>{d}</p><p class="price">{ph("Price to be added")}</p><ul class="tick">{"".join(f"<li>{x}</li>" for x in items)}</ul><a class="btn{"" if f else " alt"}" href="#submit">Choose {n}</a></div>' for n, d, items, f in PACKAGES)}
+{"".join(f'<div class="card pk{" feature" if f else ""}"><p class="k">{"Most chosen" if f else "Package"}</p><h3>{n}</h3><p>{d}</p><p class="k">Authors in India</p><p class="price">{PACKAGE_PRICES[n][0]}</p><p class="k">Authors in other countries<br><b>{PACKAGE_PRICES[n][1]}</b></p><p class="k">Price negotiable</p><ul class="tick">{"".join(f"<li>{x}</li>" for x in items)}</ul><a class="btn{"" if f else " alt"}" href="#submit">Choose {n}</a></div>' for n, d, items, f in PACKAGES)}
 </div>
-<p class="note" style="margin-top:14px">We confirm the exact contents and price of your package in a written quotation. Prices will be added here once finalised.</p>
+<p class="note" style="margin-top:14px">{PRICE_NOTE} Package prices are for a book of up to 60,000 words; longer books are quoted separately.</p>
 </div></section>
 
 <section class="band" id="guidelines"><div class="wrap grid two">
@@ -509,6 +529,7 @@ SERVICES = [
     ("thesis", I_CAP, "Thesis to book", "Turn your PhD or MPhil thesis into a published book.",
      ["Restructuring for a wider readership", "Removing thesis-only sections", "Editing, design and publishing"]),
 ]
+ISBN_NOTE = '<p class="note">The ISBN itself is free from the Indian ISBN agency. This price is for our help with the application, copyright page and barcode.</p>'
 
 PAGES["services.html"] = dict(
     title="Publishing services",
@@ -517,8 +538,9 @@ PAGES["services.html"] = dict(
 <section class="band"><div class="wrap">
 <nav class="filters" aria-label="Services on this page">{"".join(f'<a class="btn alt" href="#{i}">{t}</a>' for i, _, t, _, _ in SERVICES)}</nav>
 <div class="grid two">
-{"".join(f'<article class="card" id="{i}">{icon(ic)}<h3>{t}</h3><p>{d}</p><ul class="tick">{"".join(f"<li>{x}</li>" for x in items)}</ul><p class="k">Price: {ph("to be added")}</p><a href="contact.html?topic={i}">Ask about {t.lower()}</a></article>' for i, ic, t, d, items in SERVICES)}
+{"".join(f'<article class="card" id="{i}">{icon(ic)}<h3>{t}</h3><p>{d}</p><ul class="tick">{"".join(f"<li>{x}</li>" for x in items)}</ul><p class="k">In India: <b>{SERVICE_PRICES[i][0]}</b><br>Other countries: <b>{SERVICE_PRICES[i][1]}</b><br>Price negotiable</p>{ISBN_NOTE if i == "isbn" else ""}<a href="contact.html?topic={i}">Ask about {t.lower()}</a></article>' for i, ic, t, d, items in SERVICES)}
 </div>
+<p class="note" style="margin-top:14px">{PRICE_NOTE}</p>
 </div></section>
 <section class="band tint"><div class="wrap">
 <h2>Book formats we prepare</h2>
@@ -589,9 +611,9 @@ PAGES["genai.html"] = dict(
 <section class="band" id="training"><div class="wrap">
 <h2>Training programmes</h2>
 <div class="grid">
-<div class="card pk"><p class="k">Short course</p><h3>Foundations of Generative AI</h3><p>Concepts, tools and safe use for beginners.</p><p class="k">Duration: {ph("to be added")} &middot; Fee: {ph("to be added")}</p><a class="btn alt" href="contact.html?topic=training">Enquire</a></div>
-<div class="card pk feature"><p class="k">Faculty development programme</p><h3>AI for Educators</h3><p>A structured FDP with certificates for participating faculty.</p><p class="k">Duration: {ph("to be added")} &middot; Fee: {ph("to be added")}</p><a class="btn" href="contact.html?topic=training">Enquire</a></div>
-<div class="card pk"><p class="k">Advanced</p><h3>Building with AI</h3><p>Automation, chatbots and simple AI apps with no-code and low-code tools.</p><p class="k">Duration: {ph("to be added")} &middot; Fee: {ph("to be added")}</p><a class="btn alt" href="contact.html?topic=training">Enquire</a></div>
+<div class="card pk"><p class="k">Short course</p><h3>Foundations of Generative AI</h3><p>Concepts, tools and safe use for beginners.</p><p class="k">Duration and fee: <a href="https://www.genaismartsolutions.com/workshops#fees">by number of days</a></p><a class="btn alt" href="contact.html?topic=training">Enquire</a></div>
+<div class="card pk feature"><p class="k">Faculty development programme</p><h3>AI for Educators</h3><p>A structured FDP with certificates for participating faculty.</p><p class="k">Duration and fee: <a href="https://www.genaismartsolutions.com/workshops#fees">by number of days</a></p><a class="btn" href="contact.html?topic=training">Enquire</a></div>
+<div class="card pk"><p class="k">Advanced</p><h3>Building with AI</h3><p>Automation, chatbots and simple AI apps with no-code and low-code tools.</p><p class="k">Duration and fee: <a href="https://www.genaismartsolutions.com/workshops#fees">by number of days</a></p><a class="btn alt" href="contact.html?topic=training">Enquire</a></div>
 </div>
 </div></section>
 
@@ -687,7 +709,7 @@ PAGES["terms.html"] = policy_page(
     "The terms for using this website and our publishing services.", [
     ("Who we are", f"<p>This website is run by {PRESS}, a unit of {PARENT}. In these terms, &ldquo;we&rdquo; and &ldquo;us&rdquo; mean {PARENT}, and &ldquo;you&rdquo; means the person or institution using this website or our services.</p>"),
     ("Our services", '<p>We offer book publishing packages and separate services such as editing, formatting, cover design, ISBN support and Amazon KDP set-up. What is included in your order is written in the quotation or publishing agreement we send you. If that agreement says something different from this page, the agreement applies.</p>'),
-    ("Prices and payment", f"<p>We confirm the full price in writing before you pay. Prices are in Indian rupees. Our GST registration is in process, and we do not charge GST until it is complete. After that, GST will be added where it applies, and our GST number will be shown here and on invoices. You pay 50% in advance and the remaining 50% before we send the final files or publish the book, unless your quotation says otherwise.</p><p>Work starts after we receive your written approval and the first payment.</p>"),
+    ("Prices and payment", f"<p>We confirm the full price in writing before you pay. Prices on this website are ranges and can be discussed; the price in your written quotation is the one that applies. Prices are in Indian rupees for authors in India and in US dollars for authors in other countries. Our GST registration is in process, and we do not charge GST until it is complete. After that, GST will be added where it applies, and our GST number will be shown here and on invoices. You pay 50% in advance and the remaining 50% before we send the final files or publish the book, unless your quotation says otherwise.</p><p>Work starts after we receive your written approval and the first payment.</p>"),
     ("Your manuscript", "<ul><li>You keep the copyright to your work.</li><li>You confirm that the work is your own, or that you have permission for any material by others.</li><li>You are responsible for the accuracy of the content.</li><li>We may decline work that is plagiarised, unlawful or harmful.</li></ul>"),
     ("Proofs and changes", f"<p>We share proofs for your approval before publishing. Two rounds of changes are included. Changes after final approval, or beyond the agreed scope, may cost extra. We tell you the cost before starting them.</p>"),
     ("Amazon and other stores", "<p>Books are sold through stores such as Amazon, which have their own rules, prices and review times. We cannot control or promise their approval, delivery times, sales or rankings.</p>"),

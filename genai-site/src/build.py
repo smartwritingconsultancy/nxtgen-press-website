@@ -34,10 +34,12 @@ EMAIL = f'<a href="mailto:{CFG["email"]}">{CFG["email"]}</a>'
 EMAIL_TRAINING = f'<a href="mailto:{CFG["email_training"]}">{CFG["email_training"]}</a>'
 
 ADDRESS = "49-48-12/A, NGGOs Colony, near IOCL Petrol Bunk,<br>Akkayyapalem, Visakhapatnam,<br>Andhra Pradesh - 530016"
-# Training partner, listed with the owner's permission (name and address only: no logo or phone number).
-# This is the partner's own location, not an office of ours, so keep it out of the schema.org data.
+# Partners, listed with the owner's permission (name and address only: no logo or phone number).
+# These are the partners' own locations, not offices of ours, so keep them out of the schema.org data.
 PARTNER = "COSS Cloud Solutions"
 PARTNER_ADDRESS = "Flat No. 109, Eastern Home, C.B, Srinagar Colony, Kamala Nagar,<br>Dilsukhnagar, Hyderabad - 500060"
+PARTNER2 = "Caren InfoTech And Management Pvt Ltd."
+PARTNER2_ADDRESS = "Samrudhi Center, S. No. 52/1/90,<br>Nagar Road, Pune - 411014, Maharashtra"
 
 LOGO = '''<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#2433b8"/><path d="M8 26c4-1.6 8-1.2 12 1.2 4-2.4 8-2.8 12-1.2" stroke="#fff" stroke-width="2.4" fill="none"/><g fill="#3fd8e6"><circle cx="20" cy="11" r="3"/><circle cx="11" cy="17" r="2.4"/><circle cx="29" cy="17" r="2.4"/></g><path d="M20 11 11 17M20 11l9 6M11 17l9 6 9-6M20 11v12" stroke="#fff" stroke-width="1.4" opacity=".8"/></svg>'''
 WA_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.9 1 3.9.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.5z"/></svg>'
@@ -138,7 +140,7 @@ def programme_card(p, link=True):
 <p>{p["blurb"]}</p>
 <p class="k"><b>For:</b> {p["who"]}</p>
 <details><summary>What you will learn</summary><ul class="tick">{mods}</ul><p><b>You leave with:</b> {p["outcome"]}</p></details>
-<div class="foot"><p>Duration: {ph("to be added")} &middot; Fee: {ph("to be added")}</p><a class="btn alt" href="contact.html?topic=training&amp;programme={p["id"]}">Enquire</a></div>
+<div class="foot"><p>Duration and fee: <a href="workshops.html#fees">by number of days</a></p><a class="btn alt" href="contact.html?topic=training&amp;programme={p["id"]}">Enquire</a></div>
 </article>'''
 
 
@@ -425,10 +427,36 @@ PAGES["programmes.html"] = dict(
 <section class="band"><div class="wrap">
 <h2>Ways to take a programme</h2>
 <div class="grid">{"".join(f'<div class="card"><h3>{t}</h3><p>{d}</p></div>' for t, d in formats)}</div>
-<p class="note" style="margin-top:16px">Dates for open cohorts: {ph("to be announced")}. Fees depend on format and group size: {ph("fee details to be added")}.</p>
+<p class="note" style="margin-top:16px">Dates for open cohorts: {ph("to be announced")}. Fees depend on the number of days, format and group size: <a href="workshops.html#fees">see workshop fees</a>.</p>
 </div></section>
 ''' + cta("Not sure where to start?", "Tell us about your group and goals, and we will suggest a programme.", "Hello GenAI Smart Solutions, please suggest an AI programme for our group."),
 )
+
+# ---------------------------------------------------------------- workshop fees
+# Fee per group, as ranges: (length, colleges in India, companies in India, other countries).
+# All are negotiable; the written quotation gives the final fee.
+WORKSHOP_FEES = [
+    ("Half day (3 hours)", "₹10,000 to ₹20,000", "₹30,000 to ₹50,000", "$500 to $1,000"),
+    ("1 day", "₹20,000 to ₹40,000", "₹60,000 to ₹1,00,000", "$1,200 to $2,500"),
+    ("2 days", "₹35,000 to ₹70,000", "₹1,10,000 to ₹1,80,000", "$2,200 to $4,500"),
+    ("3 days", "₹50,000 to ₹1,00,000", "₹1,60,000 to ₹2,50,000", "$3,200 to $6,500"),
+    ("5 days (FDP)", "₹75,000 to ₹1,50,000", "₹2,50,000 to ₹4,00,000", "$5,000 to $10,000"),
+    ("Bootcamp (several weeks)", "By quotation", "By quotation", "By quotation"),
+]
+fee_rows = "".join(f'<tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td><td>{d}</td></tr>' for a, b, c, d in WORKSHOP_FEES)
+FEES_SECTION = f'''
+<section class="band" id="fees"><div class="wrap">
+<p class="eyebrow">Fees</p>
+<h2>Workshop fees by number of days</h2>
+<p class="lede">These fees are for the whole group, not per person. All fees are ranges and are negotiable. On a phone, swipe the table sideways to see every column.</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Workshop fees by number of days"><table><caption class="sr">Workshop fees by number of days and type of group</caption>
+<thead><tr><th scope="col">Length</th><th scope="col">Colleges in India<br>(up to 60 people)</th><th scope="col">Companies in India<br>(up to 25 people)</th><th scope="col">Other countries<br>(up to 25 people)</th></tr></thead><tbody>{fee_rows}</tbody></table></div>
+<div class="grid two" style="margin-top:20px">
+<div class="card"><h3>What changes the fee</h3><ul class="tick"><li>Number of days and hours per day</li><li>Number of participants and lab mentors</li><li>Topic and level, from beginner to advanced</li><li>Online or at your campus or office</li></ul></div>
+<div class="card"><h3>Good to know</h3><ul class="tick"><li>Travel and stay for on-site sessions are extra and paid by the host</li><li>Larger groups are welcome and are quoted separately</li><li>We confirm the final fee in a written quotation before you pay</li></ul><p style="margin-bottom:0"><a class="btn" href="contact.html?topic=workshop">Ask for a quotation</a></p></div>
+</div>
+</div></section>
+'''
 
 # ---------------------------------------------------------------- workshops
 PAGES["workshops.html"] = dict(
@@ -466,6 +494,7 @@ PAGES["workshops.html"] = dict(
 </div>
 </div></section>
 
+{FEES_SECTION}
 <section class="band deep" id="manpower"><div class="wrap">
 <p class="eyebrow">Trainer &amp; manpower support</p>
 <h2>Trainers and mentors for your events</h2>
@@ -486,7 +515,10 @@ PAGES["workshops.html"] = dict(
 <div class="card region"><h3>{icon(I["globe"])}India</h3><p>Engineering colleges, universities and companies across India, on campus or online.</p></div>
 <div class="card region"><h3>{icon(I["globe"])}UAE and Dubai</h3><p>Corporate training, workshops and programmes for organisations in Dubai and across the UAE.</p><p class="note">UAE contact details: {ph("to be added")}</p></div>
 <div class="card region"><h3>{icon(I["globe"])}Other countries</h3><p>Online programmes worldwide, and on-site delivery by arrangement.</p></div>
-<div class="card region" style="grid-column:1/-1"><h3>{icon(I["users"])}Hyderabad Training Partner</h3><p><b>{PARTNER}</b><br>{PARTNER_ADDRESS}</p><p class="note">This is our partner&rsquo;s location. For enquiries, please call or message us on {PHONE}.</p></div>
+</div>
+<div class="grid two" style="margin-top:20px">
+<div class="card region"><h3>{icon(I["users"])}Hyderabad Training Partner</h3><p><b>{PARTNER}</b><br>{PARTNER_ADDRESS}</p><p class="note">This is our partner&rsquo;s location. For enquiries, please call or message us on {PHONE}.</p></div>
+<div class="card region"><h3>{icon(I["users"])}Pune Recruitment and Training Partner</h3><p><b>{PARTNER2}</b><br>{PARTNER2_ADDRESS}</p><p class="note">This is our partner&rsquo;s location. For enquiries, please call or message us on {PHONE}.</p></div>
 </div>
 </div></section>
 
@@ -653,6 +685,10 @@ PAGES["join.html"] = dict(
 <div>
 <h2>Why join</h2>
 <ul class="tick"><li>Work on AI projects and training for colleges and companies</li><li>Teach the topics that matter now: generative AI, agents, multi-agent systems and AI engineering</li><li>Join a network of practitioners across India, the UAE and other countries</li><li>Your profile on our website once you are selected and agree</li></ul>
+<div class="card" id="payment" style="margin-top:20px">
+<h3>Payment</h3>
+<p style="margin:0">Payment varies with each assignment. It depends on factors such as the number of training days, the participants' level and the type of work, and is discussed and agreed with you before each assignment.</p>
+</div>
 </div>
 <div>
 <h2>How it works</h2>
@@ -660,7 +696,7 @@ PAGES["join.html"] = dict(
 <li><b>Apply</b>Fill in the form below. It takes about five minutes.</li>
 <li><b>Review</b>We review your profile and contact shortlisted experts.</li>
 <li><b>Conversation</b>A short call about your expertise and availability.</li>
-<li><b>Assignments</b>We match you to suitable projects. Terms for each assignment are agreed with you before it starts.</li>
+<li><b>Assignments</b>We match you to suitable projects. Payment and terms for each assignment are agreed with you before it starts.</li>
 </ol>
 </div>
 </div></section>
@@ -759,6 +795,7 @@ PAGES["contact.html"] = dict(
 <div><h3>Email</h3><p>General enquiries: {EMAIL}<br>Training and workshops: {EMAIL_TRAINING}</p></div>
 <div><h3>India office</h3><p>{BRAND}<br>{ADDRESS}</p></div>
 <div><h3>Hyderabad Training Partner</h3><p>{PARTNER}<br>{PARTNER_ADDRESS}</p><p class="note">This is our partner&rsquo;s location. For enquiries, please call or message us on {PHONE}.</p></div>
+<div><h3>Pune Recruitment and Training Partner</h3><p>{PARTNER2}<br>{PARTNER2_ADDRESS}</p><p class="note">This is our partner&rsquo;s location. For enquiries, please call or message us on {PHONE}.</p></div>
 <div><h3>UAE / Dubai</h3><p>{ph("Address and UAE phone number to be added")}</p></div>
 </div>
 </div></section>
@@ -807,7 +844,7 @@ PAGES["terms.html"] = policy_page(
     "The terms for using this website, our training and our consultancy support.", [
     ("Who we are", f"<p>This website is run by {BRAND}, a unit of {PARENT}. In these terms, &ldquo;we&rdquo; and &ldquo;us&rdquo; mean {PARENT}, and &ldquo;you&rdquo; means the person or organisation using this website or our services.</p>"),
     ("Our services", "<p>We offer training programmes, workshops, faculty development programmes, trainer support and AI consultancy. The topics, dates, format and deliverables are written in the quotation or agreement we send you. If that agreement says something different from this page, the agreement applies.</p>"),
-    ("Fees and payment", f"<p>We confirm the full fee in writing before you pay. Our GST registration is in process, and we do not charge GST until it is complete. After that, GST will be added where it applies, and our GST number will be shown here and on invoices. </p><ul><li><b>Individual learners:</b> full fee before the programme starts.</li><li><b>Colleges and companies:</b> 50% in advance and the balance within 15 days after the session.</li><li><b>Consultancy projects:</b> payment stages are set out in the project agreement.</li><li><b>Travel and stay for on-site sessions:</b> paid by the host, as agreed in the quotation.</li></ul><p>A booking is confirmed when we receive the payment or purchase order agreed with you.</p>"),
+    ("Fees and payment", f"<p>Fees on this website are ranges and can be discussed; the fee in your written quotation is the one that applies. We confirm the full fee in writing before you pay. Our GST registration is in process, and we do not charge GST until it is complete. After that, GST will be added where it applies, and our GST number will be shown here and on invoices. </p><ul><li><b>Individual learners:</b> full fee before the programme starts.</li><li><b>Colleges and companies:</b> 50% in advance and the balance within 15 days after the session.</li><li><b>Consultancy projects:</b> payment stages are set out in the project agreement.</li><li><b>Travel and stay for on-site sessions:</b> paid by the host, as agreed in the quotation.</li></ul><p>A booking is confirmed when we receive the payment or purchase order agreed with you.</p>"),
     ("Attending a programme", "<ul><li>Please give correct names and email addresses, because we use them for joining links and certificates.</li><li>Joining links are for the registered person only.</li><li>Please treat trainers and other participants with respect.</li><li>Please ask before recording a session.</li></ul>"),
     ("Certificates", f"<p>Certificates are for participants who complete the programme. You need to attend at least 80% of the sessions. A certificate does not promise a job, a grade or academic credit.</p>"),
     ("Course materials", "<p>Slides, notes and code samples are for your own learning. Please do not sell them or publish them without our permission.</p>"),
