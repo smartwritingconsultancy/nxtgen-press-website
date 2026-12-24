@@ -238,3 +238,5 @@ h4{font:700 18px/1.2 var(--tech);margin:0 0 .5em}
 .facts div:first-child{border-top:0;padding-top:0}
 .facts dt{font-weight:600}
 .facts dd{margin:0}
+.refund{border-left:4px solid var(--brand);padding-left:12px}
+.modules .outcome{margin:10px 0 0}
