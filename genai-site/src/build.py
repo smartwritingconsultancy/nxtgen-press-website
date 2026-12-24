@@ -33,6 +33,8 @@ PHONE = f'<a href="tel:{CFG["phone"].replace("-", "")}">{CFG["phone_display"]}</
 EMAIL = f'<a href="mailto:{CFG["email"]}">{CFG["email"]}</a>'
 EMAIL_TRAINING = f'<a href="mailto:{CFG["email_training"]}">{CFG["email_training"]}</a>'
 
+ADDRESS = "49-48-12/A, NGGOs Colony, near IOCL Petrol Bunk,<br>Akkayyapalem, Visakhapatnam,<br>Andhra Pradesh - 530016"
+
 LOGO = '''<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#2433b8"/><path d="M8 26c4-1.6 8-1.2 12 1.2 4-2.4 8-2.8 12-1.2" stroke="#fff" stroke-width="2.4" fill="none"/><g fill="#3fd8e6"><circle cx="20" cy="11" r="3"/><circle cx="11" cy="17" r="2.4"/><circle cx="29" cy="17" r="2.4"/></g><path d="M20 11 11 17M20 11l9 6M11 17l9 6 9-6M20 11v12" stroke="#fff" stroke-width="1.4" opacity=".8"/></svg>'''
 WA_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.9 1 3.9.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.5z"/></svg>'
 
@@ -151,6 +153,7 @@ def org_schema():
         "areaServed": [{"@type": "Country", "name": "India"}, {"@type": "Country", "name": "United Arab Emirates"}, "Worldwide"],
         "knowsAbout": ["Generative AI", "Prompt engineering", "Agentic AI", "Multi-agent systems", "AI engineering", "Forward deployed engineering", "AI product development"],
         "contactPoint": {"@type": "ContactPoint", "contactType": "sales", "telephone": CFG["phone"], "email": CFG["email"], "areaServed": ["IN", "AE"], "availableLanguage": ["English"]},
+        "address": {"@type": "PostalAddress", "streetAddress": "49-48-12/A, NGGOs Colony, near IOCL Petrol Bunk, Akkayyapalem", "addressLocality": "Visakhapatnam", "addressRegion": "Andhra Pradesh", "postalCode": "530016", "addressCountry": "IN"},
         "parentOrganization": {"@type": "Organization", "name": PARENT},
     }
 
@@ -616,7 +619,7 @@ PAGES["contact.html"] = dict(
 <div id="whatsapp"><h3>WhatsApp</h3><p>The quickest way to reach us.</p><a class="btn wa" href="https://wa.me/{CFG["whatsapp"]}" data-wa="Hello GenAI Smart Solutions, I have an enquiry.">Chat on WhatsApp</a></div>
 <div><h3>Phone</h3><p>{PHONE}</p></div>
 <div><h3>Email</h3><p>General enquiries: {EMAIL}<br>Training and workshops: {EMAIL_TRAINING}</p></div>
-<div><h3>India office</h3><p>{BRAND}<br>A unit of {PARENT}<br>{ph("Address to be added")}</p></div>
+<div><h3>India office</h3><p>{BRAND}<br>{ADDRESS}</p></div>
 <div><h3>UAE / Dubai</h3><p>{ph("Address and UAE phone number to be added")}</p></div>
 </div>
 </div></section>
@@ -645,7 +648,7 @@ PAGES["privacy.html"] = dict(
 
 
 # ---------------------------------------------------------------- terms, refunds, delivery
-# Standard terms, to be corrected by the owner if needed. Facts only they know (address, GST, officer, city) stay in ph().
+# Standard terms, to be corrected by the owner if needed. Facts only they know (GST, officer) stay in ph().
 def policy_page(title, crumb, desc, lede, sections):
     body = "".join(f"<h2>{h}</h2>\n{b}\n" for h, b in sections)
     return dict(title=title, desc=desc, body=page_title("Policies", title, lede, crumb) + f"""
@@ -657,7 +660,7 @@ def policy_page(title, crumb, desc, lede, sections):
 
 
 POLICY_COMPLAINTS = ("Complaints and grievance officer", f"""<p>If something goes wrong, please write to us first. Our grievance officer will acknowledge your complaint within 48 hours and aim to resolve it within one month.</p>
-<p>Grievance officer: {ph("name and designation to be added")}<br>Email: {EMAIL}<br>Phone: {PHONE}<br>Address: {ph("business address to be added")}</p>""")
+<p>Grievance officer: {ph("name and designation to be added")}<br>Email: {EMAIL}<br>Phone: {PHONE}<br>Address:<br>{BRAND}<br>{ADDRESS}</p>""")
 
 PAGES["terms.html"] = policy_page(
     "Terms and conditions", "Terms",
@@ -672,7 +675,7 @@ PAGES["terms.html"] = policy_page(
     ("Consultancy work", "<p>Ownership of the work, confidentiality and support after delivery are set out in the agreement for each project.</p>"),
     ("AI tools", "<p>AI tools can make mistakes, and their features and prices change. Please check AI results before you rely on them. Tools made by other companies have their own terms and may need a separate account or payment.</p>"),
     ("Cancellations and refunds", '<p>Please read our <a href="refunds.html">cancellation and refund policy</a>.</p>'),
-    ("Law", f"<p>These terms follow the laws of India. Courts with jurisdiction: {ph('city to be added')}. Nothing here takes away your rights under consumer law.</p>"),
+    ("Law", f"<p>These terms follow the laws of India. Courts with jurisdiction: Visakhapatnam, Andhra Pradesh. Nothing here takes away your rights under consumer law.</p>"),
     POLICY_COMPLAINTS,
 ])
 
