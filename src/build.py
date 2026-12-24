@@ -650,19 +650,18 @@ PAGES["privacy.html"] = dict(
 
 
 # ---------------------------------------------------------------- terms, refunds, delivery
-# Standard terms, to be corrected by the owner if needed. Facts only they know (GST, officer) stay in ph().
+# Standard terms, to be corrected by the owner if needed. When GST registration is approved, update the GST wording in the terms.
 def policy_page(title, desc, lede, sections):
     body = "".join(f"<h2>{h}</h2>\n{b}\n" for h, b in sections)
     return dict(title=title, desc=desc, body=page_title(title, lede) + f"""
 <section class="band"><div class="wrap policy">
-<p class="note">Business details with a dashed underline will be added soon.</p>
 {body}
 <p>Last updated: 24 December 2026</p>
 </div></section>""")
 
 
 POLICY_COMPLAINTS = ("Complaints and grievance officer", f"""<p>If something goes wrong, please write to us first. Our grievance officer will acknowledge your complaint within 48 hours and aim to resolve it within one month.</p>
-<p>Grievance officer: {ph("name and designation to be added")}<br>Email: {EMAIL}<br>Phone: {PHONE}<br>Address:<br>{PRESS}<br>{ADDRESS}</p>""")
+<p>Grievance officer: Dr. Ramesh Rudrapati<br>Email: {EMAIL}<br>Phone: {PHONE}<br>Address:<br>{PRESS}<br>{ADDRESS}</p>""")
 
 PAGES["terms.html"] = policy_page(
     "Terms and conditions",
@@ -670,7 +669,7 @@ PAGES["terms.html"] = policy_page(
     "The terms for using this website and our publishing services.", [
     ("Who we are", f"<p>This website is run by {PRESS}, a unit of {PARENT}. In these terms, &ldquo;we&rdquo; and &ldquo;us&rdquo; mean {PARENT}, and &ldquo;you&rdquo; means the person or institution using this website or our services.</p>"),
     ("Our services", '<p>We offer book publishing packages and separate services such as editing, formatting, cover design, ISBN support and Amazon KDP set-up. What is included in your order is written in the quotation or publishing agreement we send you. If that agreement says something different from this page, the agreement applies.</p>'),
-    ("Prices and payment", f"<p>We confirm the full price in writing before you pay. Prices are in Indian rupees. Taxes: {ph('GST details to be added')}. You pay 50% in advance and the remaining 50% before we send the final files or publish the book, unless your quotation says otherwise.</p><p>Work starts after we receive your written approval and the first payment.</p>"),
+    ("Prices and payment", f"<p>We confirm the full price in writing before you pay. Prices are in Indian rupees. Our GST registration is in process, and we do not charge GST until it is complete. After that, GST will be added where it applies, and our GST number will be shown here and on invoices. You pay 50% in advance and the remaining 50% before we send the final files or publish the book, unless your quotation says otherwise.</p><p>Work starts after we receive your written approval and the first payment.</p>"),
     ("Your manuscript", "<ul><li>You keep the copyright to your work.</li><li>You confirm that the work is your own, or that you have permission for any material by others.</li><li>You are responsible for the accuracy of the content.</li><li>We may decline work that is plagiarised, unlawful or harmful.</li></ul>"),
     ("Proofs and changes", f"<p>We share proofs for your approval before publishing. Two rounds of changes are included. Changes after final approval, or beyond the agreed scope, may cost extra. We tell you the cost before starting them.</p>"),
     ("Amazon and other stores", "<p>Books are sold through stores such as Amazon, which have their own rules, prices and review times. We cannot control or promise their approval, delivery times, sales or rankings.</p>"),

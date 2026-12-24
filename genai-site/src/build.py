@@ -648,19 +648,18 @@ PAGES["privacy.html"] = dict(
 
 
 # ---------------------------------------------------------------- terms, refunds, delivery
-# Standard terms, to be corrected by the owner if needed. Facts only they know (GST, officer) stay in ph().
+# Standard terms, to be corrected by the owner if needed. When GST registration is approved, update the GST wording in the terms.
 def policy_page(title, crumb, desc, lede, sections):
     body = "".join(f"<h2>{h}</h2>\n{b}\n" for h, b in sections)
     return dict(title=title, desc=desc, body=page_title("Policies", title, lede, crumb) + f"""
 <section class="band"><div class="wrap policy">
-<p class="note">Business details with a dashed underline will be added soon.</p>
 {body}<p>Last updated: 24 December 2026</p>
 </div></section>
 """)
 
 
 POLICY_COMPLAINTS = ("Complaints and grievance officer", f"""<p>If something goes wrong, please write to us first. Our grievance officer will acknowledge your complaint within 48 hours and aim to resolve it within one month.</p>
-<p>Grievance officer: {ph("name and designation to be added")}<br>Email: {EMAIL}<br>Phone: {PHONE}<br>Address:<br>{BRAND}<br>{ADDRESS}</p>""")
+<p>Grievance officer: Dr. Ramesh Rudrapati<br>Email: {EMAIL}<br>Phone: {PHONE}<br>Address:<br>{BRAND}<br>{ADDRESS}</p>""")
 
 PAGES["terms.html"] = policy_page(
     "Terms and conditions", "Terms",
@@ -668,7 +667,7 @@ PAGES["terms.html"] = policy_page(
     "The terms for using this website, our training and our consultancy support.", [
     ("Who we are", f"<p>This website is run by {BRAND}, a unit of {PARENT}. In these terms, &ldquo;we&rdquo; and &ldquo;us&rdquo; mean {PARENT}, and &ldquo;you&rdquo; means the person or organisation using this website or our services.</p>"),
     ("Our services", "<p>We offer training programmes, workshops, faculty development programmes, trainer support and AI consultancy. The topics, dates, format and deliverables are written in the quotation or agreement we send you. If that agreement says something different from this page, the agreement applies.</p>"),
-    ("Fees and payment", f"<p>We confirm the full fee in writing before you pay. Taxes: {ph('GST details to be added')}. </p><ul><li><b>Individual learners:</b> full fee before the programme starts.</li><li><b>Colleges and companies:</b> 50% in advance and the balance within 15 days after the session.</li><li><b>Consultancy projects:</b> payment stages are set out in the project agreement.</li><li><b>Travel and stay for on-site sessions:</b> paid by the host, as agreed in the quotation.</li></ul><p>A booking is confirmed when we receive the payment or purchase order agreed with you.</p>"),
+    ("Fees and payment", f"<p>We confirm the full fee in writing before you pay. Our GST registration is in process, and we do not charge GST until it is complete. After that, GST will be added where it applies, and our GST number will be shown here and on invoices. </p><ul><li><b>Individual learners:</b> full fee before the programme starts.</li><li><b>Colleges and companies:</b> 50% in advance and the balance within 15 days after the session.</li><li><b>Consultancy projects:</b> payment stages are set out in the project agreement.</li><li><b>Travel and stay for on-site sessions:</b> paid by the host, as agreed in the quotation.</li></ul><p>A booking is confirmed when we receive the payment or purchase order agreed with you.</p>"),
     ("Attending a programme", "<ul><li>Please give correct names and email addresses, because we use them for joining links and certificates.</li><li>Joining links are for the registered person only.</li><li>Please treat trainers and other participants with respect.</li><li>Please ask before recording a session.</li></ul>"),
     ("Certificates", f"<p>Certificates are for participants who complete the programme. You need to attend at least 80% of the sessions. A certificate does not promise a job, a grade or academic credit.</p>"),
     ("Course materials", "<p>Slides, notes and code samples are for your own learning. Please do not sell them or publish them without our permission.</p>"),

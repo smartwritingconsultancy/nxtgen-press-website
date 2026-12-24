@@ -21,7 +21,7 @@ A fast, static website (HTML, CSS and a little JavaScript). No framework and no 
 
 ## Before or soon after launch
 
-- Fill in the business details (GST, grievance officer) on `terms.html`, `refunds.html` and `delivery.html` (here and in `genai-site/`), then remove the "will be added soon" note in `policy_page()` in each `src/build.py`.
+- When GST registration is approved, update the GST wording and add the GST number on `terms.html` (in `src/build.py` here and in `genai-site/`).
 - Replace the dashed-underlined placeholders: prices, ISBNs, team, testimonials, book catalogue.
 
 ## Forms
