@@ -574,7 +574,7 @@ PAGES["about.html"] = dict(
 <h2>Our team</h2>
 <p class="lede">Trainers and engineers with experience in AI, software and teaching.</p>
 <div class="grid">
-<div class="card"><h3>{ph("Founder name")}</h3><p class="k">{ph("Role")}</p><p>{ph("Short profile: qualifications, experience and areas of expertise")}</p></div>
+<div class="card"><h3>Dr. Ramesh Rudrapati</h3><p class="k">Founder, GenAI Smart Solutions</p><p>AI consultant, corporate trainer and author with more than seventeen years across research, academia and industry. He holds a Ph.D. in applications of AI/ML in engineering systems from Jadavpur University, an M.Tech in Computer Science &amp; Engineering from JNTU Kakinada and an M.E. in Manufacturing from Jadavpur University. He has trained more than 2,500 professionals in Generative AI, large language models and AI agents, and is also the founder of <a href="{PRESS_URL}/">{PRESS}</a>.</p></div>
 <div class="card"><h3>{ph("Trainer name")}</h3><p class="k">{ph("Role")}</p><p>{ph("Short profile")}</p></div>
 <div class="card"><h3>{ph("Trainer name")}</h3><p class="k">{ph("Role")}</p><p>{ph("Short profile")}</p></div>
 </div>
