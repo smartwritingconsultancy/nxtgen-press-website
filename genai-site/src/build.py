@@ -9,7 +9,7 @@ import json
 import os
 import pathlib
 
-from courses import COURSES, LISTINGS_CHECKED
+from courses import COURSE_HOURS, COURSES, HOURS_PER_MODULE, LISTINGS_CHECKED
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent / "dist"
@@ -143,7 +143,7 @@ def programme_card(p, link=True):
 <p class="k"><b>For:</b> {p["who"]}</p>
 <details><summary>What you will learn</summary><ul class="tick">{mods}</ul><p><b>You leave with:</b> {p["outcome"]}</p></details>
 <p><a href="{COURSES[p["id"]]["page"]}"><b>Full {p["title"]} course and jobs</b></a></p>
-<div class="foot"><p>Duration and fee: <a href="workshops.html#fees">by number of days</a></p><a class="btn alt" href="contact.html?topic=training&amp;programme={p["id"]}">Enquire</a></div>
+<div class="foot"><p><b>{COURSE_HOURS} hours, live online</b></p><a class="btn alt" href="contact.html?topic=training&amp;programme={p["id"]}">Enquire</a></div>
 </article>'''
 
 
@@ -404,12 +404,12 @@ course_schema = [{"@type": "Course", "name": p["title"], "description": p["blurb
                   "provider": {"@id": SITE_URL + "/#org"}, "educationalLevel": p["level"], "inLanguage": "en",
                   "teaches": p["modules"]} for p in PROGRAMMES]
 formats = [
+    ("Online course", f"{COURSE_HOURS} hours of live online classes in one subject, with practice and a project."),
     ("Workshop", "1 or 2 days of hands-on sessions on one topic."),
     ("Faculty development programme", "Usually 5 days, with labs, a project and certificates."),
     ("Bootcamp", "Several weeks, ending in a capstone project."),
     ("Corporate training", "In-house, built around your team's tools and work."),
-    ("Live online cohort", "Evening or weekend classes for working professionals."),
-]
+    ]
 JOBS_NOTE = f"The experience levels come from a small sample of public job listings, mostly in India, checked in {LISTINGS_CHECKED}. Requirements differ between employers and change often. Our courses help you prepare. We do not promise a job, a salary or a placement."
 
 
@@ -447,7 +447,7 @@ PAGES["programmes.html"] = dict(
 <section class="band tint"><div class="wrap">
 <h2>Ways to take a programme</h2>
 <div class="grid">{"".join(f'<div class="card"><h3>{t}</h3><p>{d}</p></div>' for t, d in formats)}</div>
-<p class="note" style="margin-top:16px">Dates for open cohorts: {ph("to be announced")}. Fees depend on the number of days, format and group size: <a href="workshops.html#fees">see workshop fees</a>.</p>
+<p class="note" style="margin-top:16px">Online courses: class timings, start dates and fee per student are {ph("to be announced")}. For groups at colleges and companies, <a href="workshops.html#fees">see workshop fees</a>.</p>
 </div></section>
 ''' + cta("Not sure where to start?", "Tell us about your group and goals, and we will suggest a programme.", "Hello GenAI Smart Solutions, please suggest an AI programme for our group."),
 )
@@ -492,12 +492,13 @@ def course_page(p):
     nxt = next(q for q in PROGRAMMES if q["id"] == c["next"])
     enquire = f'contact.html?topic=training&amp;programme={p["id"]}'
     wa = f'Hello GenAI Smart Solutions, I would like to know more about the {p["title"]} course.'
-    days = "".join(f'''<li><p class="dayno">Day {n}</p><div><h3>{t}</h3>{ticks(topics)}<p class="practice"><b>Practice:</b> {practice}</p></div></li>'''
-                   for n, (t, topics, practice) in enumerate(c["days"], 1))
+    modules = "".join(f'''<li><p class="modno">Module {n}<span>{HOURS_PER_MODULE} hours</span></p><div><h3>{t}</h3>{ticks(topics)}<p class="practice"><b>Practice:</b> {practice}</p></div></li>'''
+                   for n, (t, topics, practice) in enumerate(c["modules"], 1))
     schema = [
         {"@type": "Course", "name": p["title"], "description": p["blurb"], "url": f'{SITE_URL}/{c["page"]}',
          "provider": {"@id": SITE_URL + "/#org"}, "educationalLevel": p["level"], "inLanguage": "en",
-         "coursePrerequisites": c["know"], "teaches": [t for _, topics, _ in c["days"] for t in topics]},
+         "coursePrerequisites": c["know"], "teaches": [t for _, topics, _ in c["modules"] for t in topics],
+         "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "Online", "courseWorkload": f"PT{COURSE_HOURS}H"}},
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE_URL + "/"},
             {"@type": "ListItem", "position": 2, "name": "Programmes", "item": SITE_URL + "/programmes.html"},
@@ -508,7 +509,7 @@ def course_page(p):
 <p class="eyebrow">Course</p>
 <h1>{p["title"]}</h1>
 <p class="lede">{p["blurb"]}</p>
-<ul class="chips"><li>{p["level"]}</li><li>Online or on campus</li><li>1 day to several weeks</li></ul>
+<ul class="chips"><li>{p["level"]}</li><li>{COURSE_HOURS} hours</li><li>Live online classes</li></ul>
 <div class="row"><a class="btn" href="{enquire}">Enquire about this course</a><a class="btn alt" href="#jobs">See the jobs</a></div>
 </div></section>
 
@@ -519,10 +520,12 @@ def course_page(p):
 
 <section class="band tint" id="content"><div class="wrap">
 <p class="eyebrow">Course content</p>
-<h2>What you learn each day</h2>
-<p class="lede">This is the 5-day version. We adjust the topics to your group, level and time.</p>
-<ol class="days">{days}</ol>
-<h3 style="margin-top:36px">Shorter and longer versions</h3>
+<h2>What you learn in {COURSE_HOURS} hours</h2>
+<p class="lede">Live online classes in {len(c["modules"])} modules of {HOURS_PER_MODULE} hours each, with practice in every module.</p>
+<ol class="modules">{modules}</ol>
+<p class="note" style="margin-top:16px">Class timings and start dates: {ph("to be announced")}.</p>
+<h3 style="margin-top:36px">For colleges and companies: workshop versions</h3>
+<p>We can also teach this subject to your group, online or at your place.</p>
 <div class="grid three">
 <div class="card"><h4>1 day</h4><p>{c["one"]}</p></div>
 <div class="card"><h4>2 days</h4><p>{c["two"]}</p></div>
@@ -548,12 +551,12 @@ def course_page(p):
 </div></section>
 
 <section class="band"><div class="wrap grid three">
-<div class="card"><h2 class="h3">Fees</h2><p>Group fees depend on the number of days, the group and the place.</p><a class="more" href="workshops.html#fees">See workshop fees</a></div>
+<div class="card"><h2 class="h3">Fees</h2><p>Online course, fee per student: {ph("to be announced")}. Colleges and companies pay one fee for the whole group.</p><a class="more" href="workshops.html#fees">See group workshop fees</a></div>
 <div class="card"><h2 class="h3">Certificate</h2><p>You receive a certificate when you complete the programme and attend at least 80% of the sessions.</p><a class="more" href="terms.html">Read the terms</a></div>
 <div class="card"><h2 class="h3">A good next course</h2><p>{nxt["title"]}: {nxt["blurb"][0].lower() + nxt["blurb"][1:]}</p><a class="more" href="{COURSES[nxt["id"]]["page"]}">See {nxt["title"]}</a></div>
 </div></section>
 <section class="band deep"><div class="wrap row" style="justify-content:space-between">
-<div><h2 style="margin:0">Interested in this course?</h2><p class="lede" style="margin:8px 0 0">Tell us about yourself or your group, and we will suggest dates and a version that fits.</p></div>
+<div><h2 style="margin:0">Interested in this course?</h2><p class="lede" style="margin:8px 0 0">Tell us about yourself or your group, and we will reply with the details.</p></div>
 <div class="row"><a class="btn" href="{enquire}">Enquire</a><a class="btn alt" href="contact.html#whatsapp" data-wa="{esc(wa)}">WhatsApp us</a></div>
 </div></section>
 '''

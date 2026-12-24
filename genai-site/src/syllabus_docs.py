@@ -5,7 +5,7 @@ import pathlib
 import sys
 
 from build import BRAND, CFG, JOBS_NOTE, PROGRAMMES
-from courses import COURSES
+from courses import COURSE_HOURS, COURSES, HOURS_PER_MODULE
 
 
 def bullets(items):
@@ -20,18 +20,18 @@ def syllabus(p):
     c = COURSES[p["id"]]
     cell = 'style="border:1px solid #c9cfe8;padding:7px;vertical-align:top"'
     head = 'style="border:1px solid #c9cfe8;padding:7px;background-color:#e8ebfb;text-align:left"'
-    rows = "".join(f'<tr><td {cell}><b>Day {n}</b></td><td {cell}><b>{t}</b>{bullets(topics)}</td><td {cell}>{practice}</td></tr>'
-                   for n, (t, topics, practice) in enumerate(c["days"], 1))
+    rows = "".join(f'<tr><td {cell}><b>Module {n}</b><br>{HOURS_PER_MODULE} hours</td><td {cell}><b>{t}</b>{bullets(topics)}</td><td {cell}>{practice}</td></tr>'
+                   for n, (t, topics, practice) in enumerate(c["modules"], 1))
     versions = "".join(f"<tr><td {cell}><b>{a}</b></td><td {cell}>{b}</td></tr>" for a, b in [
-        ("1 day", c["one"]), ("2 days", c["two"]), ("5 days", "The full plan above."), ("Bootcamp (several weeks)", c["long"])])
+        ("1 day", c["one"]), ("2 days", c["two"]), ("Bootcamp (several weeks)", c["long"])])
     return f'''<!DOCTYPE html><html><head><meta charset="utf-8"><title>{p["title"]}: course syllabus</title></head><body>
 <h1>{p["title"]}: course syllabus</h1>
-<p>{BRAND}. Level: {p["level"]}. Online or on campus.</p><p>{p["blurb"]}</p>
+<p>{BRAND}. Level: {p["level"]}. {COURSE_HOURS} hours, live online.</p><p>{p["blurb"]}</p>
 <h2>Who can join</h2>{bullets(c["join"])}
 <h2>What you should already know</h2>{bullets(c["know"])}
-<h2>Five-day plan</h2>
-<table style="border-collapse:collapse;width:100%"><tr><th {head} width="12%">Day</th><th {head} width="56%">Topics</th><th {head} width="32%">Practice</th></tr>{rows}</table>
-<h2>Shorter and longer versions</h2><table style="border-collapse:collapse;width:100%"><tr><th {head} width="28%">Length</th><th {head} width="72%">What it covers</th></tr>{versions}</table>
+<h2>Course plan: {COURSE_HOURS} hours</h2><p>Class timings, start dates and batch size: to be announced.</p>
+<table style="border-collapse:collapse;width:100%"><tr><th {head} width="16%">Module</th><th {head} width="52%">Topics</th><th {head} width="32%">Practice</th></tr>{rows}</table>
+<h2>Workshop versions for colleges and companies</h2><table style="border-collapse:collapse;width:100%"><tr><th {head} width="28%">Length</th><th {head} width="72%">What it covers</th></tr>{versions}</table>
 <h2>Tools</h2><p>{", ".join(c["tools"])}. Tools change quickly, so we may replace one with a newer or more suitable tool.</p>
 <h2>Projects</h2>{bullets(c["projects"])}<p><b>You leave with:</b> {p["outcome"]}</p>
 <h2>Jobs you can prepare for</h2>
@@ -41,7 +41,7 @@ def syllabus(p):
 <h3>What else you may need</h3>{bullets(c["need"])}
 <p><i>{JOBS_NOTE}</i></p>
 <h2>Fees and certificate</h2>
-<p>Group fees depend on the number of days, the group and the place: <a href="{CFG["site_url"]}/workshops.html#fees">workshop fees</a>. You receive a certificate when you complete the programme and attend at least 80% of the sessions.</p>
+<p>Online course, fee per student: to be announced. Colleges and companies pay one fee for the whole group: <a href="{CFG["site_url"]}/workshops.html#fees">workshop fees</a>. You receive a certificate when you complete the programme and attend at least 80% of the sessions.</p>
 <p>Enquiries: {CFG["phone_display"]} (phone and WhatsApp), {CFG["email"]}</p>
 </body></html>'''
 

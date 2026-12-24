@@ -5,18 +5,21 @@ Review this file every three months: tools and job requirements in AI change qui
 Job notes come from a small sample of public listings, mostly in India. Never promise a job, a salary or a placement."""
 
 LISTINGS_CHECKED = "December 2026"
+COURSE_HOURS = 30  # set by the owner: each course is 30 hours, live online
+HOURS_PER_MODULE = 6
 
-# Keys match the ids in PROGRAMMES in build.py. days = the 5-day version: (title, topics, practice).
+# Keys match the ids in PROGRAMMES in build.py. modules = the 30-hour live online course,
+# five modules of HOURS_PER_MODULE hours each: (title, topics, practice). one, two and long = group workshop versions.
 COURSES = {
     "prompt": dict(
         page="course-prompt-engineering.html",
-        seo="Prompt engineering course: 5-day content, tools, projects and the jobs it can help you prepare for. For students, faculty, office staff and professionals. No coding needed.",
+        seo="Prompt engineering course: 30-hour online content, tools, projects and the jobs it can help you prepare for. For students, faculty, office staff and professionals. No coding needed.",
         join=["Students of any branch: engineering, management, arts, commerce or science",
               "Teachers, researchers and college staff",
               "Office staff, analysts, writers and marketing teams"],
         know=["Basic computer and internet skills", "Reading and writing simple English",
-              "No coding is needed. Day 5 has an optional first look at Python for those who want it"],
-        days=[
+              "No coding is needed. Module 5 has an optional first look at Python for those who want it"],
+        modules=[
             ("How AI models work, and your first good prompts",
              ["What a large language model does, in plain words", "What it does badly: made-up facts, old information and bias",
               "The parts of a good prompt: role, task, context, examples and format", "Safe use: what you should never paste into an AI tool"],
@@ -40,7 +43,7 @@ COURSES = {
         ],
         one="How AI models work, good prompts, common patterns and safe use.",
         two="The 1-day content, plus documents, data and checking quality.",
-        long="All five days, plus Python basics, working with model APIs and a larger project.",
+        long="The full course content, plus Python basics, working with model APIs and a larger project.",
         tools=["ChatGPT", "Claude", "Gemini", "Microsoft Copilot", "NotebookLM", "Excel or Google Sheets", "Python (optional)"],
         projects=["A tested prompt library for your subject or job", "A custom assistant that answers from your own documents",
                   "A quality report that scores AI answers with a rubric"],
@@ -56,12 +59,12 @@ COURSES = {
 
     "agentic": dict(
         page="course-agentic-ai.html",
-        seo="Agentic AI course: build AI agents with tools, RAG, MCP, LangGraph and n8n. See the 5-day content, projects and the jobs it can help you prepare for.",
+        seo="Agentic AI course: build AI agents with tools, RAG, MCP, LangGraph and n8n. See the 30-hour online content, projects and the jobs it can help you prepare for.",
         join=["Engineering and computer science students", "Developers, testers and IT support staff",
               "Managers and business teams, through a no-code track"],
         know=["Coding track: basic Python (variables, functions and lists)", "No-code track: good computer skills and a work process you want to automate",
               "Some practice with ChatGPT, Claude or a similar tool"],
-        days=[
+        modules=[
             ("What an AI agent is",
              ["Chatbot, workflow or agent: what is the difference?", "The parts of an agent: model, tools, memory and planning",
               "When a simple workflow is better than an agent", "Setting up Python, API keys and a safe workspace"],
@@ -85,7 +88,7 @@ COURSES = {
         ],
         one="What agents are, tool calling, and one working no-code automation.",
         two="The 1-day content, plus RAG and an agent that answers from documents.",
-        long="All five days, plus Python and API basics, databases, deployment and a longer capstone.",
+        long="The full course content, plus Python and API basics, databases, deployment and a longer capstone.",
         tools=["Python", "Claude, OpenAI or Gemini API", "LangGraph", "CrewAI", "n8n", "Model Context Protocol (MCP)", "A vector database such as Chroma", "GitHub"],
         projects=["An office automation built in n8n", "A document assistant that shows its sources", "A capstone agent with an approval step and test cases"],
         first=[("AI automation engineer", "Connects AI models to office tools and automates tasks. Listings ask for 0 to 3 years, and some welcome freshers with strong projects."),
@@ -99,10 +102,10 @@ COURSES = {
 
     "multiagent": dict(
         page="course-multi-agent-systems.html",
-        seo="Multi-agent systems course: orchestration, A2A and MCP, tracing, testing and a capstone. See the 5-day content and the jobs it can help you prepare for.",
+        seo="Multi-agent systems course: orchestration, A2A and MCP, tracing, testing and a capstone. See the 30-hour online content and the jobs it can help you prepare for.",
         join=["Final-year engineering students who have already built an agent", "Software developers and AI teams", "Faculty who guide AI projects"],
         know=["Good Python", "Our Agentic AI course, or experience of building one agent with tools", "Git, and basic knowledge of APIs"],
-        days=[
+        modules=[
             ("When one agent is not enough",
              ["Signs that a task needs more than one agent", "The costs: more tokens, more delay and more ways to fail", "Giving each agent a role, tools and limits",
               "Planning a system on paper first"],
@@ -124,7 +127,7 @@ COURSES = {
         ],
         one="When to use several agents, the main patterns and a guided demonstration.",
         two="The 1-day content, plus building an orchestrator with worker agents.",
-        long="All five days, plus cloud deployment, larger test sets and a team capstone.",
+        long="The full course content, plus cloud deployment, larger test sets and a team capstone.",
         tools=["Python", "LangGraph", "CrewAI", "Google Agent Development Kit (ADK)", "Microsoft Agent Framework", "MCP and A2A", "A tracing tool such as Langfuse", "Docker"],
         projects=["A research team of agents that plans, searches, writes and reviews", "A traced and tested version with a cost report", "A capstone application for your college or company"],
         first=[("Junior AI engineer or AI agent developer", "A multi-agent project makes your portfolio stronger for these roles. Freshers should not expect to start as a multi-agent specialist.")],
@@ -137,10 +140,10 @@ COURSES = {
 
     "fde": dict(
         page="course-forward-deployed-engineering.html",
-        seo="Forward deployed engineering (FDE) course: client discovery, AI prototypes, integration and deployment. See the 5-day content and the jobs it can help you prepare for.",
+        seo="Forward deployed engineering (FDE) course: client discovery, AI prototypes, integration and deployment. See the 30-hour online content and the jobs it can help you prepare for.",
         join=["Software, data and support engineers who like working with clients", "Final-year engineering students with good projects", "Consultants with a technical background"],
         know=["Working knowledge of Python", "Basic SQL and APIs", "Comfort in speaking and writing to clients in English"],
-        days=[
+        modules=[
             ("The role, and finding the real problem",
              ["What a forward deployed engineer (FDE) does, and how it differs from sales or support", "Questions to ask a client in the first meeting",
               "Studying the client's users, data and limits", "Writing a one-page problem statement"],
@@ -148,7 +151,7 @@ COURSES = {
             ("A quick prototype",
              ["Choosing the smallest version worth showing", "Building with a model API and a simple web interface", "Using AI coding tools well, and checking their code",
               "Giving a clear demo"],
-             "Build and demonstrate a prototype on the same day."),
+             "Build a small prototype quickly and demonstrate it."),
             ("Connecting to the client's systems",
              ["REST APIs, webhooks and login methods", "Reading databases with SQL", "Using client documents with RAG", "Messy data, missing data and private data"],
              "Connect your prototype to a sample database and a set of documents."),
@@ -161,7 +164,7 @@ COURSES = {
         ],
         one="The FDE role, client discovery and a quick prototype demonstration.",
         two="The 1-day content, plus building and presenting your own prototype.",
-        long="All five days, plus deeper work in cloud, databases and agents, and two full client engagements.",
+        long="The full course content, plus deeper work in cloud, databases and agents, and two full client engagements.",
         tools=["Python and FastAPI", "Streamlit or a similar interface tool", "SQL and PostgreSQL", "Claude, OpenAI or Gemini API", "LangGraph and MCP", "Docker", "GitHub", "One cloud service"],
         projects=["A prototype built from a client interview", "The same solution connected to a database and documents", "A complete engagement file: brief, demo, deployment, updates and hand-over notes"],
         first=[("Forward deployed engineer (junior)", "Recent listings in India for 0 to 3 years ask for Python, SQL, APIs, Docker and AI agent skills. Some ask for a computer science or related degree."),
@@ -174,10 +177,10 @@ COURSES = {
 
     "aieng": dict(
         page="course-ai-engineering.html",
-        seo="AI engineering course: RAG, vector databases, testing, FastAPI, Docker, deployment and security. See the 5-day content and the jobs it can help you prepare for.",
+        seo="AI engineering course: RAG, vector databases, testing, FastAPI, Docker, deployment and security. See the 30-hour online content and the jobs it can help you prepare for.",
         join=["Engineering, computer science and MCA students", "Software developers moving into AI", "Faculty who teach AI, data science or software subjects"],
         know=["Python, including functions, files and packages", "Basic use of Git and the command line", "Basic web or API knowledge is helpful"],
-        days=[
+        modules=[
             ("Building with AI models",
              ["What an AI engineer does, compared with a data scientist or ML engineer", "Calling model APIs: messages, settings, streaming and cost",
               "Running an open-source model", "Structured output and tool calling"],
@@ -198,7 +201,7 @@ COURSES = {
         ],
         one="Model APIs, structured output and a first look at RAG.",
         two="The 1-day content, plus building a full RAG application.",
-        long="All five days, plus agents, a web front end, cloud practice and a larger capstone.",
+        long="The full course content, plus agents, a web front end, cloud practice and a larger capstone.",
         tools=["Python", "FastAPI", "Hugging Face", "LangChain or LlamaIndex", "Chroma, FAISS or pgvector", "Docker", "GitHub and GitHub Actions", "One cloud service"],
         projects=["An AI service with its own API", "A RAG application with measured results", "A deployed capstone with tests, monitoring and a security check"],
         first=[("AI engineer (junior)", "Builds AI features. Listings for 0 to 2 years ask for Python, RAG, vector databases, Docker and Git."),
@@ -212,10 +215,10 @@ COURSES = {
 
     "product": dict(
         page="course-ai-product-development.html",
-        seo="AI product development course for managers, MBA students and founders: use cases, prototypes, metrics and governance. See the 5-day content and the jobs it can help you prepare for.",
+        seo="AI product development course for managers, MBA students and founders: use cases, prototypes, metrics and governance. See the 30-hour online content and the jobs it can help you prepare for.",
         join=["MBA and management students", "Business analysts, project managers and product teams", "Founders and working professionals from any field"],
         know=["Basic computer skills, including spreadsheets", "Interest in how a business or service works", "No coding is needed"],
-        days=[
+        modules=[
             ("Finding a problem worth solving",
              ["What AI can and cannot do today", "Talking to users and mapping their work", "Listing and scoring AI use cases", "When not to use AI"],
              "Score ten ideas and choose one for your project."),
@@ -234,7 +237,7 @@ COURSES = {
         ],
         one="What AI can do, choosing use cases and writing a short brief.",
         two="The 1-day content, plus a simple prototype and user test.",
-        long="All five days, plus market research, a stronger prototype and a pitch to a guest panel.",
+        long="The full course content, plus market research, a stronger prototype and a pitch to a guest panel.",
         tools=["ChatGPT, Claude or Gemini", "Figma", "A no-code AI app builder", "Excel or Google Sheets", "Jira or Trello", "Miro or a similar whiteboard"],
         projects=["A scored list of AI use cases", "A product brief with cost, value and risk", "A tested prototype with an evaluation sheet and pitch"],
         first=[("Junior or associate product manager", "Helps plan features, write user stories and test with users. These openings are fewer, and competition is strong."),
