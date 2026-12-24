@@ -653,6 +653,10 @@ PAGES["join.html"] = dict(
 <div>
 <h2>Why join</h2>
 <ul class="tick"><li>Work on AI projects and training for colleges and companies</li><li>Teach the topics that matter now: generative AI, agents, multi-agent systems and AI engineering</li><li>Join a network of practitioners across India, the UAE and other countries</li><li>Your profile on our website once you are selected and agree</li></ul>
+<div class="card" id="payment" style="margin-top:20px">
+<h3>Payment</h3>
+<p style="margin:0">Payment varies with each assignment. It depends on factors such as the number of training days, the participants' level and the type of work, and is discussed and agreed with you before each assignment.</p>
+</div>
 </div>
 <div>
 <h2>How it works</h2>
@@ -660,7 +664,7 @@ PAGES["join.html"] = dict(
 <li><b>Apply</b>Fill in the form below. It takes about five minutes.</li>
 <li><b>Review</b>We review your profile and contact shortlisted experts.</li>
 <li><b>Conversation</b>A short call about your expertise and availability.</li>
-<li><b>Assignments</b>We match you to suitable projects. Terms for each assignment are agreed with you before it starts.</li>
+<li><b>Assignments</b>We match you to suitable projects. Payment and terms for each assignment are agreed with you before it starts.</li>
 </ol>
 </div>
 </div></section>
