@@ -43,6 +43,7 @@ def cfg_or_ph(key, text="to be announced"):
 
 
 EMAIL = f'<a href="mailto:{CFG["email"]}">{CFG["email"]}</a>'
+EMAIL_INFO = f'<a href="mailto:{CFG["email_info"]}">{CFG["email_info"]}</a>'
 PHONE = f'<a href="tel:{CFG["phone"].replace("-", "")}">{CFG["phone_display"]}</a>'
 EISSN = cfg_or_ph("eissn", "to be assigned after the first issue")
 FREQ = cfg_or_ph("frequency")
@@ -207,7 +208,7 @@ def footer(rel=""):
 </form>
 </div>
 </div>
-<div class="base"><span class="cc"><a href="{LICENCE_URL}" rel="license">{CC_BADGE}</a><span>Articles are published under the <a href="{LICENCE_URL}" rel="license">CC BY 4.0</a> licence.</span></span><span>&copy; <span id="year">2026</span> {PRESS} &middot; <a href="{rel}contact.html">Contact</a></span></div>
+<div class="base"><span class="cc"><a href="{LICENCE_URL}" rel="license">{CC_BADGE}</a><span>Articles are published under the <a href="{LICENCE_URL}" rel="license">CC BY 4.0</a> licence.</span></span><span>&copy; <span id="year">2026</span> {PRESS}. A unit of Smart Tech Solutions. &middot; <a href="{rel}contact.html">Contact</a></span></div>
 </div></footer>
 <a class="wa-float" href="{rel}contact.html#whatsapp" data-wa="Hello NIJISET editorial office, I have a question." aria-label="Message the editorial office on WhatsApp">{WA_ICON}</a>
 <script src="{rel}js/main.js" defer></script>
@@ -737,7 +738,7 @@ def contact():
     body = page_title("Contact", "Contact the editorial office", "Questions about scope, submissions, review status or joining the board? We reply to every message.", "Contact") + f'''
 <section class="band"><div class="wrap grid two" style="align-items:start">
 <div class="ways">
-<div><h3>Email</h3><p>{EMAIL}</p><p class="note">For a submission, please quote your manuscript number if you have one.</p></div>
+<div><h3>Email</h3><p>Papers and reviews: {EMAIL}<br>General questions: {EMAIL_INFO}</p><p class="note">For a submission, please quote your manuscript number if you have one.</p></div>
 <div id="whatsapp"><h3>WhatsApp and phone</h3><p>{PHONE}</p><a class="btn wa" href="#" data-wa="Hello NIJISET editorial office, I have a question.">Message us on WhatsApp</a></div>
 <div><h3>Postal address</h3><p>Editorial Office, {ABBR}<br>{PRESS}<br>{ph("Address to be added")}</p></div>
 <div><h3>Publisher</h3><p><a href="{PRESS_URL}/">{PRESS}</a></p></div>

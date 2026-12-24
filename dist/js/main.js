@@ -5,7 +5,7 @@
     formsLive: true,
     // WhatsApp number in international format, digits only, e.g. 91XXXXXXXXXX. Empty = not set yet.
     whatsapp: '917083549388',
-    email: 'smartwritingconsultancy@gmail.com'
+    email: 'info@nxtgenpress.com'
   };
 
   // Mobile menu

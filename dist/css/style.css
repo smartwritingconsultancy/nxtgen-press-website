@@ -138,8 +138,9 @@ ul.tick li::before{content:"";position:absolute;left:4px;top:.55em;width:12px;he
 .filters input{flex:1 1 240px}
 .books{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
 .book{display:flex;flex-direction:column;gap:6px}
-.cover{aspect-ratio:2/3;border-radius:4px 10px 10px 4px;padding:18px 16px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 8px 0 0 rgba(0,0,0,.18),0 10px 20px -10px rgba(0,0,0,.45);font-family:var(--serif)}
-.cover-img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:4px 10px 10px 4px;box-shadow:0 10px 20px -10px rgba(0,0,0,.45)}
+.book[hidden]{display:none}
+.cover{aspect-ratio:5/8;border-radius:4px 10px 10px 4px;padding:18px 16px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 8px 0 0 rgba(0,0,0,.18),0 10px 20px -10px rgba(0,0,0,.45);font-family:var(--serif)}
+.cover-img{display:block;width:100%;aspect-ratio:5/8;object-fit:cover;border-radius:4px 10px 10px 4px;box-shadow:0 10px 20px -10px rgba(0,0,0,.45)}
 .cover b{font-size:19px;line-height:1.15}
 .cover small{font-family:var(--sans);font-size:13px;opacity:.9}
 .book h3{font-size:17px;margin:6px 0 0}
@@ -192,3 +193,9 @@ footer .msg{background:#2a2629;color:#fff}
 
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 @media(max-width:600px){table{font-size:13px}}
+
+/* Policy pages */
+.policy{max-width:820px}
+.policy h2{font-size:clamp(21px,2.4vw,26px);margin-top:1.5em}
+.policy ul{padding-left:22px;margin:0 0 1em}
+.policy li{margin:6px 0}

@@ -58,5 +58,5 @@ Uploaded files are kept in the Netlify dashboard. Set `PREVIEW=1` when building 
 1. Add new site > Import from Git > this repo, branch `main`.
 2. Base directory: `journal-site` (publish `dist`, no build command; `journal-site/netlify.toml` sets this).
 3. Add the domain `www.nxtgenjournals.com` as primary, and `nxtgenjournals.com` (Netlify redirects it to www).
-4. The address `editor@nxtgenjournals.com` needs a mailbox or forwarding set up at the domain registrar or an
-   email provider before launch.
+4. `editor@nxtgenjournals.com` and `info@nxtgenjournals.com` forward to the team mailbox through Cloudflare Email
+   Routing. Change them in Cloudflare, not at the domain registrar.

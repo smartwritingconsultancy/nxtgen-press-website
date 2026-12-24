@@ -9,6 +9,7 @@ OUT = pathlib.Path(__file__).resolve().parent.parent / "dist"
 SITE_URL = "https://nxtgenpress.com"  # primary domain in Netlify; www redirects here (see dist/_redirects)
 PRESS = "NxtGen Skills and Research Press"
 AI = "GenAI Smart Solutions"
+PARENT = "Smart Tech Solutions"  # registered business; both brands are units of it
 
 
 def ph(text):
@@ -17,8 +18,9 @@ def ph(text):
 
 
 PHONE = '<a href="tel:+917083549388">+91 70835 49388</a>'
-EMAIL = '<a href="mailto:smartwritingconsultancy@gmail.com">smartwritingconsultancy@gmail.com</a>'
-ADDRESS = ph("Office address to be added")
+EMAIL = '<a href="mailto:info@nxtgenpress.com">info@nxtgenpress.com</a>'
+EMAIL_SUBMIT = '<a href="mailto:submissions@nxtgenpress.com">submissions@nxtgenpress.com</a>'  # manuscripts
+ADDRESS = "49-48-12/A, NGGOs Colony, near IOCL Petrol Bunk,<br>Akkayyapalem, Visakhapatnam,<br>Andhra Pradesh - 530016"
 
 LOGO_PRESS = '''<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#7a1f3d"/><path d="M8 12c4-1.6 8-1.2 12 1.2V30c-4-2.4-8-2.8-12-1.2z" fill="#fff"/><path d="M32 12c-4-1.6-8-1.2-12 1.2V30c4-2.4 8-2.8 12-1.2z" fill="#f5d27a"/></svg>'''
 LOGO_AI = '''<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#2433b8"/><path d="M8 26c4-1.6 8-1.2 12 1.2 4-2.4 8-2.8 12-1.2" stroke="#fff" stroke-width="2.4" fill="none"/><g fill="#3fd8e6"><circle cx="20" cy="11" r="3"/><circle cx="11" cy="17" r="2.4"/><circle cx="29" cy="17" r="2.4"/></g><path d="M20 11 11 17M20 11l9 6M11 17l9 6 9-6M20 11v12" stroke="#fff" stroke-width="1.4" opacity=".8"/></svg>'''
@@ -38,13 +40,14 @@ ORG_SCHEMA = {
          "url": SITE_URL + "/", "logo": SITE_URL + "/img/logo-press.svg",
          "description": "Academic and professional book publisher in India for authors, researchers, faculty and institutions.",
          "areaServed": "IN",
-         "email": "smartwritingconsultancy@gmail.com", "telephone": "+91-7083549388",
-         "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "telephone": "+91-7083549388", "email": "smartwritingconsultancy@gmail.com", "areaServed": "IN", "availableLanguage": ["English"]},
-         "subOrganization": {"@id": SITE_URL + "/#genai"}},
+         "address": {"@type": "PostalAddress", "streetAddress": "49-48-12/A, NGGOs Colony, near IOCL Petrol Bunk, Akkayyapalem", "addressLocality": "Visakhapatnam", "addressRegion": "Andhra Pradesh", "postalCode": "530016", "addressCountry": "IN"},
+         "email": "info@nxtgenpress.com", "telephone": "+91-7083549388",
+         "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "telephone": "+91-7083549388", "email": "info@nxtgenpress.com", "areaServed": "IN", "availableLanguage": ["English"]},
+         "parentOrganization": {"@type": "Organization", "name": PARENT}},
         {"@type": "Organization", "@id": SITE_URL + "/#genai", "name": AI,
          "url": SITE_URL + "/genai.html", "logo": SITE_URL + "/img/logo-genai.svg",
          "description": "AI tools, workshops and training for students, faculty and institutions.",
-         "parentOrganization": {"@id": SITE_URL + "/#press"}},
+         "parentOrganization": {"@type": "Organization", "name": PARENT}},
     ],
 }
 
@@ -89,7 +92,7 @@ def header(path, ai=False):
         f'<a href="{p}"{" aria-current=page" if p == path else ""}>{n}</a>' for p, n in NAV
     )
     ai_cur = ' aria-current="page"' if path == "genai.html" else ""
-    logo = (f'<a class="logo" href="genai.html">{LOGO_AI}<span>{AI}<small>by NxtGen Skills and Research Press</small></span></a>'
+    logo = (f'<a class="logo" href="genai.html">{LOGO_AI}<span>{AI}<small>A unit of {PARENT}</small></span></a>'
             if ai else
             f'<a class="logo" href="index.html">{LOGO_PRESS}<span>NxtGen Press<small>Skills and Research</small></span></a>')
     return f'''<header class="top"><div class="wrap">
@@ -128,7 +131,7 @@ def footer():
 </form>
 </div>
 </div>
-<div class="base"><span>&copy; <span id="year">2026</span> {PRESS}. {AI} is a unit of {PRESS}.</span><span><a href="contact.html">Contact</a> &middot; <a href="privacy.html">Privacy</a></span></div>
+<div class="base"><span>&copy; <span id="year">2026</span> {PRESS}. A unit of {PARENT}.</span><span><a href="contact.html">Contact</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="refunds.html">Refunds</a> &middot; <a href="delivery.html">Delivery</a></span></div>
 </div></footer>
 <a class="wa-float" href="contact.html#whatsapp" data-wa="Hello NxtGen Press, I have an enquiry." aria-label="Message us on WhatsApp">{WA_ICON}</a>
 <script src="js/main.js" defer></script>
@@ -269,7 +272,6 @@ PAGES["index.html"] = dict(
 <section class="band"><div class="wrap">
 <div class="row" style="justify-content:space-between;align-items:end"><div><h2>From our catalogue</h2><p class="lede">Books by our authors across disciplines.</p></div><a class="btn alt" href="books.html">Browse all books</a></div>
 <div class="books" style="margin-top:20px">{{BOOKS4}}</div>
-<p class="note" style="margin-top:14px">Entries named "Sample" are placeholders. More titles will be added soon.</p>
 </div></section>
 
 <section class="brands" aria-label="Our two brands">
@@ -286,14 +288,14 @@ PAGES["index.html"] = dict(
 
 PAGES["about.html"] = dict(
     title="About us",
-    desc="About NxtGen Skills and Research Press, an academic and professional publisher in India, and its AI training unit GenAI Smart Solutions.",
+    desc="About NxtGen Skills and Research Press, an academic and professional publisher in India, and its sister brand GenAI Smart Solutions.",
     body=page_title("About us", "An academic and professional publisher built to help Indian authors, researchers and institutions share their work with the world.") + f'''
 <section class="band"><div class="wrap grid two">
 <div>
 <h2>Who we are</h2>
 <p>{PRESS} publishes academic, reference and professional books. We work with first-time authors, experienced researchers, faculty members and institutions that want their work edited, designed and published to a high standard.</p>
 <p>Our team combines editing, book design and publishing experience with an understanding of research writing, so your book is accurate, readable and ready for print and eBook stores.</p>
-<p>{AI} is our unit for artificial intelligence. It offers AI tools, workshops and training so that students and educators can use these tools responsibly in research and teaching.</p>
+<p>{PRESS} and {AI} are units of {PARENT}. {AI} is our sister brand for artificial intelligence. It offers AI tools, workshops and training so that students and educators can use these tools responsibly in research and teaching.</p>
 </div>
 <div class="card">
 <h3>Our mission</h3>
@@ -314,12 +316,29 @@ PAGES["about.html"] = dict(
 {CTA_BAND}''')
 
 # Real books are dicts (leave out any detail not confirmed yet); tuples are sample placeholders.
+# A book with no "amazon" link shows as "Coming soon". Once it is on sale, add "amazon" and replace
+# "formats" with "editions", as in the first book.
+SERIES = "NxtGen AI Essentials"
+ALL_FORMATS = ["Paperback", "Hardcover", "Kindle"]
 BOOKS = [
     {"title": "The Silent Mind", "subtitle": "Neuralese and the Future of AI Oversight",
-     "author": "Dr. Ramesh Rudrapati", "cat": "computing", "cover": "img/the-silent-mind-cover.webp",
+     "author": "Dr. Ramesh Rudrapati", "cat": "computing", "series": SERIES,
+     "cover": "img/the-silent-mind-cover.webp",
      "amazon": "https://www.amazon.com/dp/B0HVP3JK5S",
      "editions": [("Paperback", "ISBN", "9798150906587"), ("Hardcover", "ISBN", "9798150907829"),
                   ("Kindle", "ASIN", "B0HVKCWVXM")]},
+    {"title": "Reading the Machine Mind", "subtitle": "Interpretability and the Science of Understanding AI",
+     "author": "Dr. Ramesh Rudrapati", "cat": "computing", "series": SERIES,
+     "cover": "img/reading-the-machine-mind-cover.webp", "formats": ALL_FORMATS},
+    {"title": "The Agent Society", "subtitle": "Multi-Agent AI Systems: Collaboration, Coordination and Control",
+     "author": "Dr. Ramesh Rudrapati", "cat": "computing", "series": SERIES,
+     "cover": "img/the-agent-society-cover.webp", "formats": ALL_FORMATS},
+    {"title": "World Models", "subtitle": "How AI Learns to Predict, Plan and Act in the Physical World",
+     "author": "Dr. Ramesh Rudrapati", "cat": "computing", "series": SERIES,
+     "cover": "img/world-models-cover.webp", "formats": ALL_FORMATS},
+    {"title": "Forward Deployed Engineering", "subtitle": "Turning Frontier AI into Business Value",
+     "author": "Dr. Ramesh Rudrapati", "cat": "computing", "series": SERIES,
+     "cover": "img/forward-deployed-engineering-cover.webp", "formats": ALL_FORMATS},
     ("Sample title in Engineering", "engineering", "#1d6f78"),
     ("Sample title in Management", "management", "#7a1f3d"),
     ("Sample title in Education", "education", "#b07a00"),
@@ -338,9 +357,12 @@ def book_card(b):
     if isinstance(b, dict):
         eds = b.get("editions", [])
         ids = "".join(f"<p>{f} {kind}: {num}</p>" for f, kind, num in eds) or f'<p>ISBN: {ph("to be added")}</p>'
-        formats = ", ".join(f for f, _, _ in eds) or ph("to be added")
-        return f'''<article class="book" data-cat="{b["cat"]}"><img class="cover-img" src="{b["cover"]}" width="800" height="1280"alt="Cover of {b["title"]} by {b["author"]}">
-<h3>{b["title"]}</h3><p>{b["subtitle"]}</p><p>{CATS[b["cat"]]}</p><p>Author: {b["author"]}</p><p>Formats: {formats}</p>{ids}<p><a href="{b["amazon"]}" target="_blank" rel="noopener" aria-label="View {b["title"]} on Amazon (opens in a new tab)">View on Amazon</a></p></article>'''
+        formats = ", ".join([f for f, _, _ in eds] or b.get("formats", [])) or ph("to be added")
+        series = f'<p>{b["series"]} series</p>' if b.get("series") else ""
+        buy = (f'<p><a href="{b["amazon"]}" target="_blank" rel="noopener" aria-label="View {b["title"]} on Amazon (opens in a new tab)">View on Amazon</a></p>'
+               if b.get("amazon") else "<p><b>Coming soon</b></p>")
+        return f'''<article class="book" data-cat="{b["cat"]}"><img class="cover-img" src="{b["cover"]}" width="800" height="1280" loading="lazy" alt="Cover of {b["title"]} by {b["author"]}">
+<h3>{b["title"]}</h3><p>{b["subtitle"]}</p>{series}<p>{CATS[b["cat"]]}</p><p>Author: {b["author"]}</p><p>Formats: {formats}</p>{ids}{buy}</article>'''
     t, c, col = b
     return f'''<article class="book" data-cat="{c}"><div class="cover" style="background:{col}" aria-hidden="true"><b>{t}</b><small>NxtGen Press</small></div>
 <h3>{t}</h3><p>{CATS[c]}</p><p>Author: {ph("to be added")}</p><p>ISBN: {ph("to be added")}</p><p>Formats: Paperback, Kindle</p></article>'''
@@ -366,10 +388,10 @@ def book_schema(b):
     return item
 
 
-# Only real books go in the structured data, so search engines never see the samples.
+# Only books on sale go in the structured data, so search engines never see samples or coming titles.
 BOOK_SCHEMA = {"@context": "https://schema.org", "@type": "ItemList", "name": "NxtGen Press book catalogue",
                "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": book_schema(b)}
-                                   for i, b in enumerate(b for b in BOOKS if isinstance(b, dict))]}
+                                   for i, b in enumerate(b for b in BOOKS if isinstance(b, dict) and b.get("amazon"))]}
 
 PAGES["books.html"] = dict(
     title="Book catalogue",
@@ -431,7 +453,7 @@ PAGES["publish.html"] = dict(
 <div class="grid">
 {"".join(f'<div class="card pk{" feature" if f else ""}"><p class="k">{"Most chosen" if f else "Package"}</p><h3>{n}</h3><p>{d}</p><p class="price">{ph("Price to be added")}</p><ul class="tick">{"".join(f"<li>{x}</li>" for x in items)}</ul><a class="btn{"" if f else " alt"}" href="#submit">Choose {n}</a></div>' for n, d, items, f in PACKAGES)}
 </div>
-<p class="note" style="margin-top:14px">Package contents are a draft for you to confirm. Prices will be added once finalised.</p>
+<p class="note" style="margin-top:14px">We confirm the exact contents and price of your package in a written quotation. Prices will be added here once finalised.</p>
 </div></section>
 
 <section class="band" id="guidelines"><div class="wrap grid two">
@@ -444,7 +466,7 @@ PAGES["publish.html"] = dict(
 <div>
 <h2>Submit your manuscript</h2>
 <p>Fill in the form and attach your manuscript. We usually reply within a few working days with feedback and next steps.</p>
-<p>Prefer to talk first? <a href="contact.html#whatsapp" data-wa="Hello, I would like to publish a book with NxtGen Press.">Message us on WhatsApp</a> or email {EMAIL}.</p>
+<p>Prefer to talk first? <a href="contact.html#whatsapp" data-wa="Hello, I would like to publish a book with NxtGen Press.">Message us on WhatsApp</a> or email {EMAIL_SUBMIT}.</p>
 </div>
 <form class="card" name="manuscript" method="POST" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="company" data-form data-ok="Thank you. Your manuscript has been received. We will reply by email.">
 <input type="hidden" name="form-name" value="manuscript">
@@ -623,9 +645,9 @@ PAGES["contact.html"] = dict(
 <div class="ways">
 <h2>Other ways to reach us</h2>
 <div id="whatsapp"><h3>WhatsApp</h3><p>+91 70835 49388</p><a class="btn wa" href="#whatsapp" data-wa="Hello NxtGen Press, I have an enquiry.">{WA_ICON.replace('viewBox', 'width="20" height="20" viewBox')} Chat on WhatsApp</a></div>
-<div id="contact-email"><h3>Email</h3><p>{EMAIL}</p></div>
+<div id="contact-email"><h3>Email</h3><p>General enquiries: {EMAIL}<br>Manuscripts: {EMAIL_SUBMIT}</p></div>
 <div><h3>Phone</h3><p>{PHONE}</p></div>
-<div><h3>Office</h3><p>{ADDRESS}</p><p class="note">Office hours: {ph("to be added")}</p></div>
+<div><h3>Office</h3><p>{PRESS}<br>{ADDRESS}</p><p class="note">Office hours: {ph("to be added")}</p></div>
 </div>
 </div></section>
 <script>
@@ -635,15 +657,75 @@ PAGES["contact.html"] = dict(
 PAGES["privacy.html"] = dict(
     title="Privacy policy",
     desc="How NxtGen Skills and Research Press collects and uses information sent through this website.",
-    body=page_title("Privacy policy", "A draft policy to be reviewed before launch.") + f'''
+    body=page_title("Privacy policy", "How we collect, use and protect the details you send us.") + f'''
 <section class="band"><div class="wrap">
-<p class="note">Draft for review. Please have it checked against the Digital Personal Data Protection Act, 2023, before the site goes live.</p>
 <h2>What we collect</h2><p>When you use our forms we collect the details you enter, such as your name, email, phone number, message and any manuscript you upload.</p>
 <h2>How we use it</h2><p>We use these details only to reply to you, review your manuscript, provide the services you ask for and, if you subscribe, send our newsletter.</p>
 <h2>Manuscripts</h2><p>Manuscripts are kept confidential and are shared only with the editors and designers working on your book.</p>
 <h2>Your choices</h2><p>You can unsubscribe from the newsletter at any time and ask us to correct or delete your details by contacting us at {EMAIL}.</p>
-<p>Last updated: {ph("date to be added")}</p>
+<p>Last updated: 24 December 2026</p>
 </div></section>''')
+
+
+# ---------------------------------------------------------------- terms, refunds, delivery
+# Standard terms, to be corrected by the owner if needed. When GST registration is approved, update the GST wording in the terms.
+def policy_page(title, desc, lede, sections):
+    body = "".join(f"<h2>{h}</h2>\n{b}\n" for h, b in sections)
+    return dict(title=title, desc=desc, body=page_title(title, lede) + f"""
+<section class="band"><div class="wrap policy">
+{body}
+<p>Last updated: 24 December 2026</p>
+</div></section>""")
+
+
+POLICY_COMPLAINTS = ("Complaints and grievance officer", f"""<p>If something goes wrong, please write to us first. Our grievance officer will acknowledge your complaint within 48 hours and aim to resolve it within one month.</p>
+<p>Grievance officer: Dr. Ramesh Rudrapati<br>Email: {EMAIL}<br>Phone: {PHONE}<br>Address:<br>{PRESS}<br>{ADDRESS}</p>""")
+
+PAGES["terms.html"] = policy_page(
+    "Terms and conditions",
+    "Terms for using this website and buying publishing services from NxtGen Skills and Research Press, a unit of Smart Tech Solutions.",
+    "The terms for using this website and our publishing services.", [
+    ("Who we are", f"<p>This website is run by {PRESS}, a unit of {PARENT}. In these terms, &ldquo;we&rdquo; and &ldquo;us&rdquo; mean {PARENT}, and &ldquo;you&rdquo; means the person or institution using this website or our services.</p>"),
+    ("Our services", '<p>We offer book publishing packages and separate services such as editing, formatting, cover design, ISBN support and Amazon KDP set-up. What is included in your order is written in the quotation or publishing agreement we send you. If that agreement says something different from this page, the agreement applies.</p>'),
+    ("Prices and payment", f"<p>We confirm the full price in writing before you pay. Prices are in Indian rupees. Our GST registration is in process, and we do not charge GST until it is complete. After that, GST will be added where it applies, and our GST number will be shown here and on invoices. You pay 50% in advance and the remaining 50% before we send the final files or publish the book, unless your quotation says otherwise.</p><p>Work starts after we receive your written approval and the first payment.</p>"),
+    ("Your manuscript", "<ul><li>You keep the copyright to your work.</li><li>You confirm that the work is your own, or that you have permission for any material by others.</li><li>You are responsible for the accuracy of the content.</li><li>We may decline work that is plagiarised, unlawful or harmful.</li></ul>"),
+    ("Proofs and changes", f"<p>We share proofs for your approval before publishing. Two rounds of changes are included. Changes after final approval, or beyond the agreed scope, may cost extra. We tell you the cost before starting them.</p>"),
+    ("Amazon and other stores", "<p>Books are sold through stores such as Amazon, which have their own rules, prices and review times. We cannot control or promise their approval, delivery times, sales or rankings.</p>"),
+    ("Royalties", "<p>Royalties and how they are paid are set out in your publishing agreement.</p>"),
+    ("Cancellations and refunds", '<p>Please read our <a href="refunds.html">cancellation and refund policy</a>.</p>'),
+    ("Using this website", "<p>You may read and share our pages. Please do not copy the text, logos or book covers for business use without our permission, or misuse the forms or the website.</p>"),
+    ("Law", f"<p>These terms follow the laws of India. Courts with jurisdiction: Visakhapatnam, Andhra Pradesh. Nothing here takes away your rights under consumer law.</p>"),
+    POLICY_COMPLAINTS,
+])
+
+PAGES["refunds.html"] = policy_page(
+    "Cancellation and refund policy",
+    "How to cancel a publishing service or report a problem with a book, and how refunds from NxtGen Skills and Research Press work.",
+    "How to cancel an order, and when money is returned.", [
+    ("How to cancel", f"<p>Email {EMAIL} with your name, book title and invoice number. We will reply in writing to confirm the cancellation and any refund.</p>"),
+    ("Publishing packages and services", f"""<p>The refund depends on how much work has been done.</p>
+<ul><li><b>Before work starts:</b> full refund.</li>
+<li><b>After editing or design has started:</b> we refund the part of the work not yet done. We tell you in writing how we worked out the amount.</li>
+<li><b>After you approve the final files, or the book is published:</b> no refund, but we correct our own mistakes free of charge.</li></ul>
+<p>Money already spent with others for your book with your approval, such as printing, cannot be refunded. We show you the bill if you ask.</p>"""),
+    ("If we cannot do the work", "<p>If we cancel your order or cannot provide the service, we refund the payment for work that has not been delivered.</p>"),
+    ("Books bought from us", f"<p>If a book reaches you damaged, misprinted, or different from what you ordered, email us a photo within 7 days of delivery. We will replace it free or refund you in full. If a book arrives later than the date we gave you, you can return it for a refund, unless the delay was caused by events outside anyone&rsquo;s control. We do not take returns only because you changed your mind.</p>"),
+    ("Books bought on Amazon or other stores", "<p>The store handles these orders, so please ask for a return or refund there. The store&rsquo;s own policy applies.</p>"),
+    ("How refunds are paid", f"<p>Approved refunds go back to the original payment method. Time taken after approval: 7 to 10 working days. Your bank may need extra time to show the amount.</p>"),
+    POLICY_COMPLAINTS,
+])
+
+PAGES["delivery.html"] = policy_page(
+    "Shipping and delivery policy",
+    "How NxtGen Skills and Research Press delivers publishing work, author copies and book orders.",
+    "How you receive your files, services and printed books.", [
+    ("Publishing services", "<p>Edited files, proofs and final files are sent by email or a download link. Nothing is shipped for these services. The schedule for your book is written in your quotation or publishing agreement.</p>"),
+    ("Delays", "<p>The schedule depends on receiving your manuscript, corrections and approvals on time. If we expect a delay on our side, we will tell you and share a new date.</p>"),
+    ("Author copies and direct orders", f"<ul><li><b>Areas we ship to:</b> all of India. For other countries, please ask us first.</li><li><b>Time to dispatch:</b> 3 to 5 working days after payment if the book is in stock. If copies must be printed, we tell you the date before you pay.</li><li><b>Delivery time:</b> usually 5 to 10 working days after dispatch.</li><li><b>Shipping charges:</b> depend on weight and place. We confirm them before you pay.</li></ul>"),
+    ("Books bought on Amazon or other stores", "<p>The store prints, ships or delivers these books, including Kindle eBooks. Please check your order there for delivery dates.</p>"),
+    ("Damaged or missing parcels", f'<p>Email {EMAIL} with your order details and, for damage, a photo. See our <a href="refunds.html">cancellation and refund policy</a>.</p>'),
+    POLICY_COMPLAINTS,
+])
 
 
 def build():
