@@ -636,7 +636,7 @@ PAGES["contact.html"] = dict(
 PAGES["privacy.html"] = dict(
     title="Privacy policy",
     desc="How GenAI Smart Solutions collects and uses the information you send through this website.",
-    body=page_title("Privacy", "Privacy policy", "Last updated: " + ph("date to be added"), "Privacy") + f'''
+    body=page_title("Privacy", "Privacy policy", "Last updated: 24 December 2026", "Privacy") + f'''
 <section class="band"><div class="wrap" style="max-width:820px">
 <h2>What we collect</h2>
 <p>When you send an enquiry or subscribe to the newsletter, we collect the details you type in, such as your name, email, phone number, organisation and message.</p>

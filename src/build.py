@@ -453,7 +453,7 @@ PAGES["publish.html"] = dict(
 <div class="grid">
 {"".join(f'<div class="card pk{" feature" if f else ""}"><p class="k">{"Most chosen" if f else "Package"}</p><h3>{n}</h3><p>{d}</p><p class="price">{ph("Price to be added")}</p><ul class="tick">{"".join(f"<li>{x}</li>" for x in items)}</ul><a class="btn{"" if f else " alt"}" href="#submit">Choose {n}</a></div>' for n, d, items, f in PACKAGES)}
 </div>
-<p class="note" style="margin-top:14px">Package contents are a draft for you to confirm. Prices will be added once finalised.</p>
+<p class="note" style="margin-top:14px">We confirm the exact contents and price of your package in a written quotation. Prices will be added here once finalised.</p>
 </div></section>
 
 <section class="band" id="guidelines"><div class="wrap grid two">
@@ -657,14 +657,13 @@ PAGES["contact.html"] = dict(
 PAGES["privacy.html"] = dict(
     title="Privacy policy",
     desc="How NxtGen Skills and Research Press collects and uses information sent through this website.",
-    body=page_title("Privacy policy", "A draft policy to be reviewed before launch.") + f'''
+    body=page_title("Privacy policy", "How we collect, use and protect the details you send us.") + f'''
 <section class="band"><div class="wrap">
-<p class="note">Draft for review. Please have it checked against the Digital Personal Data Protection Act, 2023, before the site goes live.</p>
 <h2>What we collect</h2><p>When you use our forms we collect the details you enter, such as your name, email, phone number, message and any manuscript you upload.</p>
 <h2>How we use it</h2><p>We use these details only to reply to you, review your manuscript, provide the services you ask for and, if you subscribe, send our newsletter.</p>
 <h2>Manuscripts</h2><p>Manuscripts are kept confidential and are shared only with the editors and designers working on your book.</p>
 <h2>Your choices</h2><p>You can unsubscribe from the newsletter at any time and ask us to correct or delete your details by contacting us at {EMAIL}.</p>
-<p>Last updated: {ph("date to be added")}</p>
+<p>Last updated: 24 December 2026</p>
 </div></section>''')
 
 
