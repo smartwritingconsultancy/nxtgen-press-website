@@ -4,9 +4,8 @@ Run: python3 syllabus_docs.py OUTPUT_FOLDER"""
 import pathlib
 import sys
 
-from build import (BRAND, CERTIFICATE_RULE, CFG, JOBS_NOTE, REFUND_RULE, PROGRAMMES, course_facts, fee_covers, plan_text,
-                   session_word, start_label)
-from courses import CAREER_HOURS, CAREER_SUPPORT, COURSES, course_info
+from build import (BRAND, CERTIFICATE_RULE, CFG, HOW_TO_PAY, JOBS_NOTE, REFUND_RULE, PROGRAMMES, course_facts, fee_covers, plan_text)
+from courses import CAREER_HOURS, CAREER_SUPPORT, COURSES, FIRST_BATCH, course_info
 
 
 def bullets(items):
@@ -24,21 +23,21 @@ def syllabus(p):
     cell = 'style="border:1px solid #c9cfe8;padding:7px;vertical-align:top"'
     head = 'style="border:1px solid #c9cfe8;padding:7px;background-color:#e8ebfb;text-align:left"'
     rows = "".join(
-        f'<tr><td {cell}><b>Module {i}</b><br>{session_word(topics, n)}</td><td {cell}><b>{t}</b>{bullets(topics)}</td>'
-        + (f'<td {cell}>{practice}{"".join(f"<br><br><b>You will be able to:</b> {o[0].lower() + o[1:]}" for o in out)}</td>' if practical else "") + "</tr>"
+        f'<tr><td {cell}><b>Module {i}</b><br>{n["labels"][i - 1]}</td><td {cell}><b>{t}</b>{bullets(topics)}</td>'
+        + (f'<td {cell}>{practice}{"".join(f"<br><br><b>{n["output"]}:</b> {o[0].lower() + o[1:]}" for o in out)}</td>' if practical else "") + "</tr>"
         for i, (t, topics, practice, *out) in enumerate(c["modules"], 1))
     third = f'<th {head} width="32%">Practice</th>' if practical else ""
-    extras = "".join(f"<p><b>{t}:</b> {c[k]}</p>" for t, k in [("Focus", "focus"), ("Assessment", "assessment"), ("Scope", "scope")] if k in c)
+    extras = "".join(f"<p><b>{t}:</b> {c[k]}</p>" for t, k in [("Assessment", "assessment"), ("Scope", "scope")] if k in c)
     versions = "".join(f"<tr><td {cell}><b>{a}</b></td><td {cell}>{b}</td></tr>" for a, b in [
-        ("1 day", c["one"]), ("2 days", c["two"]), ("Bootcamp (several weeks)", c["long"])])
+        ("1 day", c["one"]), ("2 days", c["two"]), *([("5 days", c["five"])] if "five" in c else []), ("Bootcamp (several weeks)", c["long"])])
     return f'''<!DOCTYPE html><html><head><meta charset="utf-8"><title>{p["title"]}: course syllabus</title></head><body>
 <h1>{p["title"]}: course syllabus</h1>
 <p>{BRAND}. Level: {p["level"]}. {n["length"]}, live online, plus {CAREER_HOURS} hours of career support.</p><p>{p["blurb"]}</p>
-<h2>Fee and class details</h2><p><b>Fee per student:</b> {n["india"]} in India, {n["abroad"]} outside India. The fee covers {fee_covers(n)}.</p><p><b>{REFUND_RULE}</b> Please check the course content and class times, and ask us any questions, before you pay.</p>{jobs(course_facts(n))}<p><b>{start_label(n)}:</b> to be announced.</p>
+<h2>Fee and class details</h2><p><b>Fee per student:</b> {n["india"]} in India, {n["abroad"]} outside India. The fee covers {fee_covers(n)}.</p><p><b>{REFUND_RULE}</b> Please check the course content and class times, and ask us any questions, before you pay.</p><p><b>How to join:</b> {HOW_TO_PAY}</p>{jobs(course_facts(n))}<p><b>First batches:</b> {FIRST_BATCH}. Exact date: to be announced.</p>
 <h2>Who can join</h2>{bullets(c["join"])}
 <h2>What you should already know</h2>{bullets(c["know"])}
 <h2>Course plan: {len(c["modules"])} modules, {n["hours"]} hours</h2><p>{plan_text(c, n)}</p>
-<table style="border-collapse:collapse;width:100%"><tr><th {head} width="16%">Module</th><th {head} width="{52 if practical else 84}%">{"Daily plan" if n["per_day"] else "Sessions (1 hour each)"}</th>{third}</tr>{rows}</table>{extras}
+<table style="border-collapse:collapse;width:100%"><tr><th {head} width="16%">Module</th><th {head} width="{52 if practical else 84}%">{"Daily plan" if n["per_day"] else "Topics" if n["theory"] else "Sessions (1 hour each)"}</th>{third}</tr>{rows}</table>{extras}
 <h2>Career support: {CAREER_HOURS} extra hours</h2>{jobs(CAREER_SUPPORT)}<p>This is help with your preparation. It is not a placement service or a promise of a job.</p>
 <h2>Workshop versions for colleges and companies</h2><table style="border-collapse:collapse;width:100%"><tr><th {head} width="28%">Length</th><th {head} width="72%">What it covers</th></tr>{versions}</table>
 <h2>Tools</h2><p>{", ".join(c["tools"])}. Tools change quickly, so we may replace one with a newer or more suitable tool.</p>

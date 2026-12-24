@@ -10,7 +10,7 @@ import os
 import pathlib
 import re
 
-from courses import (BATCH_SIZE, CAREER_HOURS, CAREER_SUPPORT, CLASS_TIMES, COURSE_HOURS, COURSE_WEEKS, COURSES,
+from courses import (BATCH_SIZE, CAREER_HOURS, CAREER_SUPPORT, CLASS_DAYS, CLASS_TIMES, COURSE_HOURS, COURSE_WEEKS, COURSES, FIRST_BATCH,
                      LISTINGS_CHECKED, course_info)
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -93,22 +93,22 @@ PROGRAMMES = [
                   "Industry uses, hands-on labs and a mini project"],
          outcome="A tested prompt library and a mini project for your own work or subject."),
     dict(id="agentic", icon="agent", title="Agentic AI", level="Intermediate",
-         aud="eng stu pro fac mgmt", who="Engineering students, developers and tech teams; a no-code track for managers",
-         blurb="Build AI agents that plan, use tools and complete multi-step tasks, from no-code automations to coded agents.",
+         aud="eng stu pro fac", who="Engineering students, faculty and software professionals",
+         blurb="Build AI agents that plan, use tools, remember context and complete multi-step tasks.",
          modules=["Agentic AI concepts, agent types and architecture",
                   "Large language models as agent brains",
                   "Planning, reasoning and breaking down tasks",
                   "Memory and context management",
                   "Tools, function calling and API integration",
-                  "Autonomous workflows and multi-agent basics",
-                  "Ethics, risks and a capstone project"],
+                  "Autonomous workflows with human approval",
+                  "Multi-agent basics, ethics and a capstone project"],
          outcome="A working agent you can demonstrate, with its design notes."),
     dict(id="multiagent", icon="nodes", title="Multi-Agent Systems", level="Intermediate to advanced",
          aud="eng stu pro fac", who="Engineering students, IT professionals and AI practitioners",
          blurb="Design systems where several specialised agents work together, and make them dependable enough for real use.",
          modules=["Agent architectures, planning, tools and memory",
                   "Communication and collaboration between agents",
-                  "CrewAI, AutoGen and LangGraph",
+                  "CrewAI, Microsoft Agent Framework and LangGraph",
                   "Multi-agent RAG, knowledge systems and MCP",
                   "Automation for business processes",
                   "Security, evaluation and deployment",
@@ -128,19 +128,25 @@ PROGRAMMES = [
     dict(id="aieng", icon="code", title="AI Engineering", level="Intermediate to advanced",
          aud="eng stu pro fac", who="Engineering students, software developers and faculty",
          blurb="The engineering skills behind modern AI applications: building, testing, deploying and running them well.",
-         modules=["Working with model APIs and open-source models", "Embeddings, vector databases and RAG pipelines",
-                  "Structured outputs, tool use and prompt management", "Evaluation: test sets, metrics and model-graded checks",
-                  "Fine-tuning basics and when not to fine-tune", "Deployment, monitoring and cost (LLMOps)",
-                  "Security: prompt injection, data leaks and safe defaults"],
+         modules=["Working with hosted and open-weight models",
+                  "Prompt engineering and structured outputs",
+                  "Embeddings, vector databases and RAG",
+                  "Tool calling and application integration",
+                  "Evaluation, and when to fine-tune",
+                  "Deployment, monitoring and cost (LLMOps)",
+                  "Security, and a deployed capstone"],
          outcome="A deployed AI application with tests and monitoring."),
-    dict(id="product", icon="box", title="AI Product Development", level="All levels",
-         aud="mgmt noneng pro stu eng", who="Managers, MBA students, founders, product teams and non-engineers",
-         blurb="Turn AI ideas into products people use: finding the right problem, building a prototype and measuring value.",
-         modules=["Finding AI use cases that are worth building", "Judging feasibility, value, risk and cost",
-                  "Designing the user experience of AI features", "No-code and low-code prototyping",
-                  "Measuring quality and business results", "Responsible AI, governance and compliance",
-                  "Capstone: pitch a product with a working prototype"],
-         outcome="A product brief and a clickable or working prototype."),
+    dict(id="product", icon="box", title="AI Product Development", level="Beginner to intermediate",
+         aud="eng mgmt stu pro fac", who="Engineering students, faculty, entrepreneurs, developers and future product managers",
+         blurb="Turn AI ideas into products people use: find the right problem, build a working first version, test it and plan the business.",
+         modules=["Finding and checking a user problem",
+                  "Product architecture and user experience",
+                  "Connecting generative AI through APIs",
+                  "Building a first version (MVP)",
+                  "Workflow automation, testing and evaluation",
+                  "Deployment, analytics and business models",
+                  "Capstone product demonstration and pitch"],
+         outcome="A working AI product (MVP), its evaluation report and a pitch."),
 ]
 
 AUD_LABEL = [("", "All"), ("eng", "Engineering"), ("mgmt", "Management"), ("noneng", "Non-engineering"),
@@ -309,7 +315,7 @@ services = [
 # ---------------------------------------------------------------- home
 faq_home = [
     ("What does your AI consultancy support include?", "We help you choose the right AI use cases, build prototypes, automate work with AI agents, develop AI products and set up responsible-use policies. Support can be a short advisory session, a defined project, ongoing monthly support or engineers on site."),
-    ("Do participants need to know coding?", "No, not for every programme. Prompt Engineering and AI Product Development need no coding. Agentic AI has a no-code track. AI Engineering, Multi-Agent Systems and Forward Deployed Engineering are for people who can already write basic code, usually Python."),
+    ("Do participants need to know coding?", "No, not for every programme. Prompt Engineering needs no coding experience. The other courses are for people who can already write basic code, usually Python. AI Product Development has starter templates that help beginners."),
     ("Can you train our faculty or staff at our location?", "Yes. We run sessions on campus, at your office, online or in a hybrid format, in India, the UAE and other countries. Tell us your location and dates in the enquiry form."),
     ("Can a programme be changed to suit our group?", "Yes. We adjust the depth, examples and duration to your audience, for example engineering students, MBA students, faculty or a corporate team."),
     ("Do you provide trainers for events that we organise?", "Yes. We can provide resource persons, hands-on lab mentors and session coordinators for your workshops, FDPs, bootcamps and hackathons."),
@@ -362,7 +368,7 @@ PAGES["index.html"] = dict(
 <div class="card">{icon(I["cap"])}<h3>Engineering colleges</h3><p>Student workshops, FDPs and short-term training programmes, with hands-on labs and capstone projects.</p><a class="more" href="workshops.html#colleges">For colleges</a></div>
 <div class="card">{icon(I["brief"])}<h3>Companies</h3><p>In-house training for engineering, product and business teams, plus AI briefings for leaders.</p><a class="more" href="workshops.html#corporate">For companies</a></div>
 <div class="card">{icon(I["users"])}<h3>Management and non-engineering</h3><p>MBA, commerce, arts and science learners use AI well without writing code.</p><a class="more" href="programmes.html">Find a programme</a></div>
-<div class="card">{icon(I["target"])}<h3>Working professionals</h3><p>Weekend and evening cohorts to move into AI engineering, FDE and AI product roles.</p><a class="more" href="programmes.html">Find a programme</a></div>
+<div class="card">{icon(I["target"])}<h3>Working professionals</h3><p>Evening online classes to move into AI engineering, FDE and AI product roles.</p><a class="more" href="programmes.html">Find a programme</a></div>
 </div>
 </div></section>
 
@@ -418,7 +424,7 @@ course_schema = [{"@type": "Course", "name": p["title"], "description": p["blurb
                   "provider": {"@id": SITE_URL + "/#org"}, "educationalLevel": p["level"], "inLanguage": "en",
                   "teaches": p["modules"]} for p in PROGRAMMES]
 formats = [
-    ("Online course", f"{COURSE_HOURS} live sessions of 1 hour over {COURSE_WEEKS} weeks, or 45 sessions over 45 days for Forward Deployed Engineering, plus {CAREER_HOURS} hours of career support."),
+    ("Online course", f"{COURSE_HOURS} hours over {COURSE_WEEKS} weeks, or 45 class days for Forward Deployed Engineering: 1 hour a day, {CLASS_DAYS}, plus {CAREER_HOURS} hours of career support."),
     ("Workshop", "1 or 2 days of hands-on sessions on one topic."),
     ("Faculty development programme", "Usually 5 days, with labs, a project and certificates."),
     ("Bootcamp", "Several weeks, ending in a capstone project."),
@@ -467,7 +473,7 @@ PAGES["programmes.html"] = dict(
 <div class="grid">{"".join(f'<div class="card"><h3>{t}</h3><p>{d}</p></div>' for t, d in formats)}</div>
 <div class="tablewrap" id="course-fees" tabindex="0" role="region" aria-label="Online course fees" style="margin-top:28px"><table><caption class="sr">Online course fee per student</caption>
 <thead><tr><th scope="col">Online course</th><th scope="col">Length</th><th scope="col">Fee per student in India</th><th scope="col">Fee per student outside India</th></tr></thead><tbody>{course_fee_rows}</tbody></table></div>
-<p class="note" style="margin-top:14px"><b>{REFUND_RULE}</b> <a href="refunds.html#courses">See the refund policy</a>. Batches of {BATCH_SIZE} students, in the evening: {CLASS_TIMES}. Start date: {ph("to be announced")}. For groups at colleges and companies, <a href="workshops.html#fees">see workshop fees</a>.</p>
+<p class="note" style="margin-top:14px"><b>{REFUND_RULE}</b> <a href="refunds.html#courses">See the refund policy</a>. Small batches of up to {BATCH_SIZE} students, {CLASS_DAYS}, in the evening: {CLASS_TIMES}. First batches: {FIRST_BATCH[0].lower() + FIRST_BATCH[1:]}. Exact date: {ph("to be announced")}. For groups at colleges and companies, <a href="workshops.html#fees">see workshop fees</a>.</p>
 </div></section>
 ''' + cta("Not sure where to start?", "Tell us about your group and goals, and we will suggest a programme.", "Hello GenAI Smart Solutions, please suggest an AI programme for our group."),
 )
@@ -507,6 +513,7 @@ def job_list(jobs):
     return '<dl class="jobs">' + "".join(f"<dt>{t}</dt><dd>{d}</dd>" for t, d in jobs) + "</dl>"
 
 
+HOW_TO_PAY = "Send an enquiry to reserve a seat. We will share the payment details with you directly."
 CERTIFICATE_RULE = "You receive a completion certificate when you finish the course and attend at least 80% of the sessions."
 
 
@@ -516,26 +523,20 @@ def fee_covers(n):
 
 def course_facts(n):
     return [
-        ("Batch size", f"{BATCH_SIZE} students"),
+        ("Batch size", f"Small batches, up to {BATCH_SIZE} students"),
+        ("Class days", CLASS_DAYS),
         ("Class time", f"Evenings: {CLASS_TIMES}. You join one of the three."),
-        ("Length", f'{n["hours"]} sessions of 1 hour: {n["length"]}'),
+        ("Length", f'{n["hours"]} hours, 1 hour a day: {n["weeks"]}'),
         ("Trainer", "Dr. Ramesh Rudrapati"),
         ("Recordings", "Every session is recorded for the students of the batch"),
     ]
 
 
-def start_label(n):
-    return "Start date" if n["per_day"] else "Class days and start date"
-
-
 def plan_text(c, n):
     if n["per_day"]:
         return f'{len(c["modules"])} modules in {n["length"].replace(",", " of live online classes,")}. {c["daily"]}'
-    return f'{len(c["modules"])} modules in {COURSE_WEEKS} weeks, with {n["hours"]} live online sessions of 1 hour. Each module has a practice task.'
-
-
-def session_word(topics, n):
-    return f'{len(topics)} {"days" if n["per_day"] else "sessions"}'
+    return f'{len(c["modules"])} modules and {n["hours"]} hours of live online classes in {COURSE_WEEKS} weeks. ' + (
+        f'{100 * n["theory"] / n["hours"]:.0f}% theory ({n["theory"]:g} hours) and {100 - 100 * n["theory"] / n["hours"]:.0f}% practical work ({n["hours"] - n["theory"]:g} hours).' if n["theory"] else "Each module has a practice task.")
 
 
 def course_page(p):
@@ -544,10 +545,11 @@ def course_page(p):
     nxt = next(q for q in PROGRAMMES if q["id"] == c["next"])
     enquire = f'contact.html?topic=training&amp;programme={p["id"]}'
     wa = f'Hello GenAI Smart Solutions, I would like to know more about the {p["title"]} course.'
-    modules = "".join(f'''<li><p class="modno">Module {i}<span>{session_word(topics, n)}</span></p><div><h3>{t}</h3>{ticks(topics)}{f'<p class="practice"><b>Practice:</b> {practice}</p>' if practice else ""}{"".join(f'<p class="outcome"><b>You will be able to:</b> {o[0].lower() + o[1:]}</p>' for o in out)}</div></li>'''
+    modules = "".join(f'''<li><p class="modno">Module {i}<span>{n["labels"][i - 1]}</span></p><div><h3>{t}</h3>{ticks(topics)}{f'<p class="practice"><b>Practice:</b> {practice}</p>' if practice else ""}{"".join(f'<p class="outcome"><b>{n["output"]}:</b> {o[0].lower() + o[1:]}</p>' for o in out)}</div></li>'''
                    for i, (t, topics, practice, *out) in enumerate(c["modules"], 1))
     facts = "".join(f"<div><dt>{t}</dt><dd>{d}</dd></div>" for t, d in course_facts(n))
-    extras = "".join(f'<p class="note"><b>{t}:</b> {c[k]}</p>' for t, k in [("Focus", "focus"), ("Assessment", "assessment"), ("Scope", "scope")] if k in c)
+    extras = "".join(f'<p class="note"><b>{t}:</b> {c[k]}</p>' for t, k in [("Assessment", "assessment"), ("Scope", "scope")] if k in c)
+    five = f'<div class="card"><h4>5 days</h4><p>{c["five"]}</p><a class="more" href="workshops.html#fees">See group workshop fees</a></div>\n' if "five" in c else ""
     career = "".join(f"<div><h4>{t}</h4><p>{d}</p></div>" for t, d in CAREER_SUPPORT)
     schema = [
         {"@type": "Course", "name": p["title"], "description": p["blurb"], "url": f'{SITE_URL}/{c["page"]}',
@@ -566,7 +568,7 @@ def course_page(p):
 <p class="eyebrow">Course</p>
 <h1>{p["title"]}</h1>
 <p class="lede">{p["blurb"]}</p>
-<ul class="chips"><li>{p["level"]}</li><li>{len(c["modules"])} modules</li><li>{n["length"]}</li><li>Live online</li><li>{CAREER_HOURS} extra hours of career support</li></ul>
+<ul class="chips"><li>{p["level"]}</li><li>{len(c["modules"])} modules</li><li>{n["length"]}</li><li>Live online</li>{"<li>70% practical</li>" if n["theory"] == 0.3 * n["hours"] else ""}<li>{CAREER_HOURS} extra hours of career support</li></ul>
 <div class="row"><a class="btn" href="{enquire}">Enquire about this course</a><a class="btn alt" href="#fees">See the fee</a><a class="btn alt" href="#jobs">See the jobs</a></div>
 </div></section>
 
@@ -578,8 +580,8 @@ def course_page(p):
 <section class="band" id="fees" style="padding-top:0"><div class="wrap">
 <h2>Fee and class details</h2>
 <div class="grid two">
-<div class="card"><h3>Fee per student</h3><div class="feepair"><p><b>{n["india"]}</b>Students in India</p><p><b>{n["abroad"]}</b>Students outside India</p></div><p>The fee covers {fee_covers(n)}.</p><p class="refund"><b>{REFUND_RULE}</b> Please check the course content and class times, and ask us any questions, before you pay.</p><p class="note" style="margin:0">Please read the <a href="terms.html">payment terms</a> and the <a href="refunds.html#courses">refund policy</a> before you pay.</p></div>
-<div class="card"><h3>Online classes</h3><dl class="facts">{facts}<div><dt>{start_label(n)}</dt><dd>{ph("to be announced")}</dd></div></dl></div>
+<div class="card"><h3>Fee per student</h3><div class="feepair"><p><b>{n["india"]}</b>Students in India</p><p><b>{n["abroad"]}</b>Students outside India</p></div><p>The fee covers {fee_covers(n)}.</p><p class="refund"><b>{REFUND_RULE}</b> Please check the course content and class times, and ask us any questions, before you pay.</p><p><b>How to join:</b> {HOW_TO_PAY}</p><p><a class="btn" href="{enquire}">Reserve a seat</a></p><p class="note" style="margin:0">Please read the <a href="terms.html">payment terms</a> and the <a href="refunds.html#courses">refund policy</a> before you pay.</p></div>
+<div class="card"><h3>Online classes</h3><dl class="facts">{facts}<div><dt>First batches</dt><dd>{FIRST_BATCH}. Exact date: {ph("to be announced")}</dd></div></dl></div>
 </div>
 </div></section>
 
@@ -592,10 +594,10 @@ def course_page(p):
 <div class="card career"><h3>Career support: {CAREER_HOURS} extra hours</h3><p>In addition to the {n["hours"]} hours of classes, we help you get ready to apply for work.</p><div class="grid three">{career}</div><p class="note" style="margin:0">This is help with your preparation. It is not a placement service or a promise of a job.</p></div>
 <h3 style="margin-top:36px">For colleges and companies: workshop versions</h3>
 <p>We can also teach this subject to your group, online or at your place.</p>
-<div class="grid three">
+<div class="grid {"two" if "five" in c else "three"}">
 <div class="card"><h4>1 day</h4><p>{c["one"]}</p></div>
 <div class="card"><h4>2 days</h4><p>{c["two"]}</p></div>
-<div class="card"><h4>Bootcamp (several weeks)</h4><p>{c["long"]}</p></div>
+{five}<div class="card"><h4>Bootcamp (several weeks)</h4><p>{c["long"]}</p></div>
 </div>
 </div></section>
 
