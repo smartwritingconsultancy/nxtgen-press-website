@@ -70,6 +70,11 @@ I = {
     "shield": '<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
     "flow": '<rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/><path d="M6.5 9v4a2 2 0 0 0 2 2H14"/>',
     "chart": '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    "bell": '<path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 11V8M10 7.5h4"/>',
+    "calendar": '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>',
+    "food": '<path d="M6 3v6a2.5 2.5 0 0 0 5 0V3M8.5 11.5V21M17.5 21V3c-2 0-3.5 2.5-3.5 5.5s1.5 5 3.5 5"/>',
+    "bed": '<path d="M3 20V5M3 16h18v4M21 16v-3a3 3 0 0 0-3-3h-8v6"/><circle cx="6.5" cy="12" r="1.5"/>',
+    "megaphone": '<path d="M3 10v4h4l10 5V5L7 10zM8 14.5l1.5 6h3L11 15.5M20.5 9.5a4 4 0 0 1 0 5"/>',
     "chat": '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
 }
 
@@ -164,12 +169,15 @@ def org_schema():
     }
 
 
-def head(title, desc, path, extra=None):
+def head(title, desc, path, extra=None, image=None, noindex=False):
     url = SITE_URL + "/" + ("" if path == "index.html" else path)
     full = title if path == "index.html" else f"{title} | {BRAND}"
     graph = [org_schema()] + (extra or [])
     ld = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)
     forms = ' data-forms="preview"' if PREVIEW else ""
+    more = f'\n<meta property="og:image" content="{SITE_URL}/{image}">' if image else ""
+    if noindex:
+        more += '\n<meta name="robots" content="noindex">'
     return f'''<!DOCTYPE html>
 <html lang="en"{forms} data-wa="{CFG["whatsapp"]}">
 <head>
@@ -183,7 +191,7 @@ def head(title, desc, path, extra=None):
 <meta property="og:site_name" content="{BRAND}">
 <meta property="og:title" content="{esc(full)}">
 <meta property="og:description" content="{esc(desc)}">
-<meta property="og:url" content="{url}">
+<meta property="og:url" content="{url}">{more}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#121a66">
 <link rel="icon" href="img/logo-genai.svg" type="image/svg+xml">
@@ -221,7 +229,7 @@ def footer():
 <p>{PHONE}<br>{EMAIL}</p>
 </div>
 <div><h2>Programmes</h2><ul>{progs}</ul></div>
-<div><h2>Consultancy &amp; events</h2><ul><li><a href="workshops.html#colleges">Engineering colleges</a></li><li><a href="workshops.html#fdp">Faculty development programmes</a></li><li><a href="workshops.html#corporate">Corporate training</a></li><li><a href="workshops.html#manpower">Trainer &amp; manpower support</a></li><li><a href="consulting.html">AI consultancy support</a></li><li><a href="join.html">Join our expert team</a></li></ul></div>
+<div><h2>Consultancy &amp; events</h2><ul><li><a href="workshops.html#colleges">Engineering colleges</a></li><li><a href="workshops.html#fdp">Faculty development programmes</a></li><li><a href="workshops.html#corporate">Corporate training</a></li><li><a href="workshops.html#manpower">Trainer &amp; manpower support</a></li><li><a href="workshops.html#hospitality">AI for hospitality</a></li><li><a href="consulting.html">AI consultancy support</a></li><li><a href="agent-starter-kit.html">Free Agent Starter Kit</a></li><li><a href="join.html">Join our expert team</a></li></ul></div>
 <div>
 <h2>Newsletter</h2>
 <p>New programmes, open workshops and practical AI tips, about once a month.</p>
@@ -338,6 +346,17 @@ PAGES["index.html"] = dict(
 <p style="margin-top:24px"><a class="btn alt" href="programmes.html">Compare programmes by audience</a></p>
 </div></section>
 
+<section class="band deep" id="starter-kit"><div class="wrap kit">
+<div>
+<p class="eyebrow">Free download</p>
+<h2>Agent Starter Kit: build your first AI agent with Claude</h2>
+<p class="lede">9 short, practical guides by Dr. Ramesh Rudrapati, for developers, testers and anyone moving into an AI role.</p>
+<ul class="tick"><li>Your first agent in about 30 lines of Python</li><li>Chatbot, workflow or agent: how to choose</li><li>A 30-day learning roadmap</li></ul>
+<a class="btn" href="agent-starter-kit.html">Get the free kit</a>
+</div>
+<a class="kit-cover" href="agent-starter-kit.html" tabindex="-1" aria-hidden="true"><img src="img/agent-starter-kit-cover.jpg" width="794" height="1123" alt="" loading="lazy"></a>
+</div></section>
+
 <section class="band tint"><div class="wrap">
 <p class="eyebrow">Who we work with</p>
 <h2>Training that fits the learner</h2>
@@ -359,7 +378,7 @@ PAGES["index.html"] = dict(
 </div>
 </div></section>
 
-<section class="band"><div class="wrap">
+<section class="band tint"><div class="wrap">
 <p class="eyebrow">How it works</p>
 <h2>From enquiry to session</h2>
 <ol class="steps">
@@ -368,17 +387,6 @@ PAGES["index.html"] = dict(
 <li><b>We deliver</b>Hands-on sessions with labs, examples and practice tasks.</li>
 <li><b>Follow-up</b>Materials, project review and certificates as agreed.</li>
 </ol>
-</div></section>
-
-<section class="band tint"><div class="wrap">
-<p class="eyebrow">Feedback</p>
-<h2>What participants say</h2>
-<div class="grid">
-<blockquote class="card quote"><p>{ph("Testimonial from a college or FDP participant, to be added")}</p><footer>{ph("Name, role, institution")}</footer></blockquote>
-<blockquote class="card quote"><p>{ph("Testimonial from a corporate training client, to be added")}</p><footer>{ph("Name, role, company")}</footer></blockquote>
-<blockquote class="card quote"><p>{ph("Testimonial from a working professional, to be added")}</p><footer>{ph("Name, role")}</footer></blockquote>
-</div>
-<p class="note" style="margin-top:16px">Institutions and companies we have worked with: {ph("names and logos to be added with permission")}</p>
 </div></section>
 
 <section class="band"><div class="wrap faq" style="max-width:860px">
@@ -427,7 +435,7 @@ PAGES["programmes.html"] = dict(
 <section class="band"><div class="wrap">
 <h2>Ways to take a programme</h2>
 <div class="grid">{"".join(f'<div class="card"><h3>{t}</h3><p>{d}</p></div>' for t, d in formats)}</div>
-<p class="note" style="margin-top:16px">Dates for open cohorts: {ph("to be announced")}. Fees depend on the number of days, format and group size: <a href="workshops.html#fees">see workshop fees</a>.</p>
+<p class="note" style="margin-top:16px">For the next open cohort, <a href="contact.html?topic=training">ask us for dates</a>. Fees depend on the number of days, format and group size: <a href="workshops.html#fees">see workshop fees</a>.</p>
 </div></section>
 ''' + cta("Not sure where to start?", "Tell us about your group and goals, and we will suggest a programme.", "Hello GenAI Smart Solutions, please suggest an AI programme for our group."),
 )
@@ -455,6 +463,41 @@ FEES_SECTION = f'''
 <div class="card"><h3>What changes the fee</h3><ul class="tick"><li>Number of days and hours per day</li><li>Number of participants and lab mentors</li><li>Topic and level, from beginner to advanced</li><li>Online or at your campus or office</li></ul></div>
 <div class="card"><h3>Good to know</h3><ul class="tick"><li>Travel and stay for on-site sessions are extra and paid by the host</li><li>Larger groups are welcome and are quoted separately</li><li>We confirm the final fee in a written quotation before you pay</li></ul><p style="margin-bottom:0"><a class="btn" href="contact.html?topic=workshop">Ask for a quotation</a></p></div>
 </div>
+</div></section>
+'''
+
+# ---------------------------------------------------------------- AI for hospitality (section on the workshops page)
+# A new service: no client names, results or testimonials until there are real ones.
+HOSPITALITY_TEAMS = [
+    ("bell", "Front office", "Reply to guest emails and WhatsApp messages, in several languages."),
+    ("calendar", "Reservations and sales", "Write quotes, group proposals and follow-ups."),
+    ("food", "Food and beverage", "Write menu descriptions, event plans and upselling scripts."),
+    ("bed", "Housekeeping", "Make checklists, shift notes and training guides."),
+    ("megaphone", "Marketing", "Create posts and offers, and reply to online reviews."),
+    ("chart", "Managers", "Summarise guest feedback and reports, and plan AI agents."),
+]
+HOSPITALITY_FORMATS = [
+    ("2 hours", "Leaders&rsquo; briefing", "Where AI helps in your business, the costs and the risks."),
+    ("1 day", "Hands-on workshop", "All departments together, working on your own property&rsquo;s examples."),
+    ("4 weeks", "Team programme", "Weekly sessions that end with one working AI assistant, such as a guest-enquiry helper."),
+]
+HOSPITALITY_SECTION = f'''
+<section class="band deep" id="hospitality"><div class="wrap">
+<div class="grid two" style="align-items:center;margin-bottom:28px">
+<div>
+<p class="eyebrow">For hotels, resorts and restaurants</p>
+<h2>AI for hospitality</h2>
+<p class="lede">Better service, less paperwork. Hands-on AI training for hotels, resorts, restaurants, travel companies and hotel management colleges. No coding needed.</p>
+<div class="row"><a class="btn" href="contact.html?topic=hospitality">Book a pilot workshop</a><a class="btn alt" href="downloads/ai-for-hospitality-brochure.pdf" download>Download the brochure (PDF)</a></div>
+</div>
+<img class="shot" src="img/ai-for-hospitality.jpg" width="898" height="674" alt="Illustration of a hotel at night with a network of connected points above it" loading="lazy">
+</div>
+<h3>What each team learns to do with AI</h3>
+<div class="grid">{"".join(f'<div class="card">{icon(I[i])}<h4>{t}</h4><p>{d}</p></div>' for i, t, d in HOSPITALITY_TEAMS)}</div>
+<h3 style="margin-top:32px">Choose your format</h3>
+<div class="grid">{"".join(f'<div class="card"><p class="big">{n}</p><h4>{t}</h4><p>{d}</p></div>' for n, t, d in HOSPITALITY_FORMATS)}</div>
+<p style="margin-top:20px"><b>Guest data comes first.</b> Staff learn never to paste passport, card or phone details into AI tools, and to check every AI reply before it goes out.</p>
+<p style="margin-bottom:0">At your property, online or hybrid. The price depends on your team size and format, and we confirm it in a written quotation.</p>
 </div></section>
 '''
 
@@ -494,7 +537,7 @@ PAGES["workshops.html"] = dict(
 </div>
 </div></section>
 
-{FEES_SECTION}
+{HOSPITALITY_SECTION}{FEES_SECTION}
 <section class="band deep" id="manpower"><div class="wrap">
 <p class="eyebrow">Trainer &amp; manpower support</p>
 <h2>Trainers and mentors for your events</h2>
@@ -513,7 +556,7 @@ PAGES["workshops.html"] = dict(
 <h2>India, the UAE and abroad</h2>
 <div class="grid">
 <div class="card region"><h3>{icon(I["globe"])}India</h3><p>Engineering colleges, universities and companies across India, on campus or online.</p></div>
-<div class="card region"><h3>{icon(I["globe"])}UAE and Dubai</h3><p>Corporate training, workshops and programmes for organisations in Dubai and across the UAE.</p><p class="note">UAE contact details: {ph("to be added")}</p></div>
+<div class="card region"><h3>{icon(I["globe"])}UAE and Dubai</h3><p>Corporate training, workshops and programmes for organisations in Dubai and across the UAE.</p><p class="note">For UAE enquiries, call or WhatsApp us on {PHONE}.</p></div>
 <div class="card region"><h3>{icon(I["globe"])}Other countries</h3><p>Online programmes worldwide, and on-site delivery by arrangement.</p></div>
 </div>
 <div class="grid two" style="margin-top:20px">
@@ -556,7 +599,7 @@ PAGES["consulting.html"] = dict(
 <div class="card"><h3>Ongoing support</h3><p>Monthly support to improve, monitor and extend AI systems after launch.</p></div>
 <div class="card"><h3>On-site engineers</h3><p>Forward deployed engineers who work at your office in India, the UAE or abroad.</p></div>
 </div>
-<p style="margin-top:16px">Fees depend on scope: {ph("fee details to be added")}.</p>
+<p style="margin-top:16px">Fees depend on the scope of the work. We confirm the full fee in a written quotation before you pay.</p>
 </div></section>
 
 <section class="band tint"><div class="wrap">
@@ -576,8 +619,9 @@ PAGES["consulting.html"] = dict(
 <ul class="tick"><li>Companies starting with AI or moving past pilots</li><li>Colleges and universities planning AI labs, AI courses and curriculum, or student services</li><li>Start-ups building AI products</li><li>Training and research organisations</li></ul>
 </div>
 <div class="card">
-<h3>Case studies</h3>
-<p>{ph("Case studies to be added with client permission")}</p>
+<h3>Before the discovery call</h3>
+<p>It helps to have these ready. Rough notes are fine.</p>
+<ul class="tick"><li>The task or problem you want to improve</li><li>Who does it today, and how long it takes</li><li>The data and systems involved</li><li>Any privacy or compliance rules we must follow</li></ul>
 <p class="note">We do not share client details without permission.</p>
 </div>
 </div></section>
@@ -613,6 +657,10 @@ def team_section():
 </div></section>'''
 
 
+FOUNDER_BOOKS = "https://www.amazon.com/s?k=ramesh+rudrapati&amp;i=stripbooks-intl-ship"
+# The LinkedIn button appears once "founder_linkedin" in site.json holds the profile address.
+FOUNDER_LINKEDIN = CFG.get("founder_linkedin", "")
+linkedin_btn = f'<a class="btn alt" href="{esc(FOUNDER_LINKEDIN)}" rel="noopener">Connect on LinkedIn</a>' if FOUNDER_LINKEDIN else ""
 FOUNDER_SCHEMA = {"@type": "Person", "@id": SITE_URL + "/about.html#founder", "name": "Dr. Ramesh Rudrapati",
                   "jobTitle": "Founder", "worksFor": {"@id": SITE_URL + "/#org"}, "image": SITE_URL + "/img/team/ramesh-rudrapati.jpg",
                   "alumniOf": [{"@type": "CollegeOrUniversity", "name": "Jadavpur University"}, {"@type": "CollegeOrUniversity", "name": "JNTU Kakinada"}],
@@ -644,8 +692,10 @@ PAGES["about.html"] = dict(
 <h2 style="margin-bottom:4px">Dr. Ramesh Rudrapati</h2>
 <p class="role">Founder, GenAI Smart Solutions</p>
 <p>AI consultant, corporate trainer and author with more than seventeen years across research, academia and industry. He has trained more than 2,500 professionals in Generative AI, large language models and AI agents, and is also the founder of <a href="{PRESS_URL}/">{PRESS}</a>.</p>
-<div class="figs"><div><b>17+</b><span>years in research, academia and industry</span></div><div><b>2,500+</b><span>professionals trained in GenAI and AI agents</span></div></div>
+<p>He worked on applied AI at CSIR in Kolkata for more than six years. He has written 20 books and has 6 published patents.</p>
+<div class="figs"><div><b>17+</b><span>years in research, academia and industry</span></div><div><b>6+</b><span>years of applied AI at CSIR, Kolkata</span></div><div><b>20</b><span>books written</span></div><div><b>6</b><span>published patents</span></div><div><b>2,500+</b><span>professionals trained in GenAI and AI agents</span></div></div>
 <ul class="creds"><li><b>Ph.D.</b> Applications of AI/ML in engineering systems, Jadavpur University</li><li><b>M.Tech</b> Computer Science &amp; Engineering, JNTU Kakinada</li><li><b>M.E.</b> Manufacturing, Jadavpur University</li></ul>
+<div class="row" style="margin-top:20px"><a class="btn" href="{FOUNDER_BOOKS}" rel="noopener">See his books on Amazon</a>{linkedin_btn}</div>
 </div>
 </div></section>
 
@@ -751,6 +801,75 @@ PAGES["join.html"] = dict(
 ''',
 )
 
+# ---------------------------------------------------------------- free Agent Starter Kit
+# The form saves to Netlify Forms, then main.js opens the page named in data-next. "action" does the same without JavaScript.
+KIT_PDF = "downloads/agent-starter-kit.pdf"
+KIT_GUIDES = [
+    "What an AI agent actually is", "Your first agent in about 30 lines of Python", "5 prompt blocks every agent needs",
+    "Chatbot, workflow or agent: which one?", "Connect Claude to your tools with MCP", "Multi-agent teams with LangGraph and CrewAI",
+    "Test your agent before your manager does", "Turn one agent project into a job offer", "A 30-day AI agent learning roadmap",
+]
+KIT_ROLES = ["Software developer", "Tester or QA engineer", "Data or AI professional", "Manager or team lead", "HR or L&amp;D",
+             "Trainer or faculty", "Student or job seeker", "Business owner", "Other"]
+PAGES["agent-starter-kit.html"] = dict(
+    title="Free Agent Starter Kit: build your first AI agent with Claude", image="img/agent-starter-kit-share.jpg",
+    desc="Free PDF with 9 practical guides to building AI agents with Claude, for developers, testers and anyone moving into an AI role. By Dr. Ramesh Rudrapati.",
+    body=f'''<section class="band ptitle"><div class="wrap kit-top">
+<div>
+<p class="crumbs"><a href="index.html">Home</a> / Agent Starter Kit</p>
+<p class="eyebrow">Free download</p>
+<h1>Build your first AI agent with Claude</h1>
+<p class="lede">The Agent Starter Kit has 9 short, practical guides for developers, testers and anyone moving into an AI role. 12-page PDF, free.</p>
+<img class="shot" src="img/agent-starter-kit-cover.jpg" width="794" height="1123" alt="Cover of the Agent Starter Kit, listing its 9 guides">
+</div>
+<form class="card kit-form" id="get-kit" name="starter-kit" method="POST" action="/agent-starter-kit-download" data-netlify="true" netlify-honeypot="company" data-form data-next="agent-starter-kit-download.html" data-ok="Thank you. Opening your download page.">
+<input type="hidden" name="form-name" value="starter-kit">
+<p class="hp"><label>Leave empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
+<h2 style="margin:0">Get the free kit</h2>
+<label for="k-name">Your name<input id="k-name" name="name" required autocomplete="name"></label>
+<label for="k-email">Email<input id="k-email" name="email" type="email" required autocomplete="email"></label>
+<label for="k-role">Job role<select id="k-role" name="role" required><option value="">Choose one</option>{"".join(f"<option>{x}</option>" for x in KIT_ROLES)}</select></label>
+<label class="check"><input type="checkbox" name="consent" value="yes" required> <span>I agree that GenAI Smart Solutions may store these details to give me the kit, as described in the <a href="privacy.html">privacy policy</a>.</span></label>
+<label class="check"><input type="checkbox" name="newsletter" value="yes"> <span>Also email me AI tips and news about training, about once a month. I can unsubscribe at any time. (optional)</span></label>
+<button class="btn" type="submit">Get the kit</button>
+<p class="msg" role="status" tabindex="-1"></p>
+</form>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>What is inside</h2>
+<ol class="steps">{"".join(f"<li><b>{g}</b></li>" for g in KIT_GUIDES)}</ol>
+<p class="note" style="margin-top:18px">The hands-on guides use Python. You need a Claude API account to run the sample agent, and API use is charged by Anthropic.</p>
+</div></section>
+
+<section class="band tint"><div class="wrap" style="max-width:860px">
+<p class="eyebrow">Who wrote it</p>
+<h2>Dr. Ramesh Rudrapati</h2>
+<p>Founder of GenAI Smart Solutions, corporate trainer in generative and agentic AI, and author of 20 books. <a href="about.html#founder">More about him</a>.</p>
+</div></section>
+''' + cta("Want your whole team to build agents?", "We run hands-on agentic AI training for companies and colleges.", "Hello GenAI Smart Solutions, I would like agentic AI training for my team.", "corporate"),
+)
+PAGES["agent-starter-kit-download.html"] = dict(
+    title="Your Agent Starter Kit", noindex=True,
+    desc="Download page for the free Agent Starter Kit.",
+    body=f'''<section class="band ptitle"><div class="wrap">
+<p class="eyebrow">Thank you</p>
+<h1>Your Agent Starter Kit is ready</h1>
+<p class="lede">Save the PDF, then start with Guide 02 to build your first agent.</p>
+<div class="row"><a class="btn" href="{KIT_PDF}" download>Download the kit (PDF)</a><a class="btn alt" href="{KIT_PDF}">Read it in the browser</a></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>What to do next</h2>
+<div class="grid">
+<div class="card">{icon(I["code"])}<h3>Build it this week</h3><p>Follow Guide 02 and get the small to-do agent running.</p></div>
+<div class="card">{icon(I["cap"])}<h3>Learn with a trainer</h3><p>Our Agentic AI programme takes you from a first agent to a capstone project.</p><a class="more" href="programmes.html#agentic">See the programme</a></div>
+<div class="card">{icon(I["users"])}<h3>Train your team</h3><p>We run in-house sessions using your own tools and work.</p><a class="more" href="workshops.html#corporate">Corporate training</a></div>
+</div>
+</div></section>
+''',
+)
+
 # ---------------------------------------------------------------- contact
 prog_opts = "".join(f'<option value="{p["id"]}">{p["title"]}</option>' for p in PROGRAMMES)
 PAGES["contact.html"] = dict(
@@ -772,7 +891,7 @@ PAGES["contact.html"] = dict(
 </div>
 <div class="f2">
 <label for="e-topic">I am interested in<select id="e-topic" name="topic" required>
-<option value="">Choose one</option><option value="consulting">AI consultancy support</option><option value="training">Training programme</option><option value="workshop">Workshop for students</option><option value="fdp">Faculty development programme</option><option value="corporate">Corporate training</option><option value="manpower">Trainers or mentors for our event</option><option value="other">Something else</option></select></label>
+<option value="">Choose one</option><option value="consulting">AI consultancy support</option><option value="training">Training programme</option><option value="workshop">Workshop for students</option><option value="fdp">Faculty development programme</option><option value="corporate">Corporate training</option><option value="hospitality">AI for hospitality</option><option value="manpower">Trainers or mentors for our event</option><option value="other">Something else</option></select></label>
 <label for="e-prog">Programme <span class="opt">(optional)</span><select id="e-prog" name="programme"><option value="">Not sure yet</option>{prog_opts}</select></label>
 </div>
 <div class="f2">
@@ -796,7 +915,7 @@ PAGES["contact.html"] = dict(
 <div><h3>India office</h3><p>{BRAND}<br>{ADDRESS}</p></div>
 <div><h3>Hyderabad Training Partner</h3><p>{PARTNER}<br>{PARTNER_ADDRESS}</p><p class="note">This is our partner&rsquo;s location. For enquiries, please call or message us on {PHONE}.</p></div>
 <div><h3>Pune Recruitment and Training Partner</h3><p>{PARTNER2}<br>{PARTNER2_ADDRESS}</p><p class="note">This is our partner&rsquo;s location. For enquiries, please call or message us on {PHONE}.</p></div>
-<div><h3>UAE / Dubai</h3><p>{ph("Address and UAE phone number to be added")}</p></div>
+<div><h3>UAE / Dubai</h3><p>We work with organisations in Dubai and across the UAE. Please call or WhatsApp us on {PHONE}.</p></div>
 </div>
 </div></section>
 ''',
@@ -806,13 +925,13 @@ PAGES["contact.html"] = dict(
 PAGES["privacy.html"] = dict(
     title="Privacy policy",
     desc="How GenAI Smart Solutions collects and uses the information you send through this website.",
-    body=page_title("Privacy", "Privacy policy", "Last updated: 24 December 2026", "Privacy") + f'''
+    body=page_title("Privacy", "Privacy policy", "Last updated: 26 December 2026", "Privacy") + f'''
 <section class="band"><div class="wrap" style="max-width:820px">
 <h2>What we collect</h2>
-<p>When you send an enquiry, apply to join our expert team or subscribe to the newsletter, we collect the details you type in, such as your name, email, phone number, organisation, experience and message.</p>
+<p>When you send an enquiry, apply to join our expert team, ask for a free download or subscribe to the newsletter, we collect the details you type in, such as your name, email, phone number, job role, organisation, experience and message.</p>
 <p>Expert applications are used only to assess and contact applicants. We list an expert on this website only after they are selected and agree.</p>
 <h2>How we use it</h2>
-<p>We use these details only to reply to you, plan the training or service you asked about, and, if you subscribed, send the newsletter. We do not sell your details.</p>
+<p>We use these details only to reply to you, plan the training or service you asked about, give you the free download you asked for and, if you subscribed or ticked the box for emails, send the newsletter. We do not sell your details.</p>
 <h2>Where it is stored</h2>
 <p>Form messages are handled by our website host (Netlify) and our email provider. We keep enquiries only as long as we need them.</p>
 <h2>Your choices</h2>
@@ -889,9 +1008,9 @@ def build():
     OUT.mkdir(exist_ok=True)
     for path, p in PAGES.items():
         title = p["title"]
-        doc = head(title, p["desc"], path, p.get("extra")) + header(path) + p["body"] + footer()
+        doc = head(title, p["desc"], path, p.get("extra"), p.get("image"), p.get("noindex", False)) + header(path) + p["body"] + footer()
         (OUT / path).write_text(doc)
-    urls = "".join(f"<url><loc>{SITE_URL}/{'' if p == 'index.html' else p}</loc></url>" for p in PAGES)
+    urls = "".join(f"<url><loc>{SITE_URL}/{'' if p == 'index.html' else p}</loc></url>" for p, d in PAGES.items() if not d.get("noindex"))
     (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
     print("Built", len(PAGES), "pages into", OUT)

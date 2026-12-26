@@ -212,3 +212,15 @@ blockquote{margin:0}
 .avatar.initials{display:grid;place-items:center;background:var(--brand);color:#fff;font:700 28px var(--tech)}
 .share-link code{font-size:clamp(16px,2vw,20px);background:rgba(255,255,255,.1);padding:8px 12px;border-radius:8px;overflow-wrap:anywhere}
 .copy-msg{margin-top:14px;background:rgba(255,255,255,.1);color:#fff}
+
+/* Agent Starter Kit and AI for hospitality */
+.kit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:clamp(24px,5vw,72px);align-items:center}
+.kit-cover{display:block}
+.kit-cover img,.shot{display:block;border-radius:var(--radius);border:1px solid rgba(255,255,255,.18);box-shadow:0 24px 48px -20px rgba(0,0,0,.6)}
+.kit-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:clamp(24px,4vw,60px);align-items:start}
+.kit-top .shot{max-width:min(100%,300px);margin-top:22px}
+.kit-form{display:grid;color:var(--ink)}
+.ptitle .kit-form .btn{background:var(--brand);border-color:var(--brand);color:#fff}
+h4{font:700 18px/1.2 var(--tech);margin:0 0 .4em}
+.card .big{font:700 32px/1 var(--tech);color:var(--cyan);margin:0 0 10px}
+@media(max-width:860px){.kit,.kit-top{grid-template-columns:minmax(0,1fr)}.kit-cover{max-width:240px}.kit-top .shot{display:none}}
