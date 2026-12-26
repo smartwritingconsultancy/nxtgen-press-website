@@ -34,6 +34,7 @@ EMAIL = f'<a href="mailto:{CFG["email"]}">{CFG["email"]}</a>'
 EMAIL_TRAINING = f'<a href="mailto:{CFG["email_training"]}">{CFG["email_training"]}</a>'
 
 ADDRESS = "49-48-12/A, NGGOs Colony, near IOCL Petrol Bunk,<br>Akkayyapalem, Visakhapatnam,<br>Andhra Pradesh - 530016"
+UAE_ADDRESS = "Office 503, Faisal-1 Building,<br>King Faisal Street, Sharjah,<br>United Arab Emirates"
 # Partners, listed with the owner's permission (name and address only: no logo or phone number).
 # These are the partners' own locations, not offices of ours, so keep them out of the schema.org data.
 PARTNER = "COSS Cloud Solutions"
@@ -611,7 +612,7 @@ PAGES["workshops.html"] = dict(
 <h2>India, the UAE and abroad</h2>
 <div class="grid">
 <div class="card region"><h3>{icon(I["globe"])}India</h3><p>Engineering colleges, universities and companies across India, on campus or online.</p></div>
-<div class="card region"><h3>{icon(I["globe"])}UAE and Dubai</h3><p>Corporate training, workshops and programmes for organisations in Dubai and across the UAE.</p><p class="note">For UAE enquiries, call or WhatsApp us on {PHONE}.</p></div>
+<div class="card region"><h3>{icon(I["globe"])}UAE and Dubai</h3><p>Corporate training, workshops and programmes for organisations in Dubai and across the UAE.</p><p><b>UAE office</b><br>{UAE_ADDRESS}</p><p class="note">For UAE enquiries, call or WhatsApp us on {PHONE}.</p></div>
 <div class="card region"><h3>{icon(I["globe"])}Other countries</h3><p>Online programmes worldwide, and on-site delivery by arrangement.</p></div>
 </div>
 <div class="grid two" style="margin-top:20px">
@@ -1067,9 +1068,9 @@ PAGES["contact.html"] = dict(
 <div><h3>Phone</h3><p>{PHONE}</p></div>
 <div><h3>Email</h3><p>General enquiries: {EMAIL}<br>Training and workshops: {EMAIL_TRAINING}</p></div>
 <div><h3>India office</h3><p>{BRAND}<br>{ADDRESS}</p></div>
+<div><h3>UAE office</h3><p>{BRAND}<br>{UAE_ADDRESS}</p><p class="note">We work with organisations in Sharjah, Dubai and across the UAE. Please call or WhatsApp us on {PHONE}.</p></div>
 <div><h3>Hyderabad Training Partner</h3><p>{PARTNER}<br>{PARTNER_ADDRESS}</p><p class="note">This is our partner&rsquo;s location. For enquiries, please call or message us on {PHONE}.</p></div>
 <div><h3>Pune Recruitment and Training Partner</h3><p>{PARTNER2}<br>{PARTNER2_ADDRESS}</p><p class="note">This is our partner&rsquo;s location. For enquiries, please call or message us on {PHONE}.</p></div>
-<div><h3>UAE / Dubai</h3><p>We work with organisations in Dubai and across the UAE. Please call or WhatsApp us on {PHONE}.</p></div>
 </div>
 </div></section>
 ''',
