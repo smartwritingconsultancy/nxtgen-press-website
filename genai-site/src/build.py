@@ -301,38 +301,34 @@ services = [
 # Shown in the sliding strip on the home page, on the Join page, and on one page each (job-<slug>.html).
 # To close a role, delete it here, remove its line from dist/_redirects, delete its page from dist and rebuild.
 # ph() marks wording the owner still has to confirm; remove ph() once it is confirmed.
+PREFERRED = "Corporate training experience. Tell us in the form which corporate trainings you have handled"
 WORK_WHERE = "India, the UAE, other countries or online, depending on the assignment"
 ROLES = [
     dict(id="trainer", slug="corporate-trainer", icon="brief", title="Corporate trainer",
          blurb="Leads training for company teams on generative AI, agents and AI engineering.",
-         suits="Several years of industry experience and some training or teaching experience.",
          duties=["Lead training for company teams, on site or online", "Teach generative AI, AI agents and AI engineering through hands-on exercises", "Adjust the examples to each company's work"],
          qual=ph("Bachelor's or master's degree in engineering, computer science or a related field"),
-         exp="Several years of industry experience and some training or teaching experience"),
+         exp="4 to 5 years in corporate training, AI or software"),
     dict(id="resource", slug="fdp-resource-person", icon="cap", title="Resource person for FDPs and workshops",
          blurb="Leads sessions at engineering colleges and universities, on campus or online.",
-         suits="A PhD, M.Tech or strong industry experience in AI, with teaching experience.",
          duties=["Lead sessions for students and faculty at colleges and universities", "Run hands-on labs during workshops and faculty development programmes", "Answer participants' questions during the programme"],
          qual="PhD or M.Tech, or strong industry experience in AI",
-         exp="Teaching experience"),
+         exp="4 to 5 years in AI, teaching or training"),
     dict(id="mentor", slug="lab-project-mentor", icon="users", title="Lab and project mentor",
          blurb="Supports participants in hands-on labs, capstone projects and hackathons.",
-         suits="Practical skills in Python and AI tools; final-year students and young professionals welcome.",
          duties=["Help participants during hands-on labs", "Guide teams through capstone projects", "Support teams at hackathons"],
-         qual="Practical skills in Python and AI tools. Final-year students can apply",
-         exp="Students and young professionals are welcome"),
+         qual="Practical skills in Python and AI tools",
+         exp="4 to 5 years in AI, software or project mentoring"),
     dict(id="consultant", slug="ai-consultant", icon="target", title="AI consultant",
          blurb="Advises clients on AI strategy and use cases, and helps scope projects.",
-         suits="Experience delivering AI or data projects for organisations.",
          duties=["Advise clients on where AI can help their organisation", "Help clients choose AI use cases", "Scope projects with the client's team"],
          qual=ph("Bachelor's or master's degree in engineering, computer science, management or a related field"),
-         exp="Experience delivering AI or data projects for organisations"),
+         exp="4 to 5 years delivering AI or data projects for organisations"),
     dict(id="fde", slug="forward-deployed-engineer", icon="rocket", title="Forward deployed engineer",
          blurb="Builds and deploys AI solutions alongside client teams, on site or remotely.",
-         suits="Hands-on experience building LLM, RAG or agent applications.",
          duties=["Build AI solutions alongside the client's team", "Connect them to the client's systems and data", "Deploy them, on site or remotely"],
          qual=ph("Bachelor's degree in engineering or computer science, or equivalent practical skills"),
-         exp="Hands-on experience building LLM, RAG or agent applications"),
+         exp="4 to 5 years in software or AI engineering, including building LLM, RAG or agent applications"),
 ]
 
 
@@ -765,7 +761,7 @@ PAGES["about.html"] = dict(
 
 # ---------------------------------------------------------------- join the expert team
 role_cards = "".join(
-    f'<div class="card"><h3>{r["title"]}</h3><p>{r["blurb"]}</p><p class="k"><b>Suits:</b> {r["suits"]}</p><a class="more" href="{job_page(r)}">View role and apply</a></div>'
+    f'<div class="card"><h3>{r["title"]}</h3><p>{r["blurb"]}</p><p class="k"><b>Experience:</b> {r["exp"]}. Corporate training experience preferred.</p><a class="more" href="{job_page(r)}">View role and apply</a></div>'
     for r in ROLES)
 area_checks = "".join(f'<label class="check"><input type="checkbox" name="areas" value="{p["title"]}"> {p["title"]}</label>' for p in PROGRAMMES) + \
     '<label class="check"><input type="checkbox" name="areas" value="AI consultancy"> AI consultancy</label><label class="check"><input type="checkbox" name="areas" value="Other"> Other (tell us below)</label>'
@@ -797,6 +793,7 @@ def apply_form(role=None):
 <label for="j-years">Years of experience<input id="j-years" name="experience" type="number" min="0" max="60" inputmode="numeric" required></label>
 </div>
 <label for="j-qual">Highest qualification<input id="j-qual" name="qualification" required placeholder="For example, M.Tech in Computer Science"></label>
+<label for="j-trainings">Corporate trainings you have handled <span class="opt">(optional)</span><textarea id="j-trainings" name="corporate_trainings" placeholder="For each one: company or industry, topic, number of days and number of participants."></textarea></label>
 <fieldset><legend>Areas you can teach or work on</legend><div class="f2">{area_checks}</div></fieldset>
 <fieldset><legend>Where you can work</legend><div class="f2">
 <label class="check"><input type="checkbox" name="regions" value="India"> India</label>
@@ -879,6 +876,7 @@ for r in ROLES:
 <dl class="facts">
 <div><dt>Required qualification</dt><dd>{r["qual"]}</dd></div>
 <div><dt>Required experience</dt><dd>{r["exp"]}</dd></div>
+<div><dt>Preferred</dt><dd>{PREFERRED}</dd></div>
 <div><dt>Where you work</dt><dd>{WORK_WHERE}</dd></div>
 <div><dt>Payment</dt><dd>Varies with each assignment, and is agreed with you before it starts</dd></div>
 </dl>
