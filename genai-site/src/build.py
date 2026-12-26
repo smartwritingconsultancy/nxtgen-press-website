@@ -441,14 +441,15 @@ PAGES["programmes.html"] = dict(
 )
 
 # ---------------------------------------------------------------- workshop fees
-# Fee per group, as ranges: (length, colleges in India, companies in India, other countries).
+# Fee per group: (length, colleges in India, companies in India, other countries).
+# Companies in India: Rs 25,000 a day, set by the owner on 26 Dec 2026.
 # All are negotiable; the written quotation gives the final fee.
 WORKSHOP_FEES = [
-    ("Half day (3 hours)", "₹10,000 to ₹20,000", "₹30,000 to ₹50,000", "$500 to $1,000"),
-    ("1 day", "₹20,000 to ₹40,000", "₹60,000 to ₹1,00,000", "$1,200 to $2,500"),
-    ("2 days", "₹35,000 to ₹70,000", "₹1,10,000 to ₹1,80,000", "$2,200 to $4,500"),
-    ("3 days", "₹50,000 to ₹1,00,000", "₹1,60,000 to ₹2,50,000", "$3,200 to $6,500"),
-    ("5 days (FDP)", "₹75,000 to ₹1,50,000", "₹2,50,000 to ₹4,00,000", "$5,000 to $10,000"),
+    ("Half day (3 hours)", "₹10,000 to ₹20,000", "On request", "$500 to $1,000"),
+    ("1 day", "₹20,000 to ₹40,000", "₹25,000", "$1,200 to $2,500"),
+    ("2 days", "₹35,000 to ₹70,000", "₹50,000", "$2,200 to $4,500"),
+    ("3 days", "₹50,000 to ₹1,00,000", "₹75,000", "$3,200 to $6,500"),
+    ("5 days (FDP)", "₹75,000 to ₹1,50,000", "₹1,25,000", "$5,000 to $10,000"),
     ("Bootcamp (several weeks)", "By quotation", "By quotation", "By quotation"),
 ]
 fee_rows = "".join(f'<tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td><td>{d}</td></tr>' for a, b, c, d in WORKSHOP_FEES)
@@ -456,7 +457,7 @@ FEES_SECTION = f'''
 <section class="band" id="fees"><div class="wrap">
 <p class="eyebrow">Fees</p>
 <h2>Workshop fees by number of days</h2>
-<p class="lede">These fees are for the whole group, not per person. All fees are ranges and are negotiable. On a phone, swipe the table sideways to see every column.</p>
+<p class="lede">These fees are for the whole group, not per person, and can be discussed. On a phone, swipe the table sideways to see every column.</p>
 <div class="tablewrap" tabindex="0" role="region" aria-label="Workshop fees by number of days"><table><caption class="sr">Workshop fees by number of days and type of group</caption>
 <thead><tr><th scope="col">Length</th><th scope="col">Colleges in India<br>(up to 60 people)</th><th scope="col">Companies in India<br>(up to 25 people)</th><th scope="col">Other countries<br>(up to 25 people)</th></tr></thead><tbody>{fee_rows}</tbody></table></div>
 <div class="grid two" style="margin-top:20px">
@@ -664,6 +665,7 @@ linkedin_btn = f'<a class="btn alt" href="{esc(FOUNDER_LINKEDIN)}" rel="noopener
 FOUNDER_SCHEMA = {"@type": "Person", "@id": SITE_URL + "/about.html#founder", "name": "Dr. Ramesh Rudrapati",
                   "jobTitle": "Founder", "worksFor": {"@id": SITE_URL + "/#org"}, "image": SITE_URL + "/img/team/ramesh-rudrapati.jpg",
                   "alumniOf": [{"@type": "CollegeOrUniversity", "name": "Jadavpur University"}, {"@type": "CollegeOrUniversity", "name": "JNTU Kakinada"}],
+                  **({"sameAs": [FOUNDER_LINKEDIN]} if FOUNDER_LINKEDIN else {}),
                   "knowsAbout": ["Generative AI", "Large language models", "AI agents", "Prompt engineering"]}
 
 # ---------------------------------------------------------------- about
@@ -945,11 +947,11 @@ PAGES["privacy.html"] = dict(
 
 # ---------------------------------------------------------------- terms, refunds, delivery
 # Standard terms, to be corrected by the owner if needed. When GST registration is approved, update the GST wording in the terms.
-def policy_page(title, crumb, desc, lede, sections):
+def policy_page(title, crumb, desc, lede, sections, updated="24 December 2026"):
     body = "".join(f"<h2>{h}</h2>\n{b}\n" for h, b in sections)
     return dict(title=title, desc=desc, body=page_title("Policies", title, lede, crumb) + f"""
 <section class="band"><div class="wrap policy">
-{body}<p>Last updated: 24 December 2026</p>
+{body}<p>Last updated: {updated}</p>
 </div></section>
 """)
 
@@ -963,7 +965,7 @@ PAGES["terms.html"] = policy_page(
     "The terms for using this website, our training and our consultancy support.", [
     ("Who we are", f"<p>This website is run by {BRAND}, a unit of {PARENT}. In these terms, &ldquo;we&rdquo; and &ldquo;us&rdquo; mean {PARENT}, and &ldquo;you&rdquo; means the person or organisation using this website or our services.</p>"),
     ("Our services", "<p>We offer training programmes, workshops, faculty development programmes, trainer support and AI consultancy. The topics, dates, format and deliverables are written in the quotation or agreement we send you. If that agreement says something different from this page, the agreement applies.</p>"),
-    ("Fees and payment", f"<p>Fees on this website are ranges and can be discussed; the fee in your written quotation is the one that applies. We confirm the full fee in writing before you pay. Our GST registration is in process, and we do not charge GST until it is complete. After that, GST will be added where it applies, and our GST number will be shown here and on invoices. </p><ul><li><b>Individual learners:</b> full fee before the programme starts.</li><li><b>Colleges and companies:</b> 50% in advance and the balance within 15 days after the session.</li><li><b>Consultancy projects:</b> payment stages are set out in the project agreement.</li><li><b>Travel and stay for on-site sessions:</b> paid by the host, as agreed in the quotation.</li></ul><p>A booking is confirmed when we receive the payment or purchase order agreed with you.</p>"),
+    ("Fees and payment", f"<p>Fees on this website are a guide and can be discussed; the fee in your written quotation is the one that applies. We confirm the full fee in writing before you pay. Our GST registration is in process, and we do not charge GST until it is complete. After that, GST will be added where it applies, and our GST number will be shown here and on invoices. </p><ul><li><b>Individual learners:</b> full fee before the programme starts.</li><li><b>Colleges and companies:</b> 50% in advance and the balance within 15 days after the session.</li><li><b>Consultancy projects:</b> payment stages are set out in the project agreement.</li><li><b>Travel and stay for on-site sessions:</b> paid by the host, as agreed in the quotation.</li></ul><p>A booking is confirmed when we receive the payment or purchase order agreed with you.</p>"),
     ("Attending a programme", "<ul><li>Please give correct names and email addresses, because we use them for joining links and certificates.</li><li>Joining links are for the registered person only.</li><li>Please treat trainers and other participants with respect.</li><li>Please ask before recording a session.</li></ul>"),
     ("Certificates", f"<p>Certificates are for participants who complete the programme. You need to attend at least 80% of the sessions. A certificate does not promise a job, a grade or academic credit.</p>"),
     ("Course materials", "<p>Slides, notes and code samples are for your own learning. Please do not sell them or publish them without our permission.</p>"),
@@ -972,7 +974,7 @@ PAGES["terms.html"] = policy_page(
     ("Cancellations and refunds", '<p>Please read our <a href="refunds.html">cancellation and refund policy</a>.</p>'),
     ("Law", f"<p>These terms follow the laws of India. Courts with jurisdiction: Visakhapatnam, Andhra Pradesh. Nothing here takes away your rights under consumer law.</p>"),
     POLICY_COMPLAINTS,
-])
+], updated="26 December 2026")
 
 PAGES["refunds.html"] = policy_page(
     "Cancellation and refund policy", "Refunds",
