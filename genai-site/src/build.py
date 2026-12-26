@@ -9,6 +9,8 @@ import json
 import os
 import pathlib
 
+import arabic  # the Arabic pages, src/arabic.py
+
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent / "dist"
 CFG = json.loads((HERE / "site.json").read_text())
@@ -41,6 +43,7 @@ PARTNER_ADDRESS = "Flat No. 109, Eastern Home, C.B, Srinagar Colony, Kamala Naga
 PARTNER2 = "Caren InfoTech And Management Pvt Ltd."
 PARTNER2_ADDRESS = "Samrudhi Center, S. No. 52/1/90,<br>Nagar Road, Pune - 411014, Maharashtra"
 PARTNER_UAE = ph("Partner name to be added")
+PARTNER_UAE_AR = ph("يُضاف اسم الشريك")  # the same name, for the Arabic pages
 PARTNER_UAE_ADDRESS = "Office 503, Faisal-1 Building,<br>King Faisal Street, Sharjah,<br>United Arab Emirates"
 
 LOGO = '''<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#2433b8"/><path d="M8 26c4-1.6 8-1.2 12 1.2 4-2.4 8-2.8 12-1.2" stroke="#fff" stroke-width="2.4" fill="none"/><g fill="#3fd8e6"><circle cx="20" cy="11" r="3"/><circle cx="11" cy="17" r="2.4"/><circle cx="29" cy="17" r="2.4"/></g><path d="M20 11 11 17M20 11l9 6M11 17l9 6 9-6M20 11v12" stroke="#fff" stroke-width="1.4" opacity=".8"/></svg>'''
@@ -171,7 +174,7 @@ def org_schema():
     }
 
 
-def head(title, desc, path, extra=None, image=None, noindex=False):
+def head(title, desc, path, extra=None, image=None, noindex=False, lang="en"):
     url = SITE_URL + "/" + ("" if path == "index.html" else path)
     full = title if path == "index.html" else f"{title} | {BRAND}"
     graph = [org_schema()] + (extra or [])
@@ -180,8 +183,16 @@ def head(title, desc, path, extra=None, image=None, noindex=False):
     more = f'\n<meta property="og:image" content="{SITE_URL}/{image}">' if image else ""
     if noindex:
         more += '\n<meta name="robots" content="noindex">'
+    skip = "Skip to content"
+    fonts = "family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700"
+    if lang == "ar":
+        skip = "انتقل إلى المحتوى"
+        fonts = "family=IBM+Plex+Sans+Arabic:wght@400;500;600;700"
+    pair = next(((e, a) for e, a in arabic.PAIRS.items() if path in (e, a)), None)
+    if pair:
+        more += "".join(f'\n<link rel="alternate" hreflang="{code}" href="{SITE_URL}/{"" if f == "index.html" else f}">' for code, f in zip(("en", "ar"), pair))
     return f'''<!DOCTYPE html>
-<html lang="en"{forms} data-wa="{CFG["whatsapp"]}">
+<html lang="{lang}"{' dir="rtl"' if lang == "ar" else ""}{forms} data-wa="{CFG["whatsapp"]}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -199,12 +210,12 @@ def head(title, desc, path, extra=None, image=None, noindex=False):
 <link rel="icon" href="img/logo-genai.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?{fonts}&display=swap">
 <link rel="stylesheet" href="css/style.css">
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main">{skip}</a>
 '''
 
 
@@ -213,6 +224,7 @@ def header(path):
     links = "".join(f'<a href="{h}"{cur if h == path else ""}>{t}</a>' for h, t in NAV)
     return f'''<header class="top"><div class="wrap">
 <a class="logo" href="index.html">{LOGO}<span>{BRAND}<small>AI consultancy &amp; training</small></span></a>
+<a class="lang" href="{arabic.PAIRS.get(path, "ar.html")}" lang="ar" hreflang="ar" dir="rtl">العربية</a>
 <button class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
 <nav id="nav" class="nav" aria-label="Main">{links}<a class="cta" href="contact.html?topic=workshop">Book a session</a></nav>
 </div></header>
@@ -936,7 +948,7 @@ PAGES["partner-with-us.html"] = dict(
 
 <section class="band" id="partner"><div class="wrap" style="max-width:900px">
 <form name="partner-application" method="POST" data-netlify="true" netlify-honeypot="company" data-form data-ok="Thank you. We have received your details and will contact you about working together.">
-<input type="hidden" name="form-name" value="partner-application">
+<input type="hidden" name="form-name" value="partner-application"><input type="hidden" name="language" value="English">
 <p class="hp"><label>Leave empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
 <h2 style="margin:0">Tell us about your organisation</h2>
 <div class="f2">
@@ -1047,7 +1059,7 @@ PAGES["contact.html"] = dict(
     body=page_title("Contact", "Contact us", "Tell us what you need and we will get back to you with a plan.", "Contact") + f'''
 <section class="band"><div class="wrap grid two" style="align-items:start">
 <form name="enquiry" method="POST" data-netlify="true" netlify-honeypot="company" data-form data-ok="Thank you. We have received your enquiry and will reply soon.">
-<input type="hidden" name="form-name" value="enquiry">
+<input type="hidden" name="form-name" value="enquiry"><input type="hidden" name="language" value="English">
 <p class="hp"><label>Leave empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
 <h2 style="margin:0">Send an enquiry</h2>
 <div class="f2">
@@ -1179,10 +1191,14 @@ def build():
         title = p["title"]
         doc = head(title, p["desc"], path, p.get("extra"), p.get("image"), p.get("noindex", False)) + header(path) + p["body"] + footer()
         (OUT / path).write_text(doc)
-    urls = "".join(f"<url><loc>{SITE_URL}/{'' if p == 'index.html' else p}</loc></url>" for p, d in PAGES.items() if not d.get("noindex"))
+    ar = arabic.pages(globals())
+    for path, doc in ar.items():
+        (OUT / path).write_text(doc)
+    urls = "".join(f"<url><loc>{SITE_URL}/{'' if p == 'index.html' else p}</loc></url>" for p, d in PAGES.items() if not d.get("noindex")) + \
+        "".join(f"<url><loc>{SITE_URL}/{p}</loc></url>" for p in ar)
     (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
-    print("Built", len(PAGES), "pages into", OUT)
+    print("Built", len(PAGES) + len(ar), "pages into", OUT)
 
 
 if __name__ == "__main__":
