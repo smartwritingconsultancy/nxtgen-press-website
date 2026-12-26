@@ -224,3 +224,30 @@ blockquote{margin:0}
 h4{font:700 18px/1.2 var(--tech);margin:0 0 .4em}
 .card .big{font:700 32px/1 var(--tech);color:var(--cyan);margin:0 0 10px}
 @media(max-width:860px){.kit,.kit-top{grid-template-columns:minmax(0,1fr)}.kit-cover{max-width:240px}.kit-top .shot{display:none}}
+
+/* Open roles: sliding strip on the home page, and the role pages */
+.jobs{display:flex;align-items:center;gap:20px;background:var(--panel);border-bottom:1px solid var(--line);padding:12px 0 12px max(5vw,16px)}
+.jobs-head{flex:none;display:flex;align-items:center;gap:12px;font:700 17px var(--tech)}
+.jobs-pause{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:500 14px var(--sans);cursor:pointer}
+.jobs-view{flex:1;overflow:hidden}
+.jobs-track{display:flex;width:max-content;animation:jobs 60s linear infinite}
+.jobs-track ul{display:flex;list-style:none;margin:0;padding:3px 0}
+.jobs-track li{padding-right:12px}
+.jobs-track a{display:block;white-space:nowrap;padding:9px 18px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);color:var(--ink);text-decoration:none;line-height:1.35}
+.jobs-track a:hover{border-color:var(--brand)}
+.jobs-track a:focus-visible{outline-offset:-3px}
+.jobs-track b{display:block;font-size:16px}
+.jobs-track span{font-size:14px;color:var(--brand)}
+.jobs-view:hover .jobs-track,.jobs-view:focus-within .jobs-track{animation-play-state:paused}
+/* Paused, or motion turned off on the device: one copy of the list that can be scrolled by hand */
+.jobs.paused .jobs-view{overflow-x:auto}
+.jobs.paused .jobs-track{animation:none}
+.jobs.paused ul[aria-hidden]{display:none}
+@keyframes jobs{to{transform:translateX(-50%)}}
+@media(max-width:700px){.jobs{flex-direction:column;align-items:stretch;gap:8px;padding-left:0}.jobs-head{justify-content:space-between;padding:0 max(5vw,16px)}}
+@media(prefers-reduced-motion:reduce){.jobs-view{overflow-x:auto}.jobs-track ul[aria-hidden],.jobs-pause{display:none}}
+.facts{margin:0;display:grid;gap:0;border:1px solid var(--line);border-radius:var(--radius);padding:6px 24px}
+.facts div{padding:16px 0}
+.facts div+div{border-top:1px solid var(--line)}
+.facts dt{font-weight:700}
+.facts dd{margin:4px 0 0}

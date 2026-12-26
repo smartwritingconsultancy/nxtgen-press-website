@@ -81,11 +81,12 @@
     });
   });
 
-  // Join page: "Apply as ..." links choose the role in the form
-  const role = document.getElementById('j-role');
-  document.querySelectorAll('[data-role]').forEach(a => a.addEventListener('click', () => {
-    if (role) role.value = a.dataset.role;
-  }));
+  // Sliding strip of open roles: pause and play
+  const pause = document.querySelector('.jobs-pause');
+  if (pause) pause.addEventListener('click', () => {
+    const on = pause.closest('.jobs').classList.toggle('paused');
+    pause.textContent = on ? 'Play' : 'Pause';
+  });
 
   // Copy a ready-made invitation
   document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
