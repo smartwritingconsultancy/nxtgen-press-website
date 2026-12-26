@@ -442,14 +442,14 @@ PAGES["programmes.html"] = dict(
 
 # ---------------------------------------------------------------- workshop fees
 # Fee per group: (length, colleges in India, companies in India, other countries).
-# Companies in India: Rs 25,000 a day, set by the owner on 26 Dec 2026.
+# Set by the owner on 26 Dec 2026: companies in India Rs 25,000 a day, colleges Rs 15,000 to 25,000 a day.
 # All are negotiable; the written quotation gives the final fee.
 WORKSHOP_FEES = [
-    ("Half day (3 hours)", "₹10,000 to ₹20,000", "On request", "$500 to $1,000"),
-    ("1 day", "₹20,000 to ₹40,000", "₹25,000", "$1,200 to $2,500"),
-    ("2 days", "₹35,000 to ₹70,000", "₹50,000", "$2,200 to $4,500"),
-    ("3 days", "₹50,000 to ₹1,00,000", "₹75,000", "$3,200 to $6,500"),
-    ("5 days (FDP)", "₹75,000 to ₹1,50,000", "₹1,25,000", "$5,000 to $10,000"),
+    ("Half day (3 hours)", "₹7,500 to ₹12,500", "On request", "$500 to $1,000"),
+    ("1 day", "₹15,000 to ₹25,000", "₹25,000", "$1,200 to $2,500"),
+    ("2 days", "₹30,000 to ₹50,000", "₹50,000", "$2,200 to $4,500"),
+    ("3 days", "₹45,000 to ₹75,000", "₹75,000", "$3,200 to $6,500"),
+    ("5 days (FDP)", "₹75,000 to ₹1,25,000", "₹1,25,000", "$5,000 to $10,000"),
     ("Bootcamp (several weeks)", "By quotation", "By quotation", "By quotation"),
 ]
 fee_rows = "".join(f'<tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td><td>{d}</td></tr>' for a, b, c, d in WORKSHOP_FEES)
