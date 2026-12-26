@@ -310,8 +310,9 @@ services = [
     ("chat", "Chatbots and knowledge assistants", "Assistants that answer from your documents, policies or course material."),
     ("shield", "Responsible AI and governance", "Policies, risk checks and guidelines for safe and fair use of AI."),
 ]
-# Websites, marketing and content: shown under the AI services on the consultancy page
+# Start-up support, websites, marketing and content: shown under the AI services on the consultancy page
 digital_services = [
+    ("rocket", "Start-up planning and support", "For AI start-ups and other new companies: shaping the idea, the business plan, the first product and the launch."),
     ("code", "Website design and maintenance", "Websites for companies and institutes, designed, built and kept up to date."),
     ("megaphone", "Marketing strategies with AI agents", "Marketing plans for companies and institutes, with AI agents helping to carry them out."),
     ("cap", "Lab manuals and training content", "Lab manuals, slides, exercises and course material prepared for your programme."),
@@ -668,7 +669,7 @@ PAGES["consulting.html"] = dict(
 </div></section>
 
 <section class="band tint" id="digital"><div class="wrap">
-<h2>Websites, marketing and content</h2>
+<h2>Start-up support, websites and marketing</h2>
 <div class="grid three">{"".join(f'<div class="card">{icon(I[i])}<h3>{t}</h3><p>{d}</p></div>' for i, t, d in digital_services)}</div>
 </div></section>
 
