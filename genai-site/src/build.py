@@ -229,7 +229,7 @@ def footer():
 <p>{PHONE}<br>{EMAIL}</p>
 </div>
 <div><h2>Programmes</h2><ul>{progs}</ul></div>
-<div><h2>Consultancy &amp; events</h2><ul><li><a href="workshops.html#colleges">Engineering colleges</a></li><li><a href="workshops.html#fdp">Faculty development programmes</a></li><li><a href="workshops.html#corporate">Corporate training</a></li><li><a href="workshops.html#manpower">Trainer &amp; manpower support</a></li><li><a href="workshops.html#hospitality">AI for hospitality</a></li><li><a href="consulting.html">AI consultancy support</a></li><li><a href="agent-starter-kit.html">Free Agent Starter Kit</a></li><li><a href="join.html">Join our expert team</a></li></ul></div>
+<div><h2>Consultancy &amp; events</h2><ul><li><a href="workshops.html#colleges">Engineering colleges</a></li><li><a href="workshops.html#fdp">Faculty development programmes</a></li><li><a href="workshops.html#corporate">Corporate training</a></li><li><a href="workshops.html#manpower">Trainer &amp; manpower support</a></li><li><a href="workshops.html#hospitality">AI for hospitality</a></li><li><a href="consulting.html">AI consultancy support</a></li><li><a href="agent-starter-kit.html">Free Agent Starter Kit</a></li><li><a href="join.html">Join our expert team</a></li><li><a href="partner-with-us.html">Partner with us</a></li></ul></div>
 <div>
 <h2>Newsletter</h2>
 <p>New programmes, open workshops and practical AI tips, about once a month.</p>
@@ -343,8 +343,8 @@ def jobs_strip():
         extra = ' aria-hidden="true"' if copy else ""
         tab = ' tabindex="-1"' if copy else ""
         return f'<ul{extra}>' + "".join(
-            f'<li><a href="{job_page(r)}"{tab}><b>{r["title"]}</b><span>View role and apply</span></a></li>' for r in ROLES) + "</ul>"
-    return f'''<section class="jobs" aria-label="Open roles">
+            f'<li><a href="{job_page(r)}"{tab}><b>{r["title"]}</b><span>View role and apply</span></a></li>' for r in ROLES) + f'<li><a class="partner" href="partner-with-us.html"{tab}><b>Training institutes and consultancies</b><span>Partner with us</span></a></li></ul>'
+    return f'''<section class="jobs" aria-label="Open roles and partnerships">
 <div class="jobs-head"><b>We are inviting</b><button type="button" class="jobs-pause">Pause</button></div>
 <div class="jobs-view"><div class="jobs-track">{"".join(items(n) for n in range(4))}</div></div>
 </section>
@@ -821,6 +821,7 @@ PAGES["join.html"] = dict(
 <h2>Roles open now</h2>
 <p class="lede">Choose the role that fits you best. You can mention other roles in your application.</p>
 <div class="grid three">{role_cards}</div>
+<p style="margin-top:24px">Are you a training institute or a consultancy? <a href="partner-with-us.html">Partner with us</a>.</p>
 </div></section>
 
 <section class="band tint"><div class="wrap grid two" style="align-items:start">
@@ -889,6 +890,68 @@ for r in ROLES:
 <section class="band"><div class="wrap">
 <h2>Other open roles</h2>
 <div class="grid four">{others}</div>
+</div></section>
+''')
+
+# ---------------------------------------------------------------- partners: training institutes and consultancies
+PARTNER_WORK = [
+    ("brief", "Corporate training", "Training for company teams on generative AI, agents and AI engineering."),
+    ("cap", "Workshops and FDPs", "Sessions for students and faculty at colleges and universities."),
+    ("target", "AI consultancy projects", "Planning, building and running AI solutions for clients."),
+    ("users", "Trainer and manpower support", "Trainers, lab mentors and engineers for assignments and events."),
+]
+partner_checks = "".join(f'<label class="check"><input type="checkbox" name="assignments" value="{t}"> {t}</label>' for _, t, _ in PARTNER_WORK)
+PAGES["partner-with-us.html"] = dict(
+    title="Partner with us",
+    desc="GenAI Smart Solutions invites training institutes and consultancies in India, the UAE and abroad to work together on corporate training, workshops, FDPs and AI consultancy assignments.",
+    body=page_title("Partner with us", "Training institutes and consultancies: work with us", "We invite training institutes and consultancies to join us for different assignments, in India, the UAE and other countries.", "Partner with us").replace("</div></section>", '<div class="row"><a class="btn" href="#partner">Send your details</a></div>\n</div></section>') + f'''
+<section class="band"><div class="wrap">
+<h2>Assignments we can do together</h2>
+<div class="grid four">{"".join(f'<div class="card">{icon(I[i])}<h3>{t}</h3><p>{d}</p></div>' for i, t, d in PARTNER_WORK)}</div>
+</div></section>
+
+<section class="band tint"><div class="wrap">
+<h2>How it works</h2>
+<ol class="steps">
+<li><b>Send your details</b>Tell us about your organisation in the form below.</li>
+<li><b>Conversation</b>We contact you to discuss where we can work together.</li>
+<li><b>Assignments</b>Each organisation's work, payment and terms are agreed in writing before an assignment starts.</li>
+</ol>
+</div></section>
+
+<section class="band" id="partner"><div class="wrap" style="max-width:900px">
+<form name="partner-application" method="POST" data-netlify="true" netlify-honeypot="company" data-form data-ok="Thank you. We have received your details and will contact you about working together.">
+<input type="hidden" name="form-name" value="partner-application">
+<p class="hp"><label>Leave empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
+<h2 style="margin:0">Tell us about your organisation</h2>
+<div class="f2">
+<label for="p-org">Organisation name<input id="p-org" name="organisation" required autocomplete="organization"></label>
+<label for="p-type">Type of organisation<select id="p-type" name="type" required><option value="">Choose one</option><option>Training institute</option><option>Consultancy</option><option>Other</option></select></label>
+</div>
+<div class="f2">
+<label for="p-name">Contact person<input id="p-name" name="name" required autocomplete="name"></label>
+<label for="p-title">Position<input id="p-title" name="position" required autocomplete="organization-title" placeholder="For example, Director"></label>
+</div>
+<div class="f2">
+<label for="p-email">Email<input id="p-email" name="email" type="email" required autocomplete="email"></label>
+<label for="p-phone">Phone or WhatsApp<input id="p-phone" name="phone" type="tel" required autocomplete="tel"></label>
+</div>
+<div class="f2">
+<label for="p-loc">City and country<input id="p-loc" name="location" required placeholder="For example, Pune, India or Dubai, UAE"></label>
+<label for="p-web">Website or LinkedIn page <span class="opt">(optional)</span><input id="p-web" name="website" type="url" placeholder="https://"></label>
+</div>
+<fieldset><legend>Assignments you are interested in</legend><div class="f2">{partner_checks}</div></fieldset>
+<label for="p-about">About your organisation<textarea id="p-about" name="about" required placeholder="What you offer, the trainings or projects you have handled, and how you would like to work with us."></textarea></label>
+<label class="check"><input type="checkbox" name="consent" required> <span>I agree that GenAI Smart Solutions may store these details and contact me about working together, as described in the <a href="privacy.html">privacy policy</a>.</span></label>
+<button class="btn" type="submit">Send details</button>
+<p class="msg" role="status" tabindex="-1"></p>
+</form>
+</div></section>
+
+<section class="band tint"><div class="wrap">
+<h2>Applying as an individual?</h2>
+<p class="lede">See the open roles for trainers, mentors, consultants and engineers.</p>
+<a class="btn alt" href="join.html#roles">See the roles</a>
 </div></section>
 ''')
 
@@ -1019,7 +1082,7 @@ PAGES["privacy.html"] = dict(
     body=page_title("Privacy", "Privacy policy", "Last updated: 26 December 2026", "Privacy") + f'''
 <section class="band"><div class="wrap" style="max-width:820px">
 <h2>What we collect</h2>
-<p>When you send an enquiry, apply to join our expert team, ask for a free download or subscribe to the newsletter, we collect the details you type in, such as your name, email, phone number, job role, organisation, experience and message.</p>
+<p>When you send an enquiry, apply to join our expert team, offer to partner with us, ask for a free download or subscribe to the newsletter, we collect the details you type in, such as your name, email, phone number, job role, organisation, experience and message.</p>
 <p>Expert applications are used only to assess and contact applicants. We list an expert on this website only after they are selected and agree.</p>
 <h2>How we use it</h2>
 <p>We use these details only to reply to you, plan the training or service you asked about, give you the free download you asked for and, if you subscribed or ticked the box for emails, send the newsletter. We do not sell your details.</p>

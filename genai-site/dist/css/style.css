@@ -251,3 +251,5 @@ h4{font:700 18px/1.2 var(--tech);margin:0 0 .4em}
 .facts div+div{border-top:1px solid var(--line)}
 .facts dt{font-weight:700}
 .facts dd{margin:4px 0 0}
+.jobs-track a.partner{background:var(--brand-deep);border-color:var(--brand-deep);color:#fff}
+.jobs-track a.partner span{color:var(--cyan)}
