@@ -297,9 +297,14 @@ services = [
     ("users", "Forward deployed engineers", "Engineers who work alongside your team to deploy AI into real systems."),
     ("chat", "Chatbots and knowledge assistants", "Assistants that answer from your documents, policies or course material."),
     ("shield", "Responsible AI and governance", "Policies, risk checks and guidelines for safe and fair use of AI."),
+]
+# Websites, marketing and content: shown under the AI services on the consultancy page
+digital_services = [
     ("code", "Website design and maintenance", "Websites for companies and institutes, designed, built and kept up to date."),
     ("megaphone", "Marketing strategies with AI agents", "Marketing plans for companies and institutes, with AI agents helping to carry them out."),
     ("cap", "Lab manuals and training content", "Lab manuals, slides, exercises and course material prepared for your programme."),
+    ("spark", "Social media content and AI videos", "Posts, graphics and AI-made videos for your social media pages."),
+    ("chart", "Social media follower growth", "Organic growth on LinkedIn, Instagram, Facebook, YouTube and other platforms, through regular content and engagement."),
 ]
 
 # ---------------------------------------------------------------- open roles
@@ -641,13 +646,18 @@ PAGES["workshops.html"] = dict(
 # ---------------------------------------------------------------- consulting
 PAGES["consulting.html"] = dict(
     title="AI consultancy support",
-    desc="AI consultancy support for companies, colleges and start-ups: AI strategy, use-case discovery, prototypes, agentic workflow automation, AI product development, forward deployed engineers, responsible AI, websites, marketing with AI agents and training content.",
+    desc="AI consultancy support for companies, colleges and start-ups: AI strategy, use-case discovery, prototypes, agentic workflow automation, AI product development, forward deployed engineers, responsible AI, websites, marketing with AI agents, social media growth and training content.",
     extra=[{"@type": "Service", "name": "AI consultancy support", "provider": {"@id": SITE_URL + "/#org"}, "serviceType": "AI consultancy",
             "areaServed": ["India", "United Arab Emirates", "Worldwide"]}],
-    body=page_title("Consultancy", "AI consultancy support", "Practical help to choose, build and run AI solutions, plus websites, marketing and training content, for companies, colleges, start-ups and institutions.", "Consultancy") + f'''
+    body=page_title("Consultancy", "AI consultancy support", "Practical help to choose, build and run AI solutions, plus websites, marketing, social media and training content, for companies, colleges, start-ups and institutions.", "Consultancy") + f'''
 <section class="band"><div class="wrap">
 <h2>What we can do for you</h2>
 <div class="grid four">{"".join(f'<div class="card">{icon(I[i])}<h3>{t}</h3><p>{d}</p></div>' for i, t, d in services)}</div>
+</div></section>
+
+<section class="band tint" id="digital"><div class="wrap">
+<h2>Websites, marketing and content</h2>
+<div class="grid three">{"".join(f'<div class="card">{icon(I[i])}<h3>{t}</h3><p>{d}</p></div>' for i, t, d in digital_services)}</div>
 </div></section>
 
 <section class="band deep"><div class="wrap">
