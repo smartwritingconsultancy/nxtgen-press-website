@@ -312,7 +312,7 @@ services = [
 ]
 # Start-up support, websites, marketing and content: shown under the AI services on the consultancy page
 digital_services = [
-    ("rocket", "Start-up planning and support", "For AI start-ups and other new companies: shaping the idea, the business plan, the first product and the launch."),
+    ("rocket", "Start-up planning and support", "For AI start-ups and other new companies: testing the idea, a business plan, choosing AI tools, a first version of the product, and website and marketing setup."),
     ("code", "Website design and maintenance", "Websites for companies and institutes, designed, built and kept up to date."),
     ("megaphone", "Marketing strategies with AI agents", "Marketing plans for companies and institutes, with AI agents helping to carry them out."),
     ("cap", "Lab manuals and training content", "Lab manuals, slides, exercises and course material prepared for your programme."),
