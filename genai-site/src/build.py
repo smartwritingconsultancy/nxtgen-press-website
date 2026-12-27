@@ -42,8 +42,8 @@ PARTNER = "COSS Cloud Solutions"
 PARTNER_ADDRESS = "Flat No. 109, Eastern Home, C.B, Srinagar Colony, Kamala Nagar,<br>Dilsukhnagar, Hyderabad - 500060"
 PARTNER2 = "Caren InfoTech And Management Pvt Ltd."
 PARTNER2_ADDRESS = "Samrudhi Center, S. No. 52/1/90,<br>Nagar Road, Pune - 411014, Maharashtra"
-PARTNER_UAE = ph("Partner name to be added")
-PARTNER_UAE_AR = ph("يُضاف اسم الشريك")  # the same name, for the Arabic pages
+PARTNER_UAE = "Madinah Al Marifa Administrative Consultancy"
+PARTNER_UAE_AR = ph("مدينة المعرفة للاستشارات الإدارية")  # for the Arabic pages; check against the trade licence, then remove ph()
 PARTNER_UAE_ADDRESS = "Office 503, Faisal-1 Building,<br>King Faisal Street, Sharjah,<br>United Arab Emirates"
 
 LOGO = '''<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#2433b8"/><path d="M8 26c4-1.6 8-1.2 12 1.2 4-2.4 8-2.8 12-1.2" stroke="#fff" stroke-width="2.4" fill="none"/><g fill="#3fd8e6"><circle cx="20" cy="11" r="3"/><circle cx="11" cy="17" r="2.4"/><circle cx="29" cy="17" r="2.4"/></g><path d="M20 11 11 17M20 11l9 6M11 17l9 6 9-6M20 11v12" stroke="#fff" stroke-width="1.4" opacity=".8"/></svg>'''
