@@ -554,7 +554,7 @@ def ticks(items):
 
 
 def job_list(jobs):
-    return '<dl class="jobs">' + "".join(f"<dt>{t}</dt><dd>{d}</dd>" for t, d in jobs) + "</dl>"
+    return '<dl class="joblist">' + "".join(f"<dt>{t}</dt><dd>{d}</dd>" for t, d in jobs) + "</dl>"
 
 
 HOW_TO_PAY = "Send an enquiry to reserve a seat. We will share the payment details with you directly."
