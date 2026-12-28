@@ -90,7 +90,7 @@ def pages(c):
 <div class="base"><span>&copy; <span id="year">2026</span> {c["BRAND"]}، وحدة تابعة لشركة {c["PARENT"]}.</span></div>
 </div></footer>
 <a class="wa-float" href="ar-contact.html#whatsapp" data-wa="{wa_hello}" aria-label="راسلنا عبر واتساب">{c["WA_ICON"]}</a>
-<script src="js/main.js" defer></script>
+<script src="{c["asset"]("js/main.js")}" defer></script>
 </body>
 </html>
 '''

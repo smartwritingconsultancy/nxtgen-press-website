@@ -4,6 +4,7 @@ Contact details and the domain live in site.json. Every page shares one head, he
 edit content in the PAGES section below. Anything wrapped in ph() is a visible placeholder
 (fees, dates, client names, testimonials, addresses) to replace with real details before launch.
 Set PREVIEW=1 in the environment to build a copy whose forms do not send."""
+import hashlib
 import html
 import json
 import os
@@ -23,6 +24,11 @@ BRAND = "GenAI Smart Solutions"
 PRESS = "NxtGen Skills and Research Press"
 PARENT = "Smart Tech Solutions"  # registered business; both brands are units of it
 PREVIEW = os.environ.get("PREVIEW") == "1"
+
+
+def asset(path):
+    """Link to a file in dist/ with a short content hash, so browsers fetch it again only when it changes."""
+    return f"{path}?v={hashlib.sha256((OUT / path).read_bytes()).hexdigest()[:8]}"
 
 
 def ph(text):
@@ -211,7 +217,7 @@ def head(title, desc, path, extra=None, image=None, noindex=False, lang="en"):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?{fonts}&display=swap">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="{asset("css/style.css")}">
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
@@ -258,7 +264,7 @@ def footer():
 <div class="base"><span>&copy; <span id="year">2026</span> {BRAND}. A unit of {PARENT}. Sister brand: <a href="{PRESS_URL}/">{PRESS}</a>.</span><span><a href="contact.html">Contact</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="refunds.html">Refunds</a> &middot; <a href="delivery.html">Delivery</a></span></div>
 </div></footer>
 <a class="wa-float" href="contact.html#whatsapp" data-wa="Hello GenAI Smart Solutions, I have an enquiry." aria-label="Message us on WhatsApp">{WA_ICON}</a>
-<script src="js/main.js" defer></script>
+<script src="{asset("js/main.js")}" defer></script>
 </body>
 </html>
 '''
