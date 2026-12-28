@@ -4,7 +4,7 @@ Run: python3 syllabus_docs.py OUTPUT_FOLDER"""
 import pathlib
 import sys
 
-from build import (BRAND, CERTIFICATE_RULE, CFG, HOW_TO_PAY, JOBS_NOTE, REFUND_RULE, PROGRAMMES, course_facts, fee_covers, plan_text)
+from build import (BRAND, CERTIFICATE_RULE, CFG, FIVE_DAY_PRICE, HOW_TO_PAY, JOBS_NOTE, REFUND_RULE, PROGRAMMES, course_facts, fee_covers, plan_text)
 from courses import CAREER_HOURS, CAREER_SUPPORT, COURSES, FIRST_BATCH, NO_CODE_RULE, course_info
 
 
@@ -29,7 +29,7 @@ def syllabus(p):
     third = f'<th {head} width="32%">Practice</th>' if practical else ""
     extras = "".join(f"<p><b>{t}:</b> {c[k]}</p>" for t, k in [("Assessment", "assessment"), ("Scope", "scope")] if k in c)
     versions = "".join(f"<tr><td {cell}><b>{a}</b></td><td {cell}>{b}</td></tr>" for a, b in [
-        ("1 day", c["one"]), ("2 days", c["two"]), *([("5 days", c["five"])] if "five" in c else []), ("Bootcamp (several weeks)", c["long"])])
+        ("1 day", c["one"]), ("2 days", c["two"]), *([("5 days", f'{c["five"]} {FIVE_DAY_PRICE}.')] if "five" in c else []), ("Bootcamp (several weeks)", c["long"])])
     return f'''<!DOCTYPE html><html><head><meta charset="utf-8"><title>{p["title"]}: course syllabus</title></head><body>
 <h1>{p["title"]}: course syllabus</h1>
 <p>{BRAND}. Level: {p["level"]}. {n["length"]}, live online, plus {CAREER_HOURS} hours of career support.</p><p>{p["blurb"]}</p>

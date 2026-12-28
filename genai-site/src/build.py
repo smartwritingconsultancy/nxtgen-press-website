@@ -559,6 +559,8 @@ def job_list(jobs):
     return '<dl class="joblist">' + "".join(f"<dt>{t}</dt><dd>{d}</dd>" for t, d in jobs) + "</dl>"
 
 
+# Set by the owner on 28 December 2026: the full 30-hour course in 5 days is not sold at the day-rate workshop fee.
+FIVE_DAY_PRICE = "Price on request"
 HOW_TO_PAY = "Send an enquiry to reserve a seat. We will share the payment details with you directly."
 CERTIFICATE_RULE = "You receive a completion certificate when you finish the course and attend at least 80% of the sessions."
 
@@ -595,7 +597,7 @@ def course_page(p):
                    for i, (t, topics, practice, *out) in enumerate(c["modules"], 1))
     facts = "".join(f"<div><dt>{t}</dt><dd>{d}</dd></div>" for t, d in course_facts(n))
     extras = "".join(f'<p class="note"><b>{t}:</b> {c[k]}</p>' for t, k in [("Assessment", "assessment"), ("Scope", "scope")] if k in c)
-    five = f'<div class="card"><h4>5 days</h4><p>{c["five"]}</p><a class="more" href="workshops.html#fees">See group workshop fees</a></div>\n' if "five" in c else ""
+    five = f'<div class="card"><h4>5 days</h4><p>{c["five"]}</p><p><b>{FIVE_DAY_PRICE}</b></p><a class="more" href="contact.html?topic=workshop&amp;programme={p["id"]}">Ask for a quotation</a></div>\n' if "five" in c else ""
     career = "".join(f"<div><h4>{t}</h4><p>{d}</p></div>" for t, d in CAREER_SUPPORT)
     schema = [
         {"@type": "Course", "name": p["title"], "description": p["blurb"], "url": f'{SITE_URL}/{c["page"]}',
@@ -1044,7 +1046,7 @@ PAGES["agent-starter-kit-download.html"] = dict(
 <h2>What to do next</h2>
 <div class="grid">
 <div class="card">{icon(I["code"])}<h3>Build it this week</h3><p>Follow Guide 02 and get the small to-do agent running.</p></div>
-<div class="card">{icon(I["cap"])}<h3>Learn with a trainer</h3><p>Our Agentic AI programme takes you from a first agent to a capstone project.</p><a class="more" href="programmes.html#agentic">See the programme</a></div>
+<div class="card">{icon(I["cap"])}<h3>Learn with a trainer</h3><p>Our Agentic AI programme takes you from a first agent to a capstone project. The course itself needs no coding.</p><a class="more" href="programmes.html#agentic">See the programme</a></div>
 <div class="card">{icon(I["users"])}<h3>Train your team</h3><p>We run in-house sessions using your own tools and work.</p><a class="more" href="workshops.html#corporate">Corporate training</a></div>
 </div>
 </div></section>
