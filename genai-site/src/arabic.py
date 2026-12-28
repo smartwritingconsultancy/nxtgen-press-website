@@ -60,8 +60,6 @@ def pages(c):
     icon, I, CFG, LOGO = c["icon"], c["I"], c["CFG"], c["LOGO"]
     phone = f'<a dir="ltr" class="num" href="tel:{CFG["phone"].replace("-", "")}">{CFG["phone_display"]}</a>'
     mail = lambda k: f'<a dir="ltr" class="num" href="mailto:{CFG[k]}">{CFG[k]}</a>'
-    uae = "مكتب 503، مبنى فيصل-1،<br>شارع الملك فيصل، الشارقة،<br>الإمارات العربية المتحدة"
-    partner = c["PARTNER_UAE_AR"]
     wa_hello = "مرحبًا GenAI Smart Solutions، لدي استفسار."
 
     def cards(items, cls="four"):
@@ -117,7 +115,7 @@ def pages(c):
     hidden = lambda n: f'''<input type="hidden" name="form-name" value="{n}"><input type="hidden" name="language" value="Arabic">
 <p class="hp"><label>اتركه فارغًا <input name="company" tabindex="-1" autocomplete="off"></label></p>'''
     privacy = f'<a href="privacy.html">سياسة الخصوصية</a>{EN}'
-    uae_block = f'<p>{partner}<br>{uae}</p><p class="note">هذا موقع شريكنا. للاستفسارات من الإمارات، يرجى الاتصال بنا أو مراسلتنا عبر واتساب على {phone}.</p>'
+    uae_block = f'<p>للاستفسارات من الإمارات، يرجى الاتصال بنا أو مراسلتنا عبر واتساب على {phone}.</p>'
 
     P = {}
     P["ar.html"] = ("استشارات وتدريب في الذكاء الاصطناعي", "استشارات وتدريب عملي في الذكاء الاصطناعي للشركات والكليات والمهنيين في الإمارات والهند وخارجهما.", f'''<section class="band hero-band"><div class="wrap">
@@ -143,7 +141,7 @@ def pages(c):
 <section class="band tint"><div class="wrap">
 <h2>نعمل مع الإمارات</h2>
 <div class="grid two">
-<div class="card region"><h3>شريكنا في الإمارات</h3>{uae_block}</div>
+<div class="card region"><h3>الإمارات العربية المتحدة</h3>{uae_block}</div>
 <div class="card region"><h3>للشركات والمؤسسات</h3><p>تدريب للشركات وورش عمل وبرامج للمؤسسات في دبي والشارقة وفي جميع أنحاء الإمارات، في مقركم أو عبر الإنترنت.</p><a class="more" href="ar-workshops.html">ورش العمل وتدريب الشركات</a></div>
 </div>
 </div></section>
@@ -196,7 +194,7 @@ def pages(c):
 <section class="band" id="fees"><div class="wrap"><h2>رسوم ورش العمل</h2><p class="lede">هذه الرسوم للإمارات والدول الأخرى خارج الهند، وهي للمجموعة كاملة (حتى 25 شخصًا) وليست للفرد، ويمكن مناقشتها.</p>
 <div class="tablewrap" style="max-width:640px"><table style="min-width:0"><caption class="sr">رسوم ورش العمل حسب المدة</caption><thead><tr><th scope="col">المدة</th><th scope="col">الرسوم بالدولار الأمريكي</th></tr></thead><tbody>{"".join(f'<tr><th scope="row">{a}</th><td>' + (f'<span dir="ltr">{b}</span>' if b else "حسب عرض السعر") + "</td></tr>" for a, b in FEES)}</tbody></table></div>
 <p class="note" style="margin-top:16px">السفر والإقامة للجلسات في مقركم على حساب الجهة المستضيفة. نؤكد الرسوم النهائية في عرض سعر مكتوب قبل الدفع.</p></div></section>
-<section class="band tint"><div class="wrap"><h2>شريكنا في الإمارات</h2><div class="card region" style="max-width:640px">{uae_block}</div></div></section>
+<section class="band tint"><div class="wrap"><h2>الإمارات العربية المتحدة</h2><div class="card region" style="max-width:640px">{uae_block}</div></div></section>
 ''' + cta("خطط لورشة عمل معنا", "أخبرنا بالموضوع والمواعيد وعدد المشاركين.", "workshop"))
 
     work = [("brief", "Corporate training", "تدريب الشركات", "تدريب لفرق الشركات على الذكاء الاصطناعي التوليدي والوكلاء الأذكياء وهندسة الذكاء الاصطناعي."),
@@ -259,7 +257,7 @@ def pages(c):
 <div id="whatsapp"><h3>واتساب</h3><p>أسرع طريقة للتواصل معنا.</p><a class="btn wa" href="https://wa.me/{CFG["whatsapp"]}" data-wa="{wa_hello}">تحدث معنا عبر واتساب</a></div>
 <div><h3>الهاتف</h3><p>{phone}</p></div>
 <div><h3>البريد الإلكتروني</h3><p>الاستفسارات العامة: {mail("email")}<br>التدريب وورش العمل: {mail("email_training")}</p></div>
-<div><h3>شريكنا في الإمارات</h3>{uae_block}</div>
+<div><h3>الإمارات العربية المتحدة</h3>{uae_block}</div>
 <div><h3>مكتب الهند</h3><p dir="ltr" class="addr">{c["BRAND"]}<br>{c["ADDRESS"]}</p></div>
 </div>
 </div></section>

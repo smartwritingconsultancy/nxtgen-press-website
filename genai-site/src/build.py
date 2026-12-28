@@ -11,6 +11,9 @@ import pathlib
 
 import arabic  # the Arabic pages, src/arabic.py
 
+# The Arabic text still needs an expert's review. Set to True to publish the Arabic pages and the language link.
+PUBLISH_ARABIC = False
+
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent / "dist"
 CFG = json.loads((HERE / "site.json").read_text())
@@ -42,9 +45,6 @@ PARTNER = "COSS Cloud Solutions"
 PARTNER_ADDRESS = "Flat No. 109, Eastern Home, C.B, Srinagar Colony, Kamala Nagar,<br>Dilsukhnagar, Hyderabad - 500060"
 PARTNER2 = "Caren InfoTech And Management Pvt Ltd."
 PARTNER2_ADDRESS = "Samrudhi Center, S. No. 52/1/90,<br>Nagar Road, Pune - 411014, Maharashtra"
-PARTNER_UAE = "Madinah Al Marifa Administrative Consultancy"
-PARTNER_UAE_AR = ph("مدينة المعرفة للاستشارات الإدارية")  # for the Arabic pages; check against the trade licence, then remove ph()
-PARTNER_UAE_ADDRESS = "Office 503, Faisal-1 Building,<br>King Faisal Street, Sharjah,<br>United Arab Emirates"
 
 LOGO = '''<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#2433b8"/><path d="M8 26c4-1.6 8-1.2 12 1.2 4-2.4 8-2.8 12-1.2" stroke="#fff" stroke-width="2.4" fill="none"/><g fill="#3fd8e6"><circle cx="20" cy="11" r="3"/><circle cx="11" cy="17" r="2.4"/><circle cx="29" cy="17" r="2.4"/></g><path d="M20 11 11 17M20 11l9 6M11 17l9 6 9-6M20 11v12" stroke="#fff" stroke-width="1.4" opacity=".8"/></svg>'''
 WA_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.9 1 3.9.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.5z"/></svg>'
@@ -189,7 +189,7 @@ def head(title, desc, path, extra=None, image=None, noindex=False, lang="en"):
         skip = "انتقل إلى المحتوى"
         fonts = "family=IBM+Plex+Sans+Arabic:wght@400;500;600;700"
     pair = next(((e, a) for e, a in arabic.PAIRS.items() if path in (e, a)), None)
-    if pair:
+    if pair and PUBLISH_ARABIC:
         more += "".join(f'\n<link rel="alternate" hreflang="{code}" href="{SITE_URL}/{"" if f == "index.html" else f}">' for code, f in zip(("en", "ar"), pair))
     return f'''<!DOCTYPE html>
 <html lang="{lang}"{' dir="rtl"' if lang == "ar" else ""}{forms} data-wa="{CFG["whatsapp"]}">
@@ -222,10 +222,10 @@ def head(title, desc, path, extra=None, image=None, noindex=False, lang="en"):
 def header(path):
     cur = ' aria-current="page"'
     links = "".join(f'<a href="{h}"{cur if h == path else ""}>{t}</a>' for h, t in NAV)
+    lang = f'<a class="lang" href="{arabic.PAIRS.get(path, "ar.html")}" lang="ar" hreflang="ar" dir="rtl">العربية</a>\n' if PUBLISH_ARABIC else ""
     return f'''<header class="top"><div class="wrap">
 <a class="logo" href="index.html">{LOGO}<span>{BRAND}<small>AI consultancy &amp; training</small></span></a>
-<a class="lang" href="{arabic.PAIRS.get(path, "ar.html")}" lang="ar" hreflang="ar" dir="rtl">العربية</a>
-<button class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+{lang}<button class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
 <nav id="nav" class="nav" aria-label="Main">{links}<a class="cta" href="contact.html?topic=workshop">Book a session</a></nav>
 </div></header>
 <main id="main">
@@ -323,14 +323,13 @@ digital_services = [
 # ---------------------------------------------------------------- open roles
 # Shown in the sliding strip on the home page, on the Join page, and on one page each (job-<slug>.html).
 # To close a role, delete it here, remove its line from dist/_redirects, delete its page from dist and rebuild.
-# ph() marks wording the owner still has to confirm; remove ph() once it is confirmed.
 PREFERRED = "Corporate training experience. Tell us in the form which corporate trainings you have handled"
 WORK_WHERE = "India, the UAE, other countries or online, depending on the assignment"
 ROLES = [
     dict(id="trainer", slug="corporate-trainer", icon="brief", title="Corporate trainer",
          blurb="Leads training for company teams on generative AI, agents and AI engineering.",
          duties=["Lead training for company teams, on site or online", "Teach generative AI, AI agents and AI engineering through hands-on exercises", "Adjust the examples to each company's work"],
-         qual=ph("Bachelor's or master's degree in engineering, computer science or a related field"),
+         qual="Bachelor's or master's degree in engineering, computer science or a related field",
          exp="4 to 5 years in corporate training, AI or software"),
     dict(id="resource", slug="fdp-resource-person", icon="cap", title="Resource person for FDPs and workshops",
          blurb="Leads sessions at engineering colleges and universities, on campus or online.",
@@ -345,12 +344,12 @@ ROLES = [
     dict(id="consultant", slug="ai-consultant", icon="target", title="AI consultant",
          blurb="Advises clients on AI strategy and use cases, and helps scope projects.",
          duties=["Advise clients on where AI can help their organisation", "Help clients choose AI use cases", "Scope projects with the client's team"],
-         qual=ph("Bachelor's or master's degree in engineering, computer science, management or a related field"),
+         qual="Bachelor's or master's degree in engineering, computer science, management or a related field",
          exp="4 to 5 years delivering AI or data projects for organisations"),
     dict(id="fde", slug="forward-deployed-engineer", icon="rocket", title="Forward deployed engineer",
          blurb="Builds and deploys AI solutions alongside client teams, on site or remotely.",
          duties=["Build AI solutions alongside the client's team", "Connect them to the client's systems and data", "Deploy them, on site or remotely"],
-         qual=ph("Bachelor's degree in engineering or computer science, or equivalent practical skills"),
+         qual="Bachelor's degree in engineering or computer science, or equivalent practical skills",
          exp="4 to 5 years in software or AI engineering, including building LLM, RAG or agent applications"),
 ]
 
@@ -634,7 +633,7 @@ PAGES["workshops.html"] = dict(
 <h2>India, the UAE and abroad</h2>
 <div class="grid">
 <div class="card region"><h3>{icon(I["globe"])}India</h3><p>Engineering colleges, universities and companies across India, on campus or online.</p></div>
-<div class="card region"><h3>{icon(I["globe"])}UAE and Dubai</h3><p>Corporate training, workshops and programmes for organisations in Dubai and across the UAE.</p><p><b>UAE Partner</b><br>{PARTNER_UAE}<br>{PARTNER_UAE_ADDRESS}</p><p class="note">This is our partner&rsquo;s location. For UAE enquiries, call or WhatsApp us on {PHONE}.</p></div>
+<div class="card region"><h3>{icon(I["globe"])}UAE and Dubai</h3><p>Corporate training, workshops and programmes for organisations in Dubai and across the UAE.</p><p class="note">For UAE enquiries, call or WhatsApp us on {PHONE}.</p></div>
 <div class="card region"><h3>{icon(I["globe"])}Other countries</h3><p>Online programmes worldwide, and on-site delivery by arrangement.</p></div>
 </div>
 <div class="grid two" style="margin-top:20px">
@@ -1095,7 +1094,7 @@ PAGES["contact.html"] = dict(
 <div><h3>Phone</h3><p>{PHONE}</p></div>
 <div><h3>Email</h3><p>General enquiries: {EMAIL}<br>Training and workshops: {EMAIL_TRAINING}</p></div>
 <div><h3>India office</h3><p>{BRAND}<br>{ADDRESS}</p></div>
-<div><h3>UAE Partner</h3><p>{PARTNER_UAE}<br>{PARTNER_UAE_ADDRESS}</p><p class="note">This is our partner&rsquo;s location. For UAE enquiries, please call or WhatsApp us on {PHONE}.</p></div>
+<div><h3>UAE / Dubai</h3><p>We work with organisations in Dubai and across the UAE. Please call or WhatsApp us on {PHONE}.</p></div>
 <div><h3>Hyderabad Training Partner</h3><p>{PARTNER}<br>{PARTNER_ADDRESS}</p><p class="note">This is our partner&rsquo;s location. For enquiries, please call or message us on {PHONE}.</p></div>
 <div><h3>Pune Recruitment and Training Partner</h3><p>{PARTNER2}<br>{PARTNER2_ADDRESS}</p><p class="note">This is our partner&rsquo;s location. For enquiries, please call or message us on {PHONE}.</p></div>
 </div>
@@ -1193,6 +1192,10 @@ def build():
         doc = head(title, p["desc"], path, p.get("extra"), p.get("image"), p.get("noindex", False)) + header(path) + p["body"] + footer()
         (OUT / path).write_text(doc)
     ar = arabic.pages(globals())
+    if not PUBLISH_ARABIC:
+        for path in ar:
+            (OUT / path).unlink(missing_ok=True)
+        ar = {}
     for path, doc in ar.items():
         (OUT / path).write_text(doc)
     urls = "".join(f"<url><loc>{SITE_URL}/{'' if p == 'index.html' else p}</loc></url>" for p, d in PAGES.items() if not d.get("noindex")) + \
