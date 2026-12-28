@@ -1,0 +1,23 @@
+SAMPLE PAPER, INVENTED FOR A DEMO. The study, its authors and its results are not real.
+
+Short weekly quizzes and exam marks in a first-year circuits course
+A. Sample and B. Example, Sample Valley College
+
+Abstract
+Many first-year students re-read their notes before an exam. We tested whether short weekly quizzes help more. Two class sections (62 and 58 students) took the same course for 10 weeks. One section answered a five-question quiz each week. The other received the same questions with answers to read. On the final exam, the quiz section scored a mean of 68.4 out of 100 and the reading section scored 61.9.
+
+Method
+Both sections had the same teacher, syllabus and final exam. Sections were formed by the college timetable, not by random choice. Quiz marks did not count towards the course grade. The exam was marked by a teacher who did not know the section of each student.
+
+Results
+The quiz section scored 6.5 marks more on average. The gain was larger in numerical problems (9.1 marks) than in theory questions (2.3 marks). Nine students in the quiz section missed more than three quizzes, and their mean mark was 60.7.
+
+Limits
+The study covers one course in one college. The sections were not chosen at random, so they may have differed at the start. We did not collect marks from before the course.
+
+References
+1. Roediger, H. L., & Karpicke, J. D. (2006). Test-enhanced learning: Taking memory tests improves long-term retention. Psychological Science.
+2. Karpicke, J. D., & Blunt, J. R. (2011). Retrieval practice produces more learning than elaborative studying with concept mapping. Science.
+3. Freeman, S., et al. (2012). Active learning increases student performance in science, engineering, and mathematics. PNAS.
+4. Dunlosky, J., et al. (2013). Improving students' learning with effective learning techniques. Psychological Science in the Public Interest.
+5. Sample, A., & Example, B. (2021). Weekly micro-quizzes and voltage intuition in tropical classrooms. Journal of Invented Circuit Education.

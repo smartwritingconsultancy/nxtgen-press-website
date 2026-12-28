@@ -51,7 +51,7 @@ p{margin:0 0 1em;max-width:68ch}
 .nav a[aria-current=page]{color:var(--brand);font-weight:600}
 .nav a.cta{background:var(--brand);color:#fff;font-weight:600;margin-left:6px}
 .menu{display:none;margin-left:auto;min-height:44px;min-width:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;font:inherit;padding:0 14px}
-@media(max-width:1020px){
+@media(max-width:1160px){
   .menu{display:block}
   .nav{display:none;position:absolute;left:0;right:0;top:100%;background:var(--bg);border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;padding:8px max(5vw,16px) 16px}
   .nav.open{display:flex}
