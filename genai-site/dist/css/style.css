@@ -215,7 +215,6 @@ blockquote{margin:0}
 
 /* Course pages */
 h2.h3{font-size:22px}
-h4{font:700 18px/1.2 var(--tech);margin:0 0 .5em}
 .modules{list-style:none;margin:28px 0 0;padding:0;border-top:1px solid var(--line)}
 .modules>li{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px 24px;padding:24px 0;border-bottom:1px solid var(--line)}
 .modno{font:700 22px/1.2 var(--tech);color:var(--brand);margin:0}
@@ -224,10 +223,10 @@ h4{font:700 18px/1.2 var(--tech);margin:0 0 .5em}
 .modules .practice{margin:0;padding:10px 14px;background:var(--bg);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;max-width:none}
 .toolset{list-style:none;padding:0;margin:0 0 1em;display:flex;flex-wrap:wrap;gap:10px}
 .toolset li{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 14px}
-.jobs{margin:0}
-.jobs dt{font-weight:700}
-.jobs dd{margin:2px 0 16px;color:var(--mute)}
-.jobs dd:last-child{margin-bottom:0}
+.joblist{margin:0}
+.joblist dt{font-weight:700}
+.joblist dd{margin:2px 0 16px;color:var(--mute)}
+.joblist dd:last-child{margin-bottom:0}
 @media(max-width:700px){.modules>li{grid-template-columns:minmax(0,1fr)}}
 .career{margin-top:28px;border-top:5px solid var(--accent)}
 .career h4{color:var(--brand)}
@@ -240,3 +239,15 @@ h4{font:700 18px/1.2 var(--tech);margin:0 0 .5em}
 .facts dd{margin:0}
 .refund{border-left:4px solid var(--brand);padding-left:12px}
 .modules .outcome{margin:10px 0 0}
+
+/* Agent Starter Kit and AI for hospitality */
+.kit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:clamp(24px,5vw,72px);align-items:center}
+.kit-cover{display:block}
+.kit-cover img,.shot{display:block;border-radius:var(--radius);border:1px solid rgba(255,255,255,.18);box-shadow:0 24px 48px -20px rgba(0,0,0,.6)}
+.kit-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:clamp(24px,4vw,60px);align-items:start}
+.kit-top .shot{max-width:min(100%,300px);margin-top:22px}
+.kit-form{display:grid;color:var(--ink)}
+.ptitle .kit-form .btn{background:var(--brand);border-color:var(--brand);color:#fff}
+h4{font:700 18px/1.2 var(--tech);margin:0 0 .4em}
+.card .big{font:700 32px/1 var(--tech);color:var(--cyan);margin:0 0 10px}
+@media(max-width:860px){.kit,.kit-top{grid-template-columns:minmax(0,1fr)}.kit-cover{max-width:240px}.kit-top .shot{display:none}}
