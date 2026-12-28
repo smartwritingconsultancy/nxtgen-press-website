@@ -368,12 +368,12 @@ def jobs_strip():
     """Sliding strip of open roles at the top of the home page. The list is repeated so the loop has no gap;
     only the first copy is read by screen readers and reachable by keyboard."""
     def items(copy):
-        extra = ' aria-hidden="true"' if copy else ""
+        extra = ' aria-hidden="true" hidden' if copy else ""
         tab = ' tabindex="-1"' if copy else ""
         return f'<ul{extra}>' + "".join(
             f'<li><a href="{job_page(r)}"{tab}><b>{r["title"]}</b><span>View role and apply</span></a></li>' for r in ROLES) + f'<li><a class="partner" href="partner-with-us.html"{tab}><b>Training institutes and consultancies</b><span>Partner with us</span></a></li></ul>'
     return f'''<section class="jobs" aria-label="Open roles and partnerships">
-<div class="jobs-head"><b>We are inviting</b><button type="button" class="jobs-pause">Pause</button></div>
+<div class="jobs-head"><b>We are inviting</b><button type="button" class="jobs-pause" hidden>Pause</button></div>
 <div class="jobs-view"><div class="jobs-track">{"".join(items(n) for n in range(4))}</div></div>
 </section>
 '''

@@ -229,7 +229,8 @@ h4{font:700 18px/1.2 var(--tech);margin:0 0 .4em}
 /* Open roles: sliding strip on the home page, and the role pages */
 .jobs{display:flex;align-items:center;gap:20px;background:var(--panel);border-bottom:1px solid var(--line);padding:12px 0 12px max(5vw,16px)}
 .jobs-head{flex:none;display:flex;align-items:center;gap:12px;font:700 17px var(--tech)}
-.jobs-pause{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:500 14px var(--sans);cursor:pointer}
+/* The Pause button and the repeated lists are hidden in the HTML; only this stylesheet shows them */
+.jobs-pause{display:inline-block;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:500 14px var(--sans);cursor:pointer}
 .jobs-view{flex:1;overflow:hidden}
 .jobs-track{display:flex;width:max-content;animation:jobs 60s linear infinite}
 .jobs-track ul{display:flex;list-style:none;margin:0;padding:3px 0}
