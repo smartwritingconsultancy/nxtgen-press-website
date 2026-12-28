@@ -72,6 +72,8 @@
         const res = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: encode(new FormData(f)) });
         if (!res.ok) throw new Error(res.status);
         f.reset();
+        // The starter kit form opens its download page after sending
+        if (f.dataset.next) { location.href = f.dataset.next; return; }
         say(f.dataset.ok || 'Thank you. We have received your message and will reply soon.');
       } catch (err) {
         say('Sorry, the form could not be sent. Please email us or message us on WhatsApp.');
