@@ -10,9 +10,11 @@ import json
 import os
 import pathlib
 import re
+import sys
 
 from courses import (BATCH_SIZE, CAREER_HOURS, CAREER_SUPPORT, CLASS_DAYS, CLASS_TIMES, COURSE_HOURS, COURSE_WEEKS, COURSES, FIRST_BATCH, NO_CODE_RULE,
                      LISTINGS_CHECKED, course_info)
+import samples
 
 import arabic  # the Arabic pages, src/arabic.py
 
@@ -61,7 +63,7 @@ WA_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 
 
 NAV = [
     ("index.html", "Home"), ("consulting.html", "Consultancy"), ("programmes.html", "Training"),
-    ("workshops.html", "Workshops & FDPs"),
+    ("workshops.html", "Workshops & FDPs"), ("sample-work.html", "Sample work"),
     ("about.html", "About"), ("contact.html", "Contact"),
 ]
 
@@ -272,7 +274,7 @@ def footer():
 <p>{PHONE}<br>{EMAIL}</p>
 </div>
 <div><h2>Programmes</h2><ul>{progs}</ul></div>
-<div><h2>Consultancy &amp; events</h2><ul><li><a href="workshops.html#colleges">Engineering colleges</a></li><li><a href="workshops.html#fdp">Faculty development programmes</a></li><li><a href="workshops.html#corporate">Corporate training</a></li><li><a href="workshops.html#manpower">Trainer &amp; manpower support</a></li><li><a href="workshops.html#hospitality">AI for hospitality</a></li><li><a href="consulting.html">AI consultancy support</a></li><li><a href="agent-starter-kit.html">Free Agent Starter Kit</a></li><li><a href="join.html">Join our expert team</a></li><li><a href="partner-with-us.html">Partner with us</a></li></ul></div>
+<div><h2>Consultancy &amp; events</h2><ul><li><a href="workshops.html#colleges">Engineering colleges</a></li><li><a href="workshops.html#fdp">Faculty development programmes</a></li><li><a href="workshops.html#corporate">Corporate training</a></li><li><a href="workshops.html#manpower">Trainer &amp; manpower support</a></li><li><a href="workshops.html#hospitality">AI for hospitality</a></li><li><a href="consulting.html">AI consultancy support</a></li><li><a href="sample-work.html">Sample work</a></li><li><a href="agent-starter-kit.html">Free Agent Starter Kit</a></li><li><a href="join.html">Join our expert team</a></li><li><a href="partner-with-us.html">Partner with us</a></li></ul></div>
 <div>
 <h2>Newsletter</h2>
 <p>New programmes, open workshops and practical AI tips, about once a month.</p>
@@ -1369,6 +1371,9 @@ PAGES["delivery.html"] = policy_page(
     ("If something does not arrive", f"<p>Please check your spam folder, then email {EMAIL_TRAINING} or call {PHONE}. We will send it again.</p>"),
     POLICY_COMPLAINTS,
 ])
+
+# ---------------------------------------------------------------- sample work (content in samples.py)
+PAGES.update(samples.pages(sys.modules[__name__]))
 
 
 def build():
