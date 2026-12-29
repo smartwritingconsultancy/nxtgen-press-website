@@ -5,7 +5,6 @@ belong in their own section, only with permission.
 Downloads: samples/make_n8n_workflow.py, samples/make_pdfs.py and samples/make_zip.py."""
 from prompts import GROUPS, RULES
 
-CSS = '<link rel="stylesheet" href="css/samples.css">\n'
 AMAZON_CHECKED = "28 December 2026"
 
 # Amazon.com links only (owner's rule). "amazon" is left out until the book's page on Amazon.com is confirmed.
@@ -64,13 +63,14 @@ REFS = [
 
 
 def pages(h):
-    """h: the build module's helpers (page_title, cta, SITE_URL, esc)."""
+    """h: the build module's helpers (cta, asset, SITE_URL, esc)."""
     out = {}
 
     def title(name, lede, demo=True):
         crumb = f'<a href="sample-work.html">Sample work</a> / {name}'
         tag = '<p class="demo-tag">Demo project, not client work</p>' if demo else ""
-        return CSS + f'''<section class="band ptitle"><div class="wrap">
+        return f'''<link rel="stylesheet" href="{h.asset("css/samples.css")}">
+<section class="band ptitle"><div class="wrap">
 <p class="crumbs"><a href="index.html">Home</a> / {crumb if demo else name}</p>
 {tag}
 <h1>{name}</h1>
@@ -148,7 +148,7 @@ def pages(h):
           "<ul class=\"tick\"><li>Answers only from approved documents</li><li>Names the document, so anyone can check</li><li>Says so when the answer is not there</li><li>Passes personal cases to staff</li></ul><p>We tested it on 20 new questions, and it handled 19 correctly the first time. We then fixed the one it missed.</p>",
           "<p>This demo finds and quotes the best passage. It does not use an AI model.</p><p>A real version adds a language model that writes the reply from those passages, support for Telugu, Hindi and other languages, WhatsApp, and a weekly list of unanswered questions.</p>")
         + end("course-ai-engineering.html", "AI Engineering", "Hello GenAI Smart Solutions, I tried the college enquiry assistant and would like one for our college.")
-        + '<script src="js/sample-assistant.js" defer></script>\n', "WebApplication", applicationCategory="EducationalApplication", operatingSystem="Any")
+        + f'<script src="{h.asset("js/sample-assistant.js")}" defer></script>\n', "WebApplication", applicationCategory="EducationalApplication", operatingSystem="Any")
 
     # ------------------------------------------------------------ 2. automation
     add("sample-enquiry-automation.html", "Enquiry follow-up automation", "Demo project: an n8n workflow that saves each enquiry to a sheet, drafts a reply with AI and sends it only after a person approves. Free download.",
@@ -175,7 +175,7 @@ def pages(h):
 <p class="note" style="margin-top:14px">In n8n, create a new workflow and choose Import from File. You can run it with the sample data before you connect any account.</p>
 </div></section>
 ''' + end("course-agentic-ai.html", "Agentic AI", "Hello GenAI Smart Solutions, I saw the enquiry follow-up workflow and would like one for our organisation.")
-        + '<script src="js/sample-automation.js" defer></script>\n')
+        + f'<script src="{h.asset("js/sample-automation.js")}" defer></script>\n')
 
     # ------------------------------------------------------------ 3. paper team
     refs = "".join(f'<tr><td><span class="verdict {c}">{v}</span></td><td>{r}{f" (<a href=https://doi.org/{doi}>DOI</a>)" if doi else ""}</td><td>{do}</td></tr>' for c, v, r, do, doi in REFS)
@@ -241,5 +241,5 @@ def pages(h):
 <p class="note" style="margin-top:14px">VivaReady is an idea, not a product on sale. Your answers stay in your browser.</p></div>
 </div></section>
 ''' + end("course-ai-product-development.html", "AI Product Development", "Hello GenAI Smart Solutions, I saw the VivaReady brief and have a product idea to discuss.")
-        + '<script src="js/sample-product.js" defer></script>\n')
+        + f'<script src="{h.asset("js/sample-product.js")}" defer></script>\n')
     return out

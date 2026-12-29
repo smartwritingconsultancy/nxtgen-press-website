@@ -4,6 +4,7 @@ Contact details and the domain live in site.json. Every page shares one head, he
 edit content in the PAGES section below. Anything wrapped in ph() is a visible placeholder
 (fees, dates, client names, testimonials, addresses) to replace with real details before launch.
 Set PREVIEW=1 in the environment to build a copy whose forms do not send."""
+import hashlib
 import html
 import json
 import os
@@ -15,6 +16,11 @@ from courses import (BATCH_SIZE, CAREER_HOURS, CAREER_SUPPORT, CLASS_DAYS, CLASS
                      LISTINGS_CHECKED, course_info)
 import samples
 
+import arabic  # the Arabic pages, src/arabic.py
+
+# The Arabic text still needs an expert's review. Set to True to publish the Arabic pages and the language link.
+PUBLISH_ARABIC = False
+
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent / "dist"
 CFG = json.loads((HERE / "site.json").read_text())
@@ -24,6 +30,11 @@ BRAND = "GenAI Smart Solutions"
 PRESS = "NxtGen Skills and Research Press"
 PARENT = "Smart Tech Solutions"  # registered business; both brands are units of it
 PREVIEW = os.environ.get("PREVIEW") == "1"
+
+
+def asset(path):
+    """Link to a file in dist/ with a short content hash, so browsers fetch it again only when it changes."""
+    return f"{path}?v={hashlib.sha256((OUT / path).read_bytes()).hexdigest()[:8]}"
 
 
 def ph(text):
@@ -194,7 +205,7 @@ def org_schema():
     }
 
 
-def head(title, desc, path, extra=None, image=None, noindex=False):
+def head(title, desc, path, extra=None, image=None, noindex=False, lang="en"):
     url = SITE_URL + "/" + ("" if path == "index.html" else path)
     full = title if path == "index.html" else f"{title} | {BRAND}"
     graph = [org_schema()] + (extra or [])
@@ -203,8 +214,16 @@ def head(title, desc, path, extra=None, image=None, noindex=False):
     more = f'\n<meta property="og:image" content="{SITE_URL}/{image}">' if image else ""
     if noindex:
         more += '\n<meta name="robots" content="noindex">'
+    skip = "Skip to content"
+    fonts = "family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700"
+    if lang == "ar":
+        skip = "انتقل إلى المحتوى"
+        fonts = "family=IBM+Plex+Sans+Arabic:wght@400;500;600;700"
+    pair = next(((e, a) for e, a in arabic.PAIRS.items() if path in (e, a)), None)
+    if pair and PUBLISH_ARABIC:
+        more += "".join(f'\n<link rel="alternate" hreflang="{code}" href="{SITE_URL}/{"" if f == "index.html" else f}">' for code, f in zip(("en", "ar"), pair))
     return f'''<!DOCTYPE html>
-<html lang="en"{forms} data-wa="{CFG["whatsapp"]}">
+<html lang="{lang}"{' dir="rtl"' if lang == "ar" else ""}{forms} data-wa="{CFG["whatsapp"]}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -222,21 +241,22 @@ def head(title, desc, path, extra=None, image=None, noindex=False):
 <link rel="icon" href="img/logo-genai.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?{fonts}&display=swap">
+<link rel="stylesheet" href="{asset("css/style.css")}">
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main">{skip}</a>
 '''
 
 
 def header(path):
     cur = ' aria-current="page"'
     links = "".join(f'<a href="{h}"{cur if h == path else ""}>{t}</a>' for h, t in NAV)
+    lang = f'<a class="lang" href="{arabic.PAIRS.get(path, "ar.html")}" lang="ar" hreflang="ar" dir="rtl">العربية</a>\n' if PUBLISH_ARABIC else ""
     return f'''<header class="top"><div class="wrap">
 <a class="logo" href="index.html">{LOGO}<span>{BRAND}<small>AI consultancy &amp; training</small></span></a>
-<button class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+{lang}<button class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
 <nav id="nav" class="nav" aria-label="Main">{links}<a class="cta" href="contact.html?topic=workshop">Book a session</a></nav>
 </div></header>
 <main id="main">
@@ -254,7 +274,7 @@ def footer():
 <p>{PHONE}<br>{EMAIL}</p>
 </div>
 <div><h2>Programmes</h2><ul>{progs}</ul></div>
-<div><h2>Consultancy &amp; events</h2><ul><li><a href="workshops.html#colleges">Engineering colleges</a></li><li><a href="workshops.html#fdp">Faculty development programmes</a></li><li><a href="workshops.html#corporate">Corporate training</a></li><li><a href="workshops.html#manpower">Trainer &amp; manpower support</a></li><li><a href="workshops.html#hospitality">AI for hospitality</a></li><li><a href="consulting.html">AI consultancy support</a></li><li><a href="sample-work.html">Sample work</a></li><li><a href="agent-starter-kit.html">Free Agent Starter Kit</a></li><li><a href="join.html">Join our expert team</a></li></ul></div>
+<div><h2>Consultancy &amp; events</h2><ul><li><a href="workshops.html#colleges">Engineering colleges</a></li><li><a href="workshops.html#fdp">Faculty development programmes</a></li><li><a href="workshops.html#corporate">Corporate training</a></li><li><a href="workshops.html#manpower">Trainer &amp; manpower support</a></li><li><a href="workshops.html#hospitality">AI for hospitality</a></li><li><a href="consulting.html">AI consultancy support</a></li><li><a href="sample-work.html">Sample work</a></li><li><a href="agent-starter-kit.html">Free Agent Starter Kit</a></li><li><a href="join.html">Join our expert team</a></li><li><a href="partner-with-us.html">Partner with us</a></li></ul></div>
 <div>
 <h2>Newsletter</h2>
 <p>New programmes, open workshops and practical AI tips, about once a month.</p>
@@ -269,7 +289,7 @@ def footer():
 <div class="base"><span>&copy; <span id="year">2026</span> {BRAND}. A unit of {PARENT}. Sister brand: <a href="{PRESS_URL}/">{PRESS}</a>.</span><span><a href="contact.html">Contact</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="refunds.html">Refunds</a> &middot; <a href="delivery.html">Delivery</a></span></div>
 </div></footer>
 <a class="wa-float" href="contact.html#whatsapp" data-wa="Hello GenAI Smart Solutions, I have an enquiry." aria-label="Message us on WhatsApp">{WA_ICON}</a>
-<script src="js/main.js" defer></script>
+<script src="{asset("js/main.js")}" defer></script>
 </body>
 </html>
 '''
@@ -321,6 +341,68 @@ services = [
     ("chat", "Chatbots and knowledge assistants", "Assistants that answer from your documents, policies or course material."),
     ("shield", "Responsible AI and governance", "Policies, risk checks and guidelines for safe and fair use of AI."),
 ]
+# Start-up support, websites, marketing and content: shown under the AI services on the consultancy page
+digital_services = [
+    ("rocket", "Start-up planning and support", "For AI start-ups and other new companies: testing the idea, a business plan, choosing AI tools, a first version of the product, and website and marketing setup."),
+    ("code", "Website design and maintenance", "Websites for companies and institutes, designed, built and kept up to date."),
+    ("megaphone", "Marketing strategies with AI agents", "Marketing plans for companies and institutes, with AI agents helping to carry them out."),
+    ("cap", "Lab manuals and training content", "Lab manuals, slides, exercises and course material prepared for your programme."),
+    ("spark", "Social media content and AI videos", "Posts, graphics and AI-made videos for your social media pages."),
+    ("chart", "Social media follower growth", "Organic growth on LinkedIn, Instagram, Facebook, YouTube and other platforms, through regular content and engagement."),
+]
+
+# ---------------------------------------------------------------- open roles
+# Shown in the sliding strip on the home page, on the Join page, and on one page each (job-<slug>.html).
+# To close a role, delete it here, remove its line from dist/_redirects, delete its page from dist and rebuild.
+PREFERRED = "Corporate training experience. Tell us in the form which corporate trainings you have handled"
+WORK_WHERE = "India, the UAE, other countries or online, depending on the assignment"
+ROLES = [
+    dict(id="trainer", slug="corporate-trainer", icon="brief", title="Corporate trainer",
+         blurb="Leads training for company teams on generative AI, agents and AI engineering.",
+         duties=["Lead training for company teams, on site or online", "Teach generative AI, AI agents and AI engineering through hands-on exercises", "Adjust the examples to each company's work"],
+         qual="Bachelor's or master's degree in engineering, computer science or a related field",
+         exp="4 to 5 years in corporate training, AI or software"),
+    dict(id="resource", slug="fdp-resource-person", icon="cap", title="Resource person for FDPs and workshops",
+         blurb="Leads sessions at engineering colleges and universities, on campus or online.",
+         duties=["Lead sessions for students and faculty at colleges and universities", "Run hands-on labs during workshops and faculty development programmes", "Answer participants' questions during the programme"],
+         qual="PhD or M.Tech, or strong industry experience in AI",
+         exp="4 to 5 years in AI, teaching or training"),
+    dict(id="mentor", slug="lab-project-mentor", icon="users", title="Lab and project mentor",
+         blurb="Supports participants in hands-on labs, capstone projects and hackathons.",
+         duties=["Help participants during hands-on labs", "Guide teams through capstone projects", "Support teams at hackathons"],
+         qual="Practical skills in Python and AI tools",
+         exp="4 to 5 years in AI, software or project mentoring"),
+    dict(id="consultant", slug="ai-consultant", icon="target", title="AI consultant",
+         blurb="Advises clients on AI strategy and use cases, and helps scope projects.",
+         duties=["Advise clients on where AI can help their organisation", "Help clients choose AI use cases", "Scope projects with the client's team"],
+         qual="Bachelor's or master's degree in engineering, computer science, management or a related field",
+         exp="4 to 5 years delivering AI or data projects for organisations"),
+    dict(id="fde", slug="forward-deployed-engineer", icon="rocket", title="Forward deployed engineer",
+         blurb="Builds and deploys AI solutions alongside client teams, on site or remotely.",
+         duties=["Build AI solutions alongside the client's team", "Connect them to the client's systems and data", "Deploy them, on site or remotely"],
+         qual="Bachelor's degree in engineering or computer science, or equivalent practical skills",
+         exp="4 to 5 years in software or AI engineering, including building LLM, RAG or agent applications"),
+]
+
+
+def job_page(r):
+    return f"job-{r['slug']}.html"
+
+
+def jobs_strip():
+    """Sliding strip of open roles at the top of the home page. The list is repeated so the loop has no gap;
+    only the first copy is read by screen readers and reachable by keyboard."""
+    def items(copy):
+        extra = ' aria-hidden="true" hidden' if copy else ""
+        tab = ' tabindex="-1"' if copy else ""
+        return f'<ul{extra}>' + "".join(
+            f'<li><a href="{job_page(r)}"{tab}><b>{r["title"]}</b><span>View role and apply</span></a></li>' for r in ROLES) + f'<li><a class="partner" href="partner-with-us.html"{tab}><b>Training institutes and consultancies</b><span>Partner with us</span></a></li></ul>'
+    return f'''<section class="jobs" aria-label="Open roles and partnerships">
+<div class="jobs-head"><b>We are inviting</b><button type="button" class="jobs-pause" hidden>Pause</button></div>
+<div class="jobs-view"><div class="jobs-track">{"".join(items(n) for n in range(4))}</div></div>
+</section>
+'''
+
 
 # ---------------------------------------------------------------- home
 faq_home = [
@@ -337,7 +419,7 @@ PAGES["index.html"] = dict(
     title="GenAI Smart Solutions | AI consultancy and training in India and the UAE",
     desc="AI consultancy support and hands-on training in prompt engineering, agentic AI, multi-agent systems, AI engineering and AI product development, with workshops and FDPs for colleges and companies in India, Dubai and abroad.",
     extra=[faq_schema],
-    body=f'''<section class="band hero-band"><div class="wrap hero">
+    body=jobs_strip() + f'''<section class="band hero-band"><div class="wrap hero">
 <div>
 <p class="eyebrow">AI consultancy &amp; training</p>
 <h1>AI consultancy and training, from first prompt to multi-agent systems</h1>
@@ -483,7 +565,7 @@ PAGES["programmes.html"] = dict(
 <div class="grid">{"".join(f'<div class="card"><h3>{t}</h3><p>{d}</p></div>' for t, d in formats)}</div>
 <div class="tablewrap" id="course-fees" tabindex="0" role="region" aria-label="Online course fees" style="margin-top:28px"><table><caption class="sr">Online course fee per student</caption>
 <thead><tr><th scope="col">Online course</th><th scope="col">Length</th><th scope="col">Fee per student in India</th><th scope="col">Fee per student outside India</th></tr></thead><tbody>{course_fee_rows}</tbody></table></div>
-<p class="note" style="margin-top:14px"><b>{REFUND_RULE}</b> <a href="refunds.html#courses">See the refund policy</a>. Small batches of up to {BATCH_SIZE} students, {CLASS_DAYS}, in the evening: {CLASS_TIMES}. First batches: {FIRST_BATCH[0].lower() + FIRST_BATCH[1:]}. <a href="contact.html?topic=training">Ask us for the exact date</a>. For groups at colleges and companies, <a href="workshops.html#fees">see workshop fees</a>.</p>
+<p class="note" style="margin-top:14px"><b>{REFUND_RULE}</b> <a href="refunds.html#courses">See the refund policy</a>. Small batches of up to {BATCH_SIZE} students, {CLASS_DAYS}, in the evening: {CLASS_TIMES}. First batches: {FIRST_BATCH[0].lower() + FIRST_BATCH[1:]}. Prompt Engineering starts first, at 9 to 10 pm. <a href="contact.html?topic=training">Ask us for the exact date</a>. For groups at colleges and companies, <a href="workshops.html#fees">see workshop fees</a>.</p>
 </div></section>
 ''' + cta("Not sure where to start?", "Tell us about your group and goals, and we will suggest a programme.", "Hello GenAI Smart Solutions, please suggest an AI programme for our group."),
 )
@@ -573,7 +655,7 @@ def course_facts(n):
     return [
         ("Batch size", f"Small batches, up to {BATCH_SIZE} students"),
         ("Class days", CLASS_DAYS),
-        ("Class time", f"Evenings: {CLASS_TIMES}. You join one of the three."),
+        ("Class time", n["class_time"]),
         ("Length", f'{n["hours"]} hours, 1 hour a day: {n["weeks"]}'),
         ("Trainer", "Dr. Ramesh Rudrapati"),
         ("Recordings", "Every session is recorded for the students of the batch"),
@@ -763,13 +845,18 @@ PAGES["workshops.html"] = dict(
 # ---------------------------------------------------------------- consulting
 PAGES["consulting.html"] = dict(
     title="AI consultancy support",
-    desc="AI consultancy support for companies, colleges and start-ups: AI strategy, use-case discovery, prototypes, agentic workflow automation, AI product development, forward deployed engineers and responsible AI.",
+    desc="AI consultancy support for companies, colleges and start-ups: AI strategy, use-case discovery, prototypes, agentic workflow automation, AI product development, forward deployed engineers, responsible AI, websites, marketing with AI agents, social media growth and training content.",
     extra=[{"@type": "Service", "name": "AI consultancy support", "provider": {"@id": SITE_URL + "/#org"}, "serviceType": "AI consultancy",
             "areaServed": ["India", "United Arab Emirates", "Worldwide"]}],
-    body=page_title("Consultancy", "AI consultancy support", "Practical help to choose, build and run AI solutions, for companies, colleges, start-ups and institutions.", "Consultancy") + f'''
+    body=page_title("Consultancy", "AI consultancy support", "Practical help to choose, build and run AI solutions, plus websites, marketing, social media and training content, for companies, colleges, start-ups and institutions.", "Consultancy") + f'''
 <section class="band"><div class="wrap">
 <h2>What we can do for you</h2>
 <div class="grid four">{"".join(f'<div class="card">{icon(I[i])}<h3>{t}</h3><p>{d}</p></div>' for i, t, d in services)}</div>
+</div></section>
+
+<section class="band tint" id="digital"><div class="wrap">
+<h2>Start-up support, websites and marketing</h2>
+<div class="grid three">{"".join(f'<div class="card">{icon(I[i])}<h3>{t}</h3><p>{d}</p></div>' for i, t, d in digital_services)}</div>
 </div></section>
 
 <section class="band deep"><div class="wrap">
@@ -887,19 +974,55 @@ PAGES["about.html"] = dict(
 )
 
 # ---------------------------------------------------------------- join the expert team
-ROLES = [
-    ("trainer", "Corporate trainer", "Leads training for company teams on generative AI, agents and AI engineering.", "Several years of industry experience and some training or teaching experience."),
-    ("resource", "Resource person for FDPs and workshops", "Leads sessions at engineering colleges and universities, on campus or online.", "A PhD, M.Tech or strong industry experience in AI, with teaching experience."),
-    ("mentor", "Lab and project mentor", "Supports participants in hands-on labs, capstone projects and hackathons.", "Practical skills in Python and AI tools; final-year students and young professionals welcome."),
-    ("consultant", "AI consultant", "Advises clients on AI strategy and use cases, and helps scope projects.", "Experience delivering AI or data projects for organisations."),
-    ("fde", "Forward deployed engineer", "Builds and deploys AI solutions alongside client teams, on site or remotely.", "Hands-on experience building LLM, RAG or agent applications."),
-]
 role_cards = "".join(
-    f'<div class="card"><h3>{t}</h3><p>{d}</p><p class="k"><b>Suits:</b> {s}</p><a class="more" href="#apply" data-role="{k}">Apply for this role</a></div>'
-    for k, t, d, s in ROLES)
-role_opts = "".join(f'<option value="{k}">{t}</option>' for k, t, _, _ in ROLES)
+    f'<div class="card"><h3>{r["title"]}</h3><p>{r["blurb"]}</p><p class="k"><b>Experience:</b> {r["exp"]}. Corporate training experience preferred.</p><a class="more" href="{job_page(r)}">View role and apply</a></div>'
+    for r in ROLES)
 area_checks = "".join(f'<label class="check"><input type="checkbox" name="areas" value="{p["title"]}"> {p["title"]}</label>' for p in PROGRAMMES) + \
     '<label class="check"><input type="checkbox" name="areas" value="AI consultancy"> AI consultancy</label><label class="check"><input type="checkbox" name="areas" value="Other"> Other (tell us below)</label>'
+
+
+def apply_form(role=None):
+    """The one application form, used on the Join page and on every role page (the page's role is chosen already).
+    All copies share the name expert-application, so every application arrives in one Netlify list: keep the fields the same."""
+    opts = "".join(f'<option value="{r["id"]}"{" selected" if r is role else ""}>{r["title"]}</option>' for r in ROLES)
+    heading = "Apply for this role" if role else "Apply to join"
+    return f'''<form name="expert-application" method="POST" data-netlify="true" netlify-honeypot="company" data-form data-ok="Thank you. We have received your application and will contact you by email if your profile matches our needs.">
+<input type="hidden" name="form-name" value="expert-application">
+<p class="hp"><label>Leave empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
+<h2 style="margin:0">{heading}</h2>
+<div class="f2">
+<label for="j-name">Full name<input id="j-name" name="name" required autocomplete="name"></label>
+<label for="j-email">Email<input id="j-email" name="email" type="email" required autocomplete="email"></label>
+</div>
+<div class="f2">
+<label for="j-phone">Phone or WhatsApp <span class="opt">(optional)</span><input id="j-phone" name="phone" type="tel" autocomplete="tel"></label>
+<label for="j-role">Role you are applying for<select id="j-role" name="role" required><option value="">Choose one</option>{opts}</select></label>
+</div>
+<div class="f2">
+<label for="j-title">Current position<input id="j-title" name="position" required placeholder="For example, Senior AI Engineer"></label>
+<label for="j-org">Company or university<input id="j-org" name="organisation" required autocomplete="organization"></label>
+</div>
+<div class="f2">
+<label for="j-loc">City and country<input id="j-loc" name="location" required placeholder="For example, Bengaluru, India or Dubai, UAE"></label>
+<label for="j-years">Years of experience<input id="j-years" name="experience" type="number" min="0" max="60" inputmode="numeric" required></label>
+</div>
+<label for="j-qual">Highest qualification<input id="j-qual" name="qualification" required placeholder="For example, M.Tech in Computer Science"></label>
+<label for="j-trainings">Corporate trainings you have handled <span class="opt">(optional)</span><textarea id="j-trainings" name="corporate_trainings" placeholder="For each one: company or industry, topic, number of days and number of participants."></textarea></label>
+<fieldset><legend>Areas you can teach or work on</legend><div class="f2">{area_checks}</div></fieldset>
+<fieldset><legend>Where you can work</legend><div class="f2">
+<label class="check"><input type="checkbox" name="regions" value="India"> India</label>
+<label class="check"><input type="checkbox" name="regions" value="UAE"> UAE</label>
+<label class="check"><input type="checkbox" name="regions" value="Other countries"> Other countries</label>
+<label class="check"><input type="checkbox" name="regions" value="Online"> Online</label>
+</div></fieldset>
+<label for="j-link">LinkedIn or profile link <span class="opt">(optional)</span><input id="j-link" name="profile" type="url" placeholder="https://"></label>
+<label for="j-bio">About you<textarea id="j-bio" name="bio" required placeholder="Your qualifications, AI experience, training or teaching experience, and anything else we should know."></textarea></label>
+<label class="check"><input type="checkbox" name="consent" required> <span>I agree that GenAI Smart Solutions may store these details and contact me about this application, as described in the <a href="privacy.html">privacy policy</a>. My name will appear on the website only if I am selected and I agree.</span></label>
+<button class="btn" type="submit">Send application</button>
+<p class="msg" role="status" tabindex="-1"></p>
+</form>'''
+
+
 JOIN_URL = SITE_URL + "/join"
 SHARE_TEXT = "GenAI Smart Solutions is inviting AI trainers, consultants and engineers to join its expert team for consultancy, workshops and FDPs in India, the UAE and abroad. Apply here: " + JOIN_URL
 share_q = html.escape(SHARE_TEXT)
@@ -912,6 +1035,7 @@ PAGES["join.html"] = dict(
 <h2>Roles open now</h2>
 <p class="lede">Choose the role that fits you best. You can mention other roles in your application.</p>
 <div class="grid three">{role_cards}</div>
+<p style="margin-top:24px">Are you a training institute or a consultancy? <a href="partner-with-us.html">Partner with us</a>.</p>
 </div></section>
 
 <section class="band tint"><div class="wrap grid two" style="align-items:start">
@@ -935,39 +1059,7 @@ PAGES["join.html"] = dict(
 </div></section>
 
 <section class="band" id="apply"><div class="wrap" style="max-width:900px">
-<form name="expert-application" method="POST" data-netlify="true" netlify-honeypot="company" data-form data-ok="Thank you. We have received your application and will contact you by email if your profile matches our needs.">
-<input type="hidden" name="form-name" value="expert-application">
-<p class="hp"><label>Leave empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
-<h2 style="margin:0">Apply to join</h2>
-<div class="f2">
-<label for="j-name">Full name<input id="j-name" name="name" required autocomplete="name"></label>
-<label for="j-email">Email<input id="j-email" name="email" type="email" required autocomplete="email"></label>
-</div>
-<div class="f2">
-<label for="j-phone">Phone or WhatsApp <span class="opt">(optional)</span><input id="j-phone" name="phone" type="tel" autocomplete="tel"></label>
-<label for="j-role">Role you are applying for<select id="j-role" name="role" required><option value="">Choose one</option>{role_opts}</select></label>
-</div>
-<div class="f2">
-<label for="j-title">Current position<input id="j-title" name="position" required placeholder="For example, Senior AI Engineer"></label>
-<label for="j-org">Company or university<input id="j-org" name="organisation" required autocomplete="organization"></label>
-</div>
-<div class="f2">
-<label for="j-loc">City and country<input id="j-loc" name="location" required placeholder="For example, Bengaluru, India or Dubai, UAE"></label>
-<label for="j-years">Years of experience<input id="j-years" name="experience" type="number" min="0" max="60" inputmode="numeric" required></label>
-</div>
-<fieldset><legend>Areas you can teach or work on</legend><div class="f2">{area_checks}</div></fieldset>
-<fieldset><legend>Where you can work</legend><div class="f2">
-<label class="check"><input type="checkbox" name="regions" value="India"> India</label>
-<label class="check"><input type="checkbox" name="regions" value="UAE"> UAE</label>
-<label class="check"><input type="checkbox" name="regions" value="Other countries"> Other countries</label>
-<label class="check"><input type="checkbox" name="regions" value="Online"> Online</label>
-</div></fieldset>
-<label for="j-link">LinkedIn or profile link <span class="opt">(optional)</span><input id="j-link" name="profile" type="url" placeholder="https://"></label>
-<label for="j-bio">About you<textarea id="j-bio" name="bio" required placeholder="Your qualifications, AI experience, training or teaching experience, and anything else we should know."></textarea></label>
-<label class="check"><input type="checkbox" name="consent" required> <span>I agree that GenAI Smart Solutions may store these details and contact me about this application, as described in the <a href="privacy.html">privacy policy</a>. My name will appear on the website only if I am selected and I agree.</span></label>
-<button class="btn" type="submit">Send application</button>
-<p class="msg" role="status" tabindex="-1"></p>
-</form>
+{apply_form()}
 </div></section>
 
 <section class="band deep" id="share"><div class="wrap">
@@ -983,6 +1075,99 @@ PAGES["join.html"] = dict(
 </div></section>
 ''',
 )
+
+# ---------------------------------------------------------------- one page per open role
+for r in ROLES:
+    others = "".join(f'<a class="card" href="{job_page(o)}" style="text-decoration:none;color:inherit"><h3>{o["title"]}</h3><p>{o["blurb"]}</p><span class="more" style="color:var(--brand)">View role and apply</span></a>' for o in ROLES if o is not r)
+    PAGES[job_page(r)] = dict(
+        title=r["title"],
+        desc=f"{r['blurb']} See the qualification and experience needed, and apply to {BRAND}.",
+        body=page_title("Open role", r["title"], r["blurb"], f'<a href="join.html">Join our expert team</a> / {r["title"]}').replace("</div></section>", '<div class="row"><a class="btn" href="#apply">Apply for this role</a></div>\n</div></section>') + f'''
+<section class="band" id="role"><div class="wrap grid two" style="align-items:start">
+<div>
+<h2>What you will do</h2>
+<ul class="tick">{"".join(f"<li>{d}</li>" for d in r["duties"])}</ul>
+</div>
+<dl class="facts">
+<div><dt>Required qualification</dt><dd>{r["qual"]}</dd></div>
+<div><dt>Required experience</dt><dd>{r["exp"]}</dd></div>
+<div><dt>Preferred</dt><dd>{PREFERRED}</dd></div>
+<div><dt>Where you work</dt><dd>{WORK_WHERE}</dd></div>
+<div><dt>Payment</dt><dd>Varies with each assignment, and is agreed with you before it starts</dd></div>
+</dl>
+</div></section>
+
+<section class="band tint" id="apply"><div class="wrap" style="max-width:900px">
+{apply_form(r)}
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Other open roles</h2>
+<div class="grid four">{others}</div>
+</div></section>
+''')
+
+# ---------------------------------------------------------------- partners: training institutes and consultancies
+PARTNER_WORK = [
+    ("brief", "Corporate training", "Training for company teams on generative AI, agents and AI engineering."),
+    ("cap", "Workshops and FDPs", "Sessions for students and faculty at colleges and universities."),
+    ("target", "AI consultancy projects", "Planning, building and running AI solutions for clients."),
+    ("users", "Trainer and manpower support", "Trainers, lab mentors and engineers for assignments and events."),
+]
+partner_checks = "".join(f'<label class="check"><input type="checkbox" name="assignments" value="{t}"> {t}</label>' for _, t, _ in PARTNER_WORK)
+PAGES["partner-with-us.html"] = dict(
+    title="Partner with us",
+    desc="GenAI Smart Solutions invites training institutes and consultancies in India, the UAE and abroad to work together on corporate training, workshops, FDPs and AI consultancy assignments.",
+    body=page_title("Partner with us", "Training institutes and consultancies: work with us", "We invite training institutes and consultancies to join us for different assignments, in India, the UAE and other countries.", "Partner with us").replace("</div></section>", '<div class="row"><a class="btn" href="#partner">Send your details</a></div>\n</div></section>') + f'''
+<section class="band"><div class="wrap">
+<h2>Assignments we can do together</h2>
+<div class="grid four">{"".join(f'<div class="card">{icon(I[i])}<h3>{t}</h3><p>{d}</p></div>' for i, t, d in PARTNER_WORK)}</div>
+</div></section>
+
+<section class="band tint"><div class="wrap">
+<h2>How it works</h2>
+<ol class="steps">
+<li><b>Send your details</b>Tell us about your organisation in the form below.</li>
+<li><b>Conversation</b>We contact you to discuss where we can work together.</li>
+<li><b>Assignments</b>Each organisation's work, payment and terms are agreed in writing before an assignment starts.</li>
+</ol>
+</div></section>
+
+<section class="band" id="partner"><div class="wrap" style="max-width:900px">
+<form name="partner-application" method="POST" data-netlify="true" netlify-honeypot="company" data-form data-ok="Thank you. We have received your details and will contact you about working together.">
+<input type="hidden" name="form-name" value="partner-application"><input type="hidden" name="language" value="English">
+<p class="hp"><label>Leave empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
+<h2 style="margin:0">Tell us about your organisation</h2>
+<div class="f2">
+<label for="p-org">Organisation name<input id="p-org" name="organisation" required autocomplete="organization"></label>
+<label for="p-type">Type of organisation<select id="p-type" name="type" required><option value="">Choose one</option><option>Training institute</option><option>Consultancy</option><option>Other</option></select></label>
+</div>
+<div class="f2">
+<label for="p-name">Contact person<input id="p-name" name="name" required autocomplete="name"></label>
+<label for="p-title">Position<input id="p-title" name="position" required autocomplete="organization-title" placeholder="For example, Director"></label>
+</div>
+<div class="f2">
+<label for="p-email">Email<input id="p-email" name="email" type="email" required autocomplete="email"></label>
+<label for="p-phone">Phone or WhatsApp<input id="p-phone" name="phone" type="tel" required autocomplete="tel"></label>
+</div>
+<div class="f2">
+<label for="p-loc">City and country<input id="p-loc" name="location" required placeholder="For example, Pune, India or Dubai, UAE"></label>
+<label for="p-web">Website or LinkedIn page <span class="opt">(optional)</span><input id="p-web" name="website" type="url" placeholder="https://"></label>
+</div>
+<fieldset><legend>Assignments you are interested in</legend><div class="f2">{partner_checks}</div></fieldset>
+<label for="p-about">About your organisation<textarea id="p-about" name="about" required placeholder="What you offer, the trainings or projects you have handled, and how you would like to work with us."></textarea></label>
+<label class="check"><input type="checkbox" name="consent" required> <span>I agree that GenAI Smart Solutions may store these details and contact me about working together, as described in the <a href="privacy.html">privacy policy</a>.</span></label>
+<button class="btn" type="submit">Send details</button>
+<p class="msg" role="status" tabindex="-1"></p>
+</form>
+</div></section>
+
+<section class="band tint"><div class="wrap">
+<h2>Applying as an individual?</h2>
+<p class="lede">See the open roles for trainers, mentors, consultants and engineers.</p>
+<a class="btn alt" href="join.html#roles">See the roles</a>
+</div></section>
+''')
 
 # ---------------------------------------------------------------- free Agent Starter Kit
 # The form saves to Netlify Forms, then main.js opens the page named in data-next. "action" does the same without JavaScript.
@@ -1061,7 +1246,7 @@ PAGES["contact.html"] = dict(
     body=page_title("Contact", "Contact us", "Tell us what you need and we will get back to you with a plan.", "Contact") + f'''
 <section class="band"><div class="wrap grid two" style="align-items:start">
 <form name="enquiry" method="POST" data-netlify="true" netlify-honeypot="company" data-form data-ok="Thank you. We have received your enquiry and will reply soon.">
-<input type="hidden" name="form-name" value="enquiry">
+<input type="hidden" name="form-name" value="enquiry"><input type="hidden" name="language" value="English">
 <p class="hp"><label>Leave empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
 <h2 style="margin:0">Send an enquiry</h2>
 <div class="f2">
@@ -1096,9 +1281,9 @@ PAGES["contact.html"] = dict(
 <div><h3>Phone</h3><p>{PHONE}</p></div>
 <div><h3>Email</h3><p>General enquiries: {EMAIL}<br>Training and workshops: {EMAIL_TRAINING}</p></div>
 <div><h3>India office</h3><p>{BRAND}<br>{ADDRESS}</p></div>
+<div><h3>UAE / Dubai</h3><p>We work with organisations in Dubai and across the UAE. Please call or WhatsApp us on {PHONE}.</p></div>
 <div><h3>Hyderabad Training Partner</h3><p>{PARTNER}<br>{PARTNER_ADDRESS}</p><p class="note">This is our partner&rsquo;s location. For enquiries, please call or message us on {PHONE}.</p></div>
 <div><h3>Pune Recruitment and Training Partner</h3><p>{PARTNER2}<br>{PARTNER2_ADDRESS}</p><p class="note">This is our partner&rsquo;s location. For enquiries, please call or message us on {PHONE}.</p></div>
-<div><h3>UAE / Dubai</h3><p>We work with organisations in Dubai and across the UAE. Please call or WhatsApp us on {PHONE}.</p></div>
 </div>
 </div></section>
 ''',
@@ -1111,7 +1296,7 @@ PAGES["privacy.html"] = dict(
     body=page_title("Privacy", "Privacy policy", "Last updated: 26 December 2026", "Privacy") + f'''
 <section class="band"><div class="wrap" style="max-width:820px">
 <h2>What we collect</h2>
-<p>When you send an enquiry, apply to join our expert team, ask for a free download or subscribe to the newsletter, we collect the details you type in, such as your name, email, phone number, job role, organisation, experience and message.</p>
+<p>When you send an enquiry, apply to join our expert team, offer to partner with us, ask for a free download or subscribe to the newsletter, we collect the details you type in, such as your name, email, phone number, job role, organisation, experience and message.</p>
 <p>Expert applications are used only to assess and contact applicants. We list an expert on this website only after they are selected and agree.</p>
 <h2>How we use it</h2>
 <p>We use these details only to reply to you, plan the training or service you asked about, give you the free download you asked for and, if you subscribed or ticked the box for emails, send the newsletter. We do not sell your details.</p>
@@ -1197,10 +1382,18 @@ def build():
         title = p["title"]
         doc = head(title, p["desc"], path, p.get("extra"), p.get("image"), p.get("noindex", False)) + header(path) + p["body"] + footer()
         (OUT / path).write_text(doc)
-    urls = "".join(f"<url><loc>{SITE_URL}/{'' if p == 'index.html' else p}</loc></url>" for p, d in PAGES.items() if not d.get("noindex"))
+    ar = arabic.pages(globals())
+    if not PUBLISH_ARABIC:
+        for path in ar:
+            (OUT / path).unlink(missing_ok=True)
+        ar = {}
+    for path, doc in ar.items():
+        (OUT / path).write_text(doc)
+    urls = "".join(f"<url><loc>{SITE_URL}/{'' if p == 'index.html' else p}</loc></url>" for p, d in PAGES.items() if not d.get("noindex")) + \
+        "".join(f"<url><loc>{SITE_URL}/{p}</loc></url>" for p in ar)
     (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
-    print("Built", len(PAGES), "pages into", OUT)
+    print("Built", len(PAGES) + len(ar), "pages into", OUT)
 
 
 if __name__ == "__main__":
