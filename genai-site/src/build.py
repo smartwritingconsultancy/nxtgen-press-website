@@ -655,7 +655,6 @@ def course_facts(n):
         ("Class days", CLASS_DAYS),
         ("Class time", n["class_time"]),
         ("Length", f'{n["hours"]} hours, 1 hour a day: {n["weeks"]}'),
-        ("Trainer", "Dr. Ramesh Rudrapati"),
         ("Recordings", "Every session is recorded for the students of the batch"),
     ]
 
