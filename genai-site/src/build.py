@@ -563,7 +563,7 @@ PAGES["programmes.html"] = dict(
 <div class="grid">{"".join(f'<div class="card"><h3>{t}</h3><p>{d}</p></div>' for t, d in formats)}</div>
 <div class="tablewrap" id="course-fees" tabindex="0" role="region" aria-label="Online course fees" style="margin-top:28px"><table><caption class="sr">Online course fee per student</caption>
 <thead><tr><th scope="col">Online course</th><th scope="col">Length</th><th scope="col">Fee per student in India</th><th scope="col">Fee per student outside India</th></tr></thead><tbody>{course_fee_rows}</tbody></table></div>
-<p class="note" style="margin-top:14px"><b>{REFUND_RULE}</b> <a href="refunds.html#courses">See the refund policy</a>. Small batches of up to {BATCH_SIZE} students, {CLASS_DAYS}, in the evening: {CLASS_TIMES}. First batches: {FIRST_BATCH[0].lower() + FIRST_BATCH[1:]}. <a href="contact.html?topic=training">Ask us for the exact date</a>. For groups at colleges and companies, <a href="workshops.html#fees">see workshop fees</a>.</p>
+<p class="note" style="margin-top:14px"><b>{REFUND_RULE}</b> <a href="refunds.html#courses">See the refund policy</a>. Small batches of up to {BATCH_SIZE} students, {CLASS_DAYS}, in the evening: {CLASS_TIMES}. First batches: {FIRST_BATCH[0].lower() + FIRST_BATCH[1:]}. Prompt Engineering starts first, at 9 to 10 pm. <a href="contact.html?topic=training">Ask us for the exact date</a>. For groups at colleges and companies, <a href="workshops.html#fees">see workshop fees</a>.</p>
 </div></section>
 ''' + cta("Not sure where to start?", "Tell us about your group and goals, and we will suggest a programme.", "Hello GenAI Smart Solutions, please suggest an AI programme for our group."),
 )
@@ -653,7 +653,7 @@ def course_facts(n):
     return [
         ("Batch size", f"Small batches, up to {BATCH_SIZE} students"),
         ("Class days", CLASS_DAYS),
-        ("Class time", f"Evenings: {CLASS_TIMES}. You join one of the three."),
+        ("Class time", n["class_time"]),
         ("Length", f'{n["hours"]} hours, 1 hour a day: {n["weeks"]}'),
         ("Trainer", "Dr. Ramesh Rudrapati"),
         ("Recordings", "Every session is recorded for the students of the batch"),

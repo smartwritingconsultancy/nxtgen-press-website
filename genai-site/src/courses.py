@@ -38,6 +38,8 @@ NO_CODE_RULE = "No coding is needed. You work with visual tools, ready-made temp
 COURSES = {
     "prompt": dict(
         page="course-prompt-engineering.html",
+        # Set by the owner on 29 December 2026: the first course to start, with one class time. Remove when more batches open.
+        class_time="9 to 10 pm, Indian time (IST), for the January 2027 batch",
         seo="Prompt engineering course: 30 hours online, from core techniques to research, AI-built tools and agents. No coding needed. Content, fee and the jobs it can help you prepare for.",
         join=["Students, researchers and faculty members",
               "Working professionals in technical and non-technical jobs",
@@ -555,5 +557,6 @@ def course_info(c):
     return dict(hours=hours, inr=inr, usd=usd, india=f"₹{inr:,}", abroad=f"${usd:,}",
                 length=c.get("length", f"{hours} hours in {COURSE_WEEKS} weeks"),
                 weeks="about 7 and a half weeks" if "length" in c else f"{COURSE_WEEKS} weeks",
+                class_time=c.get("class_time", f"Evenings: {CLASS_TIMES}. You join one of the three."),
                 per_day="length" in c, labels=labels, theory=sum(t for t, _ in split) if split else 0,
                 output="You will make" if split else "You will be able to")
