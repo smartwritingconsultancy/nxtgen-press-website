@@ -65,7 +65,7 @@
       if (!f.reportValidity()) return;
       const say = t => { if (msg) { msg.textContent = t; msg.classList.add('show'); msg.focus(); } };
       if (!SITE.formsLive) {
-        say('This is a preview, so nothing was sent. On the live site this form reaches the GenAI Smart Solutions team.');
+        say(f.dataset.preview || 'This is a preview, so nothing was sent. On the live site this form reaches the GenAI Smart Solutions team.');
         return;
       }
       try {
@@ -76,16 +76,17 @@
         if (f.dataset.next) { location.href = f.dataset.next; return; }
         say(f.dataset.ok || 'Thank you. We have received your message and will reply soon.');
       } catch (err) {
-        say('Sorry, the form could not be sent. Please email us or message us on WhatsApp.');
+        say(f.dataset.err || 'Sorry, the form could not be sent. Please email us or message us on WhatsApp.');
       }
     });
   });
 
-  // Join page: "Apply as ..." links choose the role in the form
-  const role = document.getElementById('j-role');
-  document.querySelectorAll('[data-role]').forEach(a => a.addEventListener('click', () => {
-    if (role) role.value = a.dataset.role;
-  }));
+  // Sliding strip of open roles: pause and play
+  const pause = document.querySelector('.jobs-pause');
+  if (pause) pause.addEventListener('click', () => {
+    const on = pause.closest('.jobs').classList.toggle('paused');
+    pause.textContent = on ? 'Play' : 'Pause';
+  });
 
   // Copy a ready-made invitation
   document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
