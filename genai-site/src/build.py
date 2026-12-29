@@ -565,7 +565,7 @@ PAGES["programmes.html"] = dict(
 <div class="grid">{"".join(f'<div class="card"><h3>{t}</h3><p>{d}</p></div>' for t, d in formats)}</div>
 <div class="tablewrap" id="course-fees" tabindex="0" role="region" aria-label="Online course fees" style="margin-top:28px"><table><caption class="sr">Online course fee per student</caption>
 <thead><tr><th scope="col">Online course</th><th scope="col">Length</th><th scope="col">Fee per student in India</th><th scope="col">Fee per student outside India</th></tr></thead><tbody>{course_fee_rows}</tbody></table></div>
-<p class="note" style="margin-top:14px"><b>{REFUND_RULE}</b> <a href="refunds.html#courses">See the refund policy</a>. Small batches of up to {BATCH_SIZE} students, {CLASS_DAYS}, in the evening: {CLASS_TIMES}. First batches: {FIRST_BATCH[0].lower() + FIRST_BATCH[1:]}. Prompt Engineering starts first, at 9 to 10 pm. <a href="contact.html?topic=training">Ask us for the exact date</a>. For groups at colleges and companies, <a href="workshops.html#fees">see workshop fees</a>.</p>
+<p class="note" style="margin-top:14px"><b>{REFUND_RULE}</b> <a href="refunds.html#courses">See the refund policy</a>. Small batches of up to {BATCH_SIZE} students, {CLASS_DAYS}, in the evening: {CLASS_TIMES}. First batches: {FIRST_BATCH[0].lower() + FIRST_BATCH[1:]}. Prompt Engineering starts first, at 9 to 10 pm: free demo class on Saturday, 2 January 2027, and regular classes from Monday, 4 January 2027. For the other courses, <a href="contact.html?topic=training">ask us for the exact date</a>. For groups at colleges and companies, <a href="workshops.html#fees">see workshop fees</a>.</p>
 </div></section>
 ''' + cta("Not sure where to start?", "Tell us about your group and goals, and we will suggest a programme.", "Hello GenAI Smart Solutions, please suggest an AI programme for our group."),
 )
@@ -657,7 +657,6 @@ def course_facts(n):
         ("Class days", CLASS_DAYS),
         ("Class time", n["class_time"]),
         ("Length", f'{n["hours"]} hours, 1 hour a day: {n["weeks"]}'),
-        ("Trainer", "Dr. Ramesh Rudrapati"),
         ("Recordings", "Every session is recorded for the students of the batch"),
     ]
 
@@ -678,6 +677,7 @@ def course_page(p):
     modules = "".join(f'''<li><p class="modno">Module {i}<span>{n["labels"][i - 1]}</span></p><div><h3>{t}</h3>{ticks(topics)}{f'<p class="practice"><b>Practice:</b> {practice}</p>' if practice else ""}{"".join(f'<p class="outcome"><b>{n["output"]}:</b> {o[0].lower() + o[1:]}</p>' for o in out)}</div></li>'''
                    for i, (t, topics, practice, *out) in enumerate(c["modules"], 1))
     facts = "".join(f"<div><dt>{t}</dt><dd>{d}</dd></div>" for t, d in course_facts(n))
+    dates = "".join(f"<div><dt>{t}</dt><dd>{d}</dd></div>" for t, d in n["dates"]) or f'<div><dt>First batches</dt><dd>{FIRST_BATCH}. <a href="{enquire}">Ask us for the exact date</a></dd></div>'
     extras = "".join(f'<p class="note"><b>{t}:</b> {c[k]}</p>' for t, k in [("Assessment", "assessment"), ("Scope", "scope")] if k in c)
     five = f'<div class="card"><h4>5 days</h4><p>{c["five"]}</p><p><b>{FIVE_DAY_PRICE}</b></p><a class="more" href="contact.html?topic=workshop&amp;programme={p["id"]}">Ask for a quotation</a></div>\n' if "five" in c else ""
     career = "".join(f"<div><h4>{t}</h4><p>{d}</p></div>" for t, d in CAREER_SUPPORT)
@@ -711,7 +711,7 @@ def course_page(p):
 <h2>Fee and class details</h2>
 <div class="grid two">
 <div class="card"><h3>Fee per student</h3><div class="feepair"><p><b>{n["india"]}</b>Students in India</p><p><b>{n["abroad"]}</b>Students outside India</p></div><p>The fee covers {fee_covers(n)}.</p><p class="refund"><b>{REFUND_RULE}</b> Please check the course content and class times, and ask us any questions, before you pay.</p><p><b>How to join:</b> {HOW_TO_PAY}</p><p><a class="btn" href="{enquire}">Reserve a seat</a></p><p class="note" style="margin:0">Please read the <a href="terms.html">payment terms</a> and the <a href="refunds.html#courses">refund policy</a> before you pay.</p></div>
-<div class="card"><h3>Online classes</h3><dl class="facts">{facts}<div><dt>First batches</dt><dd>{FIRST_BATCH}. <a href="{enquire}">Ask us for the exact date</a></dd></div></dl></div>
+<div class="card"><h3>Online classes</h3><dl class="facts">{facts}{dates}</dl></div>
 </div>
 </div></section>
 

@@ -8,6 +8,10 @@ from build import (BRAND, CERTIFICATE_RULE, CFG, FIVE_DAY_PRICE, HOW_TO_PAY, JOB
 from courses import CAREER_HOURS, CAREER_SUPPORT, COURSES, FIRST_BATCH, NO_CODE_RULE, course_info
 
 
+def dates(n):
+    return "".join(f"<p><b>{t}:</b> {d}</p>" for t, d in n["dates"]) or f"<p><b>First batches:</b> {FIRST_BATCH}. Exact date: to be announced.</p>"
+
+
 def bullets(items):
     return "<ul>" + "".join(f"<li>{i}</li>" for i in items) + "</ul>"
 
@@ -33,7 +37,7 @@ def syllabus(p):
     return f'''<!DOCTYPE html><html><head><meta charset="utf-8"><title>{p["title"]}: course syllabus</title></head><body>
 <h1>{p["title"]}: course syllabus</h1>
 <p>{BRAND}. Level: {p["level"]}. {n["length"]}, live online, plus {CAREER_HOURS} hours of career support.</p><p>{p["blurb"]}</p>
-<h2>Fee and class details</h2><p><b>Fee per student:</b> {n["india"]} in India, {n["abroad"]} outside India. The fee covers {fee_covers(n)}.</p><p><b>{REFUND_RULE}</b> Please check the course content and class times, and ask us any questions, before you pay.</p><p><b>How to join:</b> {HOW_TO_PAY}</p>{jobs(course_facts(n))}<p><b>First batches:</b> {FIRST_BATCH}. Exact date: to be announced.</p>
+<h2>Fee and class details</h2><p><b>Fee per student:</b> {n["india"]} in India, {n["abroad"]} outside India. The fee covers {fee_covers(n)}.</p><p><b>{REFUND_RULE}</b> Please check the course content and class times, and ask us any questions, before you pay.</p><p><b>How to join:</b> {HOW_TO_PAY}</p>{jobs(course_facts(n))}{dates(n)}
 <h2>Who can join</h2>{bullets(c["join"])}
 <h2>What you should already know</h2>{bullets(c["know"])}
 <h2>Course plan: {len(c["modules"])} modules, {n["hours"]} hours</h2><p>{plan_text(c, n)}</p><p><b>{NO_CODE_RULE}</b></p>

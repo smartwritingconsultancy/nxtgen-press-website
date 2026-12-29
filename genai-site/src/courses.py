@@ -24,7 +24,7 @@ COURSE_FEE_USD = 500
 BATCH_SIZE = 10
 CLASS_TIMES = "7 to 8 pm, 8 to 9 pm or 9 to 10 pm, Indian time (IST)"
 CLASS_DAYS = "Monday to Saturday"
-FIRST_BATCH = "First week of January 2027"  # the exact date is still to come from the owner
+FIRST_BATCH = "First week of January 2027"  # exact dates go in a course's "dates"
 
 NO_CODE_RULE = "No coding is needed. You work with visual tools, ready-made templates and AI assistants, and you give instructions in plain English."
 
@@ -40,6 +40,7 @@ COURSES = {
         page="course-prompt-engineering.html",
         # Set by the owner on 29 December 2026: the first course to start, with one class time. Remove when more batches open.
         class_time="9 to 10 pm, Indian time (IST), for the January 2027 batch",
+        dates=[("Free demo class", "Saturday, 2 January 2027, 9 to 10 pm (IST)"), ("Regular classes start", "Monday, 4 January 2027")],
         seo="Prompt engineering course: 30 hours online, from core techniques to research, AI-built tools and agents. No coding needed. Content, fee and the jobs it can help you prepare for.",
         join=["Students, researchers and faculty members",
               "Working professionals in technical and non-technical jobs",
@@ -558,5 +559,5 @@ def course_info(c):
                 length=c.get("length", f"{hours} hours in {COURSE_WEEKS} weeks"),
                 weeks="about 7 and a half weeks" if "length" in c else f"{COURSE_WEEKS} weeks",
                 class_time=c.get("class_time", f"Evenings: {CLASS_TIMES}. You join one of the three."),
-                per_day="length" in c, labels=labels, theory=sum(t for t, _ in split) if split else 0,
+                dates=c.get("dates", []), per_day="length" in c, labels=labels, theory=sum(t for t, _ in split) if split else 0,
                 output="You will make" if split else "You will be able to")
