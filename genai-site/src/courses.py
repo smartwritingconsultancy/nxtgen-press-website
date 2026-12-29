@@ -40,8 +40,7 @@ COURSES = {
         page="course-prompt-engineering.html",
         # Set by the owner on 29 December 2026: the first course to start, with one class time. Remove when more batches open.
         class_time="9 to 10 pm, Indian time (IST), for the January 2027 batch",
-        # The demo's time and whether it is free are still to come from the owner.
-        dates=[("Demo class", "Saturday, 2 January 2027"), ("Regular classes start", "Monday, 4 January 2027")],
+        dates=[("Free demo class", "Saturday, 2 January 2027, 9 to 10 pm (IST)"), ("Regular classes start", "Monday, 4 January 2027")],
         seo="Prompt engineering course: 30 hours online, from core techniques to research, AI-built tools and agents. No coding needed. Content, fee and the jobs it can help you prepare for.",
         join=["Students, researchers and faculty members",
               "Working professionals in technical and non-technical jobs",
