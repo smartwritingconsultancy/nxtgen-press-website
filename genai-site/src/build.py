@@ -55,7 +55,7 @@ PARTNER = "COSS Cloud Solutions"
 PARTNER_ADDRESS = "Flat No. 109, Eastern Home, C.B, Srinagar Colony, Kamala Nagar,<br>Dilsukhnagar, Hyderabad - 500060"
 PARTNER2 = "Caren InfoTech And Management Pvt Ltd."
 PARTNER2_ADDRESS = "Samrudhi Center, S. No. 52/1/90,<br>Nagar Road, Pune - 411014, Maharashtra"
-# Industry partner. CONFIRM BEFORE PUBLISHING: the company's agreement to be listed. The description comes from
+# Industry partner, listed with its agreement (owner confirmed 2026-12-30; name only, no logo). The description comes from
 # nthphase.com (checked 2026-12-30). It offers no recruitment service there, so do not suggest jobs or placement.
 PARTNER3 = "NTHPHASE Software Solutions Pvt. Ltd."
 PARTNER3_PLACE = "Hyderabad, Telangana"
